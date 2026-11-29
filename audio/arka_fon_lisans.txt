@@ -1,0 +1,16 @@
+Arka fon müziği: audio/arka_fon.mp3
+
+Parça:    "Autumn Sunset" (Tür: Acoustic, Tempo: Slow, Ruh hali: Calming, Relaxing)
+Sanatçı:  Jason Shaw — Audionautix
+Kaynak:   https://commons.wikimedia.org/wiki/File:Audionautix-com-ccby-autumnsunset.mp3
+          https://audionautix.com
+Lisans:   Creative Commons Attribution 3.0 (CC BY 3.0)
+          https://creativecommons.org/licenses/by/3.0/
+          Ticari kullanım serbest; atıf zorunlu.
+
+ZORUNLU ATIF (sitede görünür bir yerde, ör. footer / hakkında sayfası):
+  Music by audionautix.com (Jason Shaw) — "Autumn Sunset", CC BY 3.0
+
+Not: ElevenLabs Music API denendi; API anahtarında "music_generation" izni
+olmadığı için 401 döndü. Bu yüzden telifsiz parça kullanıldı.
+İndirme tarihi: 2026-11-27

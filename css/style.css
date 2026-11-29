@@ -58,6 +58,8 @@ body {
   display: flex;
   flex-direction: column;
   height: 100vh;
+  /* Telefonda adres çubuğu/alt araç çubuğu açıkken görünen yükseklik (yoksa alt kısım çubuğun altında kalır) */
+  height: 100dvh;
   max-width: 480px;
   margin: 0 auto;
   background: var(--surface);
@@ -938,6 +940,12 @@ body {
   color: var(--primary);
 }
 
+/* Dar telefonlarda (iPhone 390px, Android/Huawei 360px) geri butonu görünürken üst çubuk taşıyordu:
+   profil (👤) ve müzik butonu ekran dışında kalıyordu. Bu durumda "Prof Lingo" yazısı gizlenir, logo kalır. */
+@media (max-width: 420px) {
+  .app-header:has(#btn-back:not(.hidden)) .header-brand { display: none; }
+}
+
 .header-right {
   display: flex;
   align-items: center;
@@ -1046,6 +1054,16 @@ body {
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   background: var(--surface);
+}
+
+/* Ekranın en altındaki butonlar kenara yapışmasın: kaydırılan her ekranın sonuna boşluk.
+   (Safari, kaydırılan flex kutularında alt padding'i yok sayabiliyor; bu yüzden ayrı bir boşluk öğesi.)
+   iPhone'un alt çizgisi (home indicator) için güvenli alan da eklenir. */
+.screen:not(.screen-winner-mode)::after {
+  content: '';
+  display: block;
+  flex-shrink: 0;
+  height: calc(1.5rem + env(safe-area-inset-bottom, 0px));
 }
 
 /* Override .hidden class specifically for .screen elements */
@@ -3761,6 +3779,65 @@ body {
   gap: 15px !important;
 }
 
+/* Winner Mode açıkken (body.winner-aktif): ekranın tamamı kullanılır, 6 çift telefona sığar.
+   Başlık, ilerleme çubuğu, rozet ve alt yazı gizlenir; Winner Mode bitince geri gelir. */
+body.winner-aktif #app-header,
+body.winner-aktif #progress-bar-container,
+body.winner-aktif #phase-indicator,
+body.winner-aktif .winner-badge,
+body.winner-aktif .winner-footer {
+  display: none !important;
+}
+body.winner-aktif .screen-winner-mode {
+  position: fixed;
+  top: 0; bottom: 0; left: 0; right: 0;
+  max-width: 480px;
+  margin: 0 auto;
+  height: auto;
+  overflow: hidden;
+}
+body.winner-aktif .winner-overlay {
+  padding: 0.75rem 0.75rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  min-height: 0;
+}
+body.winner-aktif .winner-header { margin-bottom: 0.6rem; }
+body.winner-aktif .winner-title { font-size: 1.35rem; margin: 0; white-space: nowrap; }
+body.winner-aktif .winner-timer-wrap { width: 100px; }
+body.winner-aktif .winner-content {
+  display: flex;
+  min-height: 0;
+  padding: 0.6rem;
+  overflow: hidden;
+}
+body.winner-aktif .screen-winner-mode .match-list-grid {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  padding: 0;
+  gap: 10px !important;
+}
+body.winner-aktif .screen-winner-mode .match-list-left,
+body.winner-aktif .screen-winner-mode .match-list-right {
+  display: grid;
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  min-height: 0;
+}
+body.winner-aktif .screen-winner-mode .match-list-right { flex: 1; }
+body.winner-aktif .screen-winner-mode .match-list-item {
+  width: auto !important;
+  height: 100% !important;
+  max-height: 70px;
+  aspect-ratio: 1 / 1;
+  justify-self: start;
+}
+body.winner-aktif .screen-winner-mode .list-dropzone {
+  height: 100%;
+  max-height: 70px;
+  min-height: 0 !important;
+  padding: 4px 8px !important;
+}
+
 /* ══ GLOBAL FOOTER ══ */
 .app-footer {
   text-align: center;
@@ -3981,4 +4058,12 @@ body {
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
   border-radius: 16px;
   transition: none !important;
+}
+
+/* Kayıt formu: aydınlatma metni notu (onay kutusunun üstünde) */
+.form-note {
+  font-size: 0.8rem;
+  color: var(--text2);
+  line-height: 1.45;
+  margin: 0.25rem 0 0.5rem;
 }

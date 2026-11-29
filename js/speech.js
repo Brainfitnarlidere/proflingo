@@ -6,7 +6,7 @@ window.SOUNDS = {
   complete: new Audio('audio/complete.wav'),
   pop: new Audio('audio/pop.wav'),
   feverBg: new Audio('audio/fever_bgm.wav'),
-  bgm: new Audio('audio/mozart.ogg')
+  bgm: new Audio('audio/arka_fon.mp3') // kısık sesli arka fon müziği (mozart.ogg bozuktu)
 };
 
 window.isBgmPlaying = true;
@@ -37,16 +37,21 @@ window.toggleBGM = function(btnId) {
 window.unlockAudio = function() {
   if (window.audioUnlocked) return;
   Object.values(window.SOUNDS).forEach(snd => {
-    snd.volume = 0;
+    // Müzik aşağıda zaten başlatılıyor; kilit açma onu çalar çalmaz durduruyordu (müzik hiç başlamıyordu)
+    if (snd === window.SOUNDS.bgm && window.isBgmPlaying) return;
+    // iPhone/iPad'de ses düzeyi (volume) değiştirilemez, hep tamdır: volume = 0 ile açılan kilit
+    // ilk dokunuşta bütün efektleri yüksek sesle çaldırıyordu. Sessiz açmak için muted kullanılır.
+    snd.muted = true;
     snd.play().then(() => {
       snd.pause();
       snd.currentTime = 0;
+      snd.muted = false;
       window.SOUNDS.complete.volume = 0.9;
       window.SOUNDS.correct.volume = 0.8;
       window.SOUNDS.pop.volume = 0.8;
       window.SOUNDS.feverBg.volume = 0.8;
       window.SOUNDS.bgm.volume = 0.05;
-    }).catch(() => { });
+    }).catch(() => { snd.muted = false; });
   });
   // Safari ve telefonlarda konuşma motoru ilk dokunuşta açılmazsa sonraki otomatik
   // okumalar sessizce engellenebilir: sessiz bir cümleyle kilidi aç.
@@ -65,6 +70,20 @@ window.unlockAudio = function() {
     if (a && !a.dataset.yol) {
       a.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
       const p = a.play(); if (p && p.catch) p.catch(() => {});
+    }
+  } catch (e) {}
+  // iPhone/iPad müziğin ses düzeyini (volume) yok sayar, müzik tam sesle çalar. Orada müzik
+  // Web Audio'dan kısık bir kazançla geçirilir.
+  try {
+    const ua = navigator.userAgent || '';
+    const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    const c = sesBaglami();
+    if (ios && c && !window._bgmKazanc) {
+      const kaynak = c.createMediaElementSource(window.SOUNDS.bgm);
+      window._bgmKazanc = c.createGain();
+      window._bgmKazanc.gain.value = 0.05;
+      kaynak.connect(window._bgmKazanc);
+      window._bgmKazanc.connect(c.destination);
     }
   } catch (e) {}
   window.audioUnlocked = true;
@@ -162,6 +181,7 @@ function tamponCal(tampon) {
     const k = c.createBufferSource();
     k.buffer = tampon;
     k.connect(kazanc);
+    k.onended = () => { if (calanKaynak === k) calanKaynak = null; }; // okuma bitti
     k.start(0);
     calanKaynak = k;
     return true;
@@ -190,8 +210,10 @@ function kayitCal(yol, yedek) {
   if (yukleniyor.has(yol) && c && c.state === 'running') {
     const no = okumaNo;
     let bitti = false;
-    const sure = setTimeout(() => { if (!bitti && no === okumaNo) { bitti = true; elemanlaCal(yol, yedek); } }, 1200);
+    kayitBekleniyor = true; // inerken de "okuma sürüyor" sayılsın
+    const sure = setTimeout(() => { kayitBekleniyor = false; if (!bitti && no === okumaNo) { bitti = true; elemanlaCal(yol, yedek); } }, 1200);
     yukleniyor.get(yol).then(t => {
+      kayitBekleniyor = false;
       if (bitti || no !== okumaNo) return;
       bitti = true; clearTimeout(sure);
       if (!(t && tamponCal(t))) elemanlaCal(yol, yedek);
@@ -203,6 +225,27 @@ function kayitCal(yol, yedek) {
 }
 
 let okumaNo = 0; // her yeni okuma/susturma artırır; geç gelen eski okuma çalmasın
+let kayitBekleniyor = false;
+
+// Şu an bir okuma (kayıt ya da tarayıcı sesi) çalıyor mu?
+window.okumaSuruyor = function() {
+  const a = window._kayitCalar;
+  if (calanKaynak || kayitBekleniyor) return true;
+  if (a && a.dataset.yol && !a.paused && !a.ended) return true;
+  return !!('speechSynthesis' in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending));
+};
+
+// Çalan okuma bitince araMs bekleyip cb'yi çağırır (hiçbir şey çalmıyorsa hemen).
+// Cevap okunurken sonraki soru hemen arkasından okunmasın diye kullanılır. En fazla enFazlaMs beklenir.
+window.okumaBitince = function(cb, araMs = 700, enFazlaMs = 5000) {
+  if (!window.okumaSuruyor()) { cb(); return; }
+  const t0 = Date.now();
+  const kontrol = setInterval(() => {
+    if (window.okumaSuruyor() && Date.now() - t0 < enFazlaMs) return;
+    clearInterval(kontrol);
+    setTimeout(cb, araMs);
+  }, 100);
+};
 function elemanlaCal(yol, yedek) {
   const a = window._kayitCalar;
   let dondu = false;
@@ -234,6 +277,7 @@ window.stopSpeech = function() {
   const a = window._kayitCalar;
   if (a) { a.dataset.yol = ''; try { a.pause(); } catch (e) {} }
   if (calanKaynak) { try { calanKaynak.stop(); } catch (e) {} calanKaynak = null; }
+  kayitBekleniyor = false;
 };
 
 // Her cinsiyet için bir kez seçilir ve hep o ses kullanılır (rastgele değil).
@@ -298,6 +342,12 @@ window.playSlow = function(text) {
 // (taban), sonrası konuşma (tepe). Yakından konuşan kişinin sesi tabandan belirgin yüksektir;
 // uzaktaki konuşma/TV/gürültü bu eşiği geçemez. Tarayıcının tanıyıcısını değiştiremediğimiz
 // için sonuç bu ölçüme göre değerlendirilir (uzak ses = can kaybı yok, tekrar dene).
+// Telefon/tablet mi? (iPadOS kendini Mac olarak tanıtır: dokunmatik noktasıyla ayırt edilir)
+window.mobilCihazMi = function() {
+  const ua = navigator.userAgent || '';
+  return /Android|iPhone|iPad|iPod|HarmonyOS|Mobile/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+};
+
 window.YAKIN_SES = { MUTLAK_ESIK: 0.02, TABAN_KATI: 3, OLCUM_MS: 50, TABAN_MS: 400 };
 
 window.mikrofonOlcerBaslat = async function() {

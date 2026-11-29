@@ -36,6 +36,9 @@ window.UsageManager = {
   
   handleGoalReached() {
     this.showLocalNotification('Tebrikler! 🏆', 'Bugünkü 30 dakikalık İngilizce hedefini tamamladın!');
+    // Telefonda tarayıcı bildirimi çıkmaz (Android Chrome/Huawei bu yolla izin vermez, iPhone Safari'de
+    // hiç yok): tebrik uygulamanın içinde de gösterilir.
+    try { if (window.showToast) window.showToast('toast-heart', '🏆 Tebrikler! Bugünkü 30 dakikalık hedefini tamamladın!'); } catch (e) {}
   },
   
   isLimitReached() {

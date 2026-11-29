@@ -31,7 +31,7 @@ window.renderWordChoice = function(q) {
     btn.dataset.key = k;
     btn.onclick = () => {
       if (k === q.key) {
-        if (window.playTTS) window.playTTS(btn.textContent); // doğru kelimeyi duysun
+        // Şıklar yazılı: cevap ayrıca okunmaz (okununca sonraki soruyla karışıyordu)
         window.correctAns(btn, 'word');
       } else window.wrongAns(btn, q, 'word');
     };
@@ -296,6 +296,9 @@ window.renderMatchPairs = function(q) {
   });
 };
 
+// Mikrofon bekleme süreleri (ms). Tarayıcının kendi bekleme sürelerinin yaklaşık 4'te 1'i.
+window.MIKROFON_SURE = { KONUSMA_YOK_MS: 2000, SESSIZLIK_MS: 400 };
+
 window.renderSpeakWord = function(q) {
   window.hide(window.$('quiz-choose-word'));
   window.hide(window.$('quiz-choose-image'));
@@ -387,17 +390,51 @@ window.renderSpeakWord = function(q) {
     };
     return;
   }
+  // "Geç" butonu: tanıma bu cihazda çalışmıyorsa (ör. Huawei'de Google hizmeti yok, iPhone'da
+  // Siri/Dikte kapalı) ya da iki kez üst üste hiçbir şey duyulmadıysa gösterilir; can götürmez.
+  const btnGec = window.$('btn-speak-skip');
+  let duyulmayan = 0;
+  const geciGoster = () => {
+    if (!btnGec) return;
+    window.show(btnGec);
+    btnGec.onclick = () => {
+      if (!window.gameState.answering) return;
+      try { recognition.abort(); } catch (e) {}
+      dinlemeyiBitir();
+      window.hide(btnGec);
+      window.gameState.answering = false;
+      if (window.stopSpeech) window.stopSpeech();
+      window.gameState.qIndex++;
+      window.clearStyles();
+      window.renderQuestion();
+    };
+  };
+  if (btnGec) window.hide(btnGec);
+  // Telefon ve tabletlerde (Android, Huawei, iPhone, iPad) sayfa mikrofonu ses seviyesini ölçmek
+  // için açık tutarken tarayıcının tanıyıcısı mikrofonu kullanamıyor ve hiçbir şey duymuyor.
+  // Bu cihazlarda yakın ses kapısı kapalı; sadece tanıyıcı dinler.
+  if (window.mobilCihazMi && window.mobilCihazMi()) window._yakinSesKapisiKapali = true;
+
   const recognition = new SpeechRecognition();
   recognition.lang = window.hedefDil && window.hedefDil() === 'it' ? 'it-IT' : 'en-US';
   recognition.maxAlternatives = 5;   // gürültüde doğru kelime çoğu zaman 2.-3. tahminde olur
-  recognition.interimResults = false;
+  // Ara sonuçlar açık: doğru kelime duyulur duyulmaz kabul edilir, tarayıcının kendi uzun
+  // sessizlik beklemesi (konuşma bitince ~1-2 sn, hiç konuşulmazsa ~8 sn) beklenmez.
+  recognition.interimResults = true;
   recognition.continuous = false;
 
   let olcer = null;          // yakın ses kapısı (mikrofon seviyesi ölçümü)
   let muzikCaliyordu = false;
   let sonuclandi = false;
+  let sessizlikSayaci = null, konusmaYokSayaci = null, sonTahminler = [];
+
+  const sayaclariDurdur = () => {
+    clearTimeout(sessizlikSayaci); clearTimeout(konusmaYokSayaci);
+    sessizlikSayaci = konusmaYokSayaci = null;
+  };
 
   const dinlemeyiBitir = () => {
+    sayaclariDurdur();
     btnMic.classList.remove('listening');
     if (olcer) { olcer.durdur(); }
     if (muzikCaliyordu && window.SOUNDS && window.SOUNDS.bgm) window.SOUNDS.bgm.play().catch(() => {});
@@ -416,7 +453,11 @@ window.renderSpeakWord = function(q) {
       if (window.stopSpeech) window.stopSpeech();
       if (window.SOUNDS && window.SOUNDS.bgm && !window.SOUNDS.bgm.paused) { muzikCaliyordu = true; window.SOUNDS.bgm.pause(); }
       olcer = window._yakinSesKapisiKapali ? null : await window.mikrofonOlcerBaslat();
-      if (!olcer) await navigator.mediaDevices.getUserMedia({ audio: true }).then(st => st.getTracks().forEach(t => t.stop()));
+      // Masaüstünde izin penceresi için mikrofonu kısa açıp kapat. Telefonda bunu yapma: tanıyıcı
+      // izni kendisi ister, kapanmakta olan mikrofon da tanıyıcının duymasını engelleyebilir.
+      const mobil = window.mobilCihazMi && window.mobilCihazMi();
+      if (!olcer && !mobil && navigator.mediaDevices) await navigator.mediaDevices.getUserMedia({ audio: true }).then(st => st.getTracks().forEach(t => t.stop()));
+      sonTahminler = [];
       recognition.start();
       btnMic.classList.add('listening');
       txtResult.style.color = "var(--success)";
@@ -425,16 +466,61 @@ window.renderSpeakWord = function(q) {
       dinlemeyiBitir();
       txtResult.style.color = "var(--error)";
       txtResult.textContent = "Microphone permission denied.";
+      geciGoster();
     }
   };
 
+  // Hiç konuşma duyulmazsa tarayıcının ~8 sn'sini beklemeden bitir (4'te 1'i). Sayaç mikrofon
+  // gerçekten açılınca (onaudiostart) başlar: telefonda ilk seferde çıkan izin penceresi ve
+  // mikrofonun açılma gecikmesi bu süreden yemesin (yoksa tanıma hiç başlamadan kesiliyordu).
+  recognition.onaudiostart = () => {
+    if (sonuclandi) return;
+    clearTimeout(konusmaYokSayaci);
+    konusmaYokSayaci = setTimeout(() => {
+        if (sonuclandi) return;
+        sonuclandi = true;
+        try { recognition.abort(); } catch (e) {}
+        dinlemeyiBitir();
+        if (olcer !== null) window._yakinSesKapisiKapali = true;
+        if (++duyulmayan >= 2) geciGoster(); // iki kez duyulmadı: "Geç" butonu
+        txtResult.style.color = "var(--warning, #d97706)";
+        txtResult.textContent = "No speech heard. Speak close to the mic and try again.";
+    }, window.MIKROFON_SURE.KONUSMA_YOK_MS);
+  };
+
+  const targetText = window.CHAPTER_DATA[window.gameState.chapterId].isQAMode ? d.sentence : d.word;
+
+  recognition.onspeechstart = () => { clearTimeout(konusmaYokSayaci); konusmaYokSayaci = null; };
+
   recognition.onresult = (event) => {
-    sonuclandi = true;
+    if (sonuclandi) return;
+    clearTimeout(konusmaYokSayaci); konusmaYokSayaci = null;
     const tahminler = [];
-    for (const r of event.results) for (const alt of r) if (alt && alt.transcript) tahminler.push(alt.transcript.toLowerCase().trim());
+    let sonMu = true;
+    for (const r of event.results) {
+      if (r.isFinal === false) sonMu = false; // ara sonuç (konuşma sürüyor)
+      for (const alt of r) if (alt && alt.transcript) tahminler.push(alt.transcript.toLowerCase().trim());
+    }
+    const dogru = tahminler.some(t => window.isLenientMatch(targetText, t));
+    if (!sonMu && !dogru) {
+      // Henüz yanlış/eksik: kısa bir sessizlikten sonra son duyulanla karar ver
+      sonTahminler = tahminler;
+      clearTimeout(sessizlikSayaci);
+      sessizlikSayaci = setTimeout(() => {
+        if (sonuclandi) return;
+        try { recognition.abort(); } catch (e) {}
+        sonucuDegerlendir(sonTahminler);
+      }, window.MIKROFON_SURE.SESSIZLIK_MS);
+      return;
+    }
+    if (!sonMu) { try { recognition.abort(); } catch (e) {} } // doğru duyuldu: beklemeden bitir
+    sonucuDegerlendir(tahminler);
+  };
+
+  const sonucuDegerlendir = (tahminler) => {
+    sonuclandi = true;
     const yakin = olcer ? olcer.yakinMi() : true;
     dinlemeyiBitir();
-    const targetText = window.CHAPTER_DATA[window.gameState.chapterId].isQAMode ? d.sentence : d.word;
     if (tahminler.some(t => window.isLenientMatch(targetText, t))) {
       txtResult.style.color = "var(--success)";
       txtResult.textContent = `Doğru söyledin! ✅ "${targetText}"`;
@@ -452,10 +538,14 @@ window.renderSpeakWord = function(q) {
   };
 
   recognition.onerror = (event) => {
+    const err = event && event.error;
+    if (err === 'aborted') return; // kendimiz durdurduk (sonuç zaten değerlendirildi)
+    if (sonuclandi) { dinlemeyiBitir(); return; }
     sonuclandi = true;
     dinlemeyiBitir();
-    const err = event && event.error;
-    if (err === 'audio-capture' && olcer !== null) window._yakinSesKapisiKapali = true; // bu cihazda ölçüm ile tanıma birlikte çalışmıyor
+    // Ölçüm açıkken hiçbir şey duyulmadıysa bu cihazda ölçüm ile tanıma birlikte çalışmıyor
+    if ((err === 'audio-capture' || err === 'no-speech') && olcer !== null) window._yakinSesKapisiKapali = true;
+    if (['network', 'service-not-allowed', 'language-not-supported', 'not-allowed'].includes(err) || ++duyulmayan >= 2) geciGoster();
     txtResult.style.color = "var(--warning, #d97706)";
     txtResult.textContent = err === 'not-allowed' ? "Microphone permission denied."
       : err === 'no-speech' ? "No speech heard. Speak close to the mic and try again."
@@ -463,7 +553,11 @@ window.renderSpeakWord = function(q) {
   };
 
   recognition.onend = () => {
+    if (!sonuclandi && sonTahminler.length) { sonucuDegerlendir(sonTahminler); return; } // ara sonuçla bitti
     if (!sonuclandi) {
+      sonuclandi = true;
+      if (olcer !== null) window._yakinSesKapisiKapali = true;
+      if (++duyulmayan >= 2) geciGoster();
       txtResult.style.color = "var(--warning, #d97706)";
       txtResult.textContent = "Didn't catch that. Speak close to the mic and try again.";
     }

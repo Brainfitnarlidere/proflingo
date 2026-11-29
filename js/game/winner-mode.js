@@ -19,6 +19,8 @@ window.startWinnerMode = function() {
   const timerText = window.$('winner-timer-text');
   
   window.showScreen('winner-mode');
+  // Telefonda 6 çift ekrana sığsın: üst başlık, ilerleme çubuğu ve alt yazı sadece Winner Mode'da gizlenir
+  document.body.classList.add('winner-aktif');
   container.innerHTML = '<div class="match-list-grid"><div class="match-list-left"></div><div class="match-list-right"></div></div>';
   
   const leftCol = container.querySelector('.match-list-left');
@@ -66,6 +68,7 @@ window.startWinnerMode = function() {
     
     const delay = won ? 1500 : 500; // Faster transition if lost/direct pass
     setTimeout(() => {
+      document.body.classList.remove('winner-aktif');
       window.showScreen('quiz');
       window.renderQuestion();
     }, delay);

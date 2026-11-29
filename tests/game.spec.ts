@@ -124,6 +124,7 @@ test.describe('Oyun ve XP', () => {
       const w = window as any; let opened = 0;
       w.startWinnerMode = () => { opened++; };
       w.renderQuestion = () => {}; w.SOUNDS.correct.play = () => Promise.resolve();
+      w.okumaSuruyor = () => false; // soru okuması sürüyor diye geçiş bekletilmesin (ses ayrı testte)
       w.startChapter(1); w.startQuizPhase();
       const g = w.gameState; const steps: any[] = [];
       g.hearts = 4; g.consecutiveCorrects = 0; g.qIndex = 0;
@@ -143,6 +144,7 @@ test.describe('Oyun ve XP', () => {
     const r = await page.evaluate(async () => {
       const w = window as any; let acilis = 0;
       w.renderQuestion = () => {}; w.SOUNDS.correct.play = () => Promise.resolve(); w.playTTS = () => {};
+      w.okumaSuruyor = () => false; // soru okuması sürüyor diye geçiş bekletilmesin
       w.startChapter(1); w.startQuizPhase();
       const asil = w.startWinnerMode; w.startWinnerMode = () => { acilis++; asil(); };
       const g = w.gameState; g.hearts = 5; g.consecutiveCorrects = 0; g.qIndex = 0;
@@ -413,11 +415,13 @@ test.describe('Oyun ve XP', () => {
       w.SpeechRecognition = function (this: any) { aktif = this; this.start = () => {}; this.abort = () => {}; };
       w.webkitSpeechRecognition = w.SpeechRecognition;
       let yakin = true;
+      w.mobilCihazMi = () => false; // yakın ses kapısı sadece masaüstünde
       w.mikrofonOlcerBaslat = async () => ({ yakinMi: () => yakin, durdur: () => {} });
       w.playTTS = () => {}; w.playNativeTTS = () => {}; w.renderQuestion = () => {}; w.startWinnerMode = () => {};
       let muzik = 'calıyor'; w.SOUNDS.bgm = { get paused() { return muzik !== 'calıyor'; }, pause() { muzik = 'durdu'; }, play() { muzik = 'calıyor'; return Promise.resolve(); } };
       w.startChapter(1); w.startQuizPhase();
-      const qs = w.gameState.questions; const i = qs.findIndex((q: any) => q.type === 'speak');
+      const qs = w.gameState.questions; let i = qs.findIndex((q: any) => q.type === 'speak');
+      if (i < 0) { qs.push({ key: qs[0].key || Object.keys(w.CHAPTER_DATA[1].items)[0], type: 'speak', prompt: 'Say it' }); i = qs.length - 1; } // sorular rastgele: konuşma sorusu çıkmadıysa ekle
       w.gameState.qIndex = i; w.gameState.answering = true; w.gameState.hearts = 5;
       w.renderSpeakWord(qs[i]);
       const hedef = w.CHAPTER_DATA[1].items[qs[i].key].word.toLowerCase();
@@ -426,8 +430,8 @@ test.describe('Oyun ve XP', () => {
       let dogru = 0; w.correctAns = () => { dogru++; };
 
       await (mic as any).onclick(); sonuc.dinlerkenMuzik = muzik;
-      yakin = false; sonucGonder(['banana bread']); sonuc.uzakCan = w.gameState.hearts; sonuc.uzakYazi = yazi(); sonuc.sonraMuzik = muzik;
-      await (mic as any).onclick(); yakin = true; sonucGonder(['banana bread']); sonuc.yakinCan = w.gameState.hearts;
+      yakin = false; sonucGonder(['zzz qqq']); sonuc.uzakCan = w.gameState.hearts; sonuc.uzakYazi = yazi(); sonuc.sonraMuzik = muzik;
+      await (mic as any).onclick(); yakin = true; sonucGonder(['zzz qqq']); sonuc.yakinCan = w.gameState.hearts;
       await (mic as any).onclick(); sonucGonder(['the end', hedef]); sonuc.ikinciTahminDogru = dogru; sonuc.dogruYazi = yazi();
       await (mic as any).onclick(); aktif.onend(); sonuc.takildiMi = mic.classList.contains('listening'); sonuc.sessizYazi = yazi();
       await (mic as any).onclick(); aktif.onerror({ error: 'no-speech' }); sonuc.hataSonrasiTakildiMi = mic.classList.contains('listening');
@@ -443,6 +447,89 @@ test.describe('Oyun ve XP', () => {
     expect(r.takildiMi).toBe(false);                 // sonuç gelmeden bitti: mikrofon takılmaz
     expect(r.sessizYazi).toContain("Didn't catch that");
     expect(r.hataSonrasiTakildiMi).toBe(false);
+  });
+
+  test('telefonda ses tanıma: mikrofon ölçümü açılmaz, duyulmazsa "Geç" çıkar ve can götürmeden geçer', async ({ page }) => {
+    await setupApp(page, { confirm: false });
+    await register(page);
+    const r = await page.evaluate(async () => {
+      const w = window as any; const sonuc: any = {};
+      let aktif: any = null, baslama = 0, olcum = 0, gum = 0;
+      w.SpeechRecognition = function (this: any) { aktif = this; this.start = () => { baslama++; }; this.abort = () => {}; };
+      w.webkitSpeechRecognition = w.SpeechRecognition;
+      w.mobilCihazMi = () => true;
+      w._yakinSesKapisiKapali = false;
+      w.mikrofonOlcerBaslat = async () => { olcum++; return { yakinMi: () => false, durdur: () => {} }; };
+      if (navigator.mediaDevices) (navigator.mediaDevices as any).getUserMedia = async () => { gum++; return { getTracks: () => [] }; };
+      w.playTTS = () => {}; w.playNativeTTS = () => {}; w.startWinnerMode = () => {};
+      let render = 0; w.renderQuestion = () => { render++; };
+      w.startChapter(1); w.startQuizPhase();
+      const qs = w.gameState.questions; let i = qs.findIndex((q: any) => q.type === 'speak');
+      if (i < 0) { qs.push({ key: qs[0].key || Object.keys(w.CHAPTER_DATA[1].items)[0], type: 'speak', prompt: 'Say it' }); i = qs.length - 1; } // sorular rastgele: konuşma sorusu çıkmadıysa ekle
+      w.gameState.qIndex = i; w.gameState.answering = true; w.gameState.hearts = 5;
+      w.renderSpeakWord(qs[i]);
+      const mic = document.getElementById('btn-speak-mic')! as any; const gec = document.getElementById('btn-speak-skip')!;
+      const hedef = w.CHAPTER_DATA[1].items[qs[i].key].word.toLowerCase();
+      sonuc.basta = gec.classList.contains('hidden');
+      await mic.onclick(); aktif.onerror({ error: 'no-speech' });
+      sonuc.birHata = gec.classList.contains('hidden');
+      await mic.onclick(); aktif.onend();
+      sonuc.ikiHata = gec.classList.contains('hidden');
+      sonuc.olcum = olcum; sonuc.gum = gum; sonuc.baslama = baslama;
+      // yakın ses kapısı yok: duyulan doğru kelime kabul edilir
+      let dogru = 0; w.correctAns = () => { dogru++; };
+      await mic.onclick(); aktif.onresult({ results: [[{ transcript: hedef }]] }); sonuc.dogru = dogru;
+      w.gameState.answering = true; const once = w.gameState.qIndex, r0 = render;
+      gec.click(); sonuc.gecildi = [w.gameState.qIndex - once, render - r0]; sonuc.can = w.gameState.hearts;
+      return sonuc;
+    });
+    expect(r.basta).toBe(true);
+    expect(r.birHata).toBe(true);
+    expect(r.ikiHata).toBe(false);       // iki kez duyulmadı: "Geç" göründü
+    expect(r.olcum).toBe(0);             // telefonda mikrofon ölçümü açılmadı
+    expect(r.gum).toBe(0);
+    expect(r.baslama).toBe(2);
+    expect(r.dogru).toBe(1);
+    expect(r.gecildi).toEqual([1, 1]);
+    expect(r.can).toBe(5);
+  });
+
+  test('Huawei (Google hizmeti yok): tanıyıcı ağ hatası verince "Geç" hemen çıkar', async ({ page }) => {
+    await setupApp(page, { confirm: false });
+    await register(page);
+    const r = await page.evaluate(async () => {
+      const w = window as any; let aktif: any = null;
+      w.SpeechRecognition = function (this: any) { aktif = this; this.start = () => {}; this.abort = () => {}; };
+      w.webkitSpeechRecognition = w.SpeechRecognition; w.mobilCihazMi = () => true;
+      w.playTTS = () => {}; w.playNativeTTS = () => {};
+      w.startChapter(1); w.startQuizPhase();
+      const qs = w.gameState.questions; let i = qs.findIndex((q: any) => q.type === 'speak');
+      if (i < 0) { qs.push({ key: qs[0].key || Object.keys(w.CHAPTER_DATA[1].items)[0], type: 'speak', prompt: 'Say it' }); i = qs.length - 1; } // sorular rastgele: konuşma sorusu çıkmadıysa ekle
+      w.gameState.qIndex = i; w.gameState.answering = true;
+      w.renderSpeakWord(qs[i]);
+      await (document.getElementById('btn-speak-mic') as any).onclick(); aktif.onerror({ error: 'network' });
+      return document.getElementById('btn-speak-skip')!.classList.contains('hidden');
+    });
+    expect(r).toBe(false);
+  });
+
+  test('Winner Mode telefona sığar: 6 çift ekranda, başlık gizlenir ve bitince geri gelir', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 640 });
+    await setupApp(page, { confirm: false });
+    await register(page);
+    await page.evaluate(() => { const w = window as any; w.WINNER_SURESI = 2; w.startChapter(1); w.startQuizPhase(); w.startWinnerMode(); });
+    await page.waitForTimeout(300);
+    const r = await page.evaluate(() => {
+      const el = [...document.querySelectorAll('#screen-winner-mode .match-list-item, #screen-winner-mode .list-dropzone')];
+      return { n: el.length, enAlt: Math.max(...el.map(e => e.getBoundingClientRect().bottom)), yukseklik: innerHeight,
+        baslik: getComputedStyle(document.getElementById('app-header')!).display };
+    });
+    expect(r.n).toBe(12);
+    expect(r.enAlt).toBeLessThanOrEqual(r.yukseklik);
+    expect(r.baslik).toBe('none');
+    await expect(page.locator('#screen-quiz')).toBeVisible({ timeout: 5000 });
+    expect(await page.evaluate(() => document.body.classList.contains('winner-aktif'))).toBe(false);
+    await expect(page.locator('#app-header')).toBeVisible();
   });
 
   test('yakın ses kapısı: ortamdan belirgin yüksek ses yakın, zayıf ses uzak sayılır', async ({ page }) => {

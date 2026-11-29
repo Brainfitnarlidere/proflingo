@@ -212,6 +212,14 @@ window.puanEkle = function(taban) {
   return xp;
 };
 
+// Doğru cevap okunuyorsa (ör. yazılı şıkka dokununca) okuma bitip kısa bir ara verilmeden
+// sonraki soruya geçilmez; yoksa iki okuma arka arkaya gelip kullanıcının kafası karışıyordu.
+const CEVAP_SONRASI_ARA_MS = 700;
+function sesBitinceGec(gec) {
+  if (window.okumaBitince) window.okumaBitince(gec, CEVAP_SONRASI_ARA_MS);
+  else gec();
+}
+
 window.correctAns = function(btn, mode) {
   window.gameState.answering = false;
   window.gameState.quizCorrect++;
@@ -238,15 +246,15 @@ window.correctAns = function(btn, mode) {
   if (heartEarned && (heartsWereFull || canlarDoldu)) {
     if (btn) btn.classList.add(mode === 'word' ? 'option-correct' : 'option-correct-color');
     window.gameState.qIndex++; // Winner Mode bitince sıradaki soruya geçilsin
-    setTimeout(() => { window.clearStyles(); window.startWinnerMode(); }, 800);
+    setTimeout(() => sesBitinceGec(() => { window.clearStyles(); window.startWinnerMode(); }), 800);
     return;
   }
   if (btn) btn.classList.add(mode === 'word' ? 'option-correct' : 'option-correct-color');
-  setTimeout(async () => {
+  setTimeout(() => sesBitinceGec(() => {
     window.gameState.qIndex++;
     window.clearStyles();
     window.renderQuestion();
-  }, 600);
+  }), 600);
 };
 
 window.wrongAns = function(btn, q, mode) {

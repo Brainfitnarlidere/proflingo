@@ -17,6 +17,7 @@ window.showScreen = function(name) {
     // Force direct style if needed, but class based is cleaner with the new CSS
   });
   
+  if (name !== 'winner-mode') document.body.classList.remove('winner-aktif'); // gizlenen başlık geri gelsin
   const target = window.$(`screen-${name}`);
   if (target) {
     target.classList.remove('hidden');
