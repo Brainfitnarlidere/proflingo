@@ -141,7 +141,9 @@ window.authRegister = async function(name, email, phone, password, kvkk) {
   email = normEmail(email);
   if (!name.trim()) return { error: 'Ad Soyad zorunludur.' };
   if (!email.includes('@')) return { error: 'Geçerli bir e-posta girin.' };
-  if (!phone.trim()) return { error: 'Telefon numarası zorunludur.' };
+  // Telefon isteğe bağlı (yasal metinlerle uyumlu). Yazıldıysa 05XX XXX XX XX biçiminde 11 hane olmalı.
+  const telefon = String(phone || '').replace(/\D/g, '');
+  if (telefon && telefon !== '05' && telefon.length !== 11) return { error: 'Telefon numarası 05XX XXX XX XX biçiminde olmalı ya da boş bırakılmalı.' };
   if (password.length < 6) return { error: 'Şifre en az 6 karakter olmalı.' };
   if (!kvkk) return { error: 'Lütfen KVKK ve Gizlilik Politikası\'nı onaylayın.' };
 
@@ -152,7 +154,7 @@ window.authRegister = async function(name, email, phone, password, kvkk) {
       emailRedirectTo: window.location.origin + window.location.pathname,
       data: {
         full_name: name.trim(),
-        phone: phone.replace(/\s/g, ''),
+        phone: (telefon && telefon !== '05') ? telefon : null,
         kvkk_accepted_at: new Date().toISOString()
       }
     }

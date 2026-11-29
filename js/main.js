@@ -118,7 +118,8 @@ window.initEvents = function() {
         window.showError('reg-error', 'Lütfen tüm alanları doldurun.');
         return;
     }
-    if (cleanPhone.length !== 11) {
+    // Telefon isteğe bağlı: boş (ya da sadece "05") geçer; yazıldıysa 11 hane olmalı
+    if (cleanPhone && cleanPhone !== '05' && cleanPhone.length !== 11) {
         window.showError('reg-error', 'Telefon numarası 11 haneli olmalıdır.');
         return;
     }

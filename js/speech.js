@@ -34,8 +34,11 @@ window.toggleBGM = function(btnId) {
   }
 };
 
-window.unlockAudio = function() {
+window.unlockAudio = function(e) {
   if (window.audioUnlocked) return;
+  // Android Chrome'da touchstart ses izni vermez: kilit orada açılamaz ama "açıldı" sayılıp
+  // dinleyiciler kalkıyordu, okumalar hiç çalmıyordu. Dokunuşun ardından gelen click'i bekle.
+  if (e && e.type === 'touchstart') return;
   Object.values(window.SOUNDS).forEach(snd => {
     // Müzik aşağıda zaten başlatılıyor; kilit açma onu çalar çalmaz durduruyordu (müzik hiç başlamıyordu)
     if (snd === window.SOUNDS.bgm && window.isBgmPlaying) return;

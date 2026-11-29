@@ -123,6 +123,20 @@ test.describe('Giriş ve kayıt', () => {
     await expect(page.locator('#screen-home')).toBeVisible();
   });
 
+  test('telefon isteğe bağlı: boş bırakılınca kayıt geçer, eksik yazılırsa uyarı verir', async ({ page }) => {
+    await setupApp(page, { confirm: false });
+    await page.click('#go-register');
+    await page.fill('#reg-name', 'Test Kişi'); await page.fill('#reg-email', 'tel@example.com'); await page.fill('#reg-password', 'secret1');
+    await page.check('#reg-kvkk');
+    await page.click('#reg-phone'); await page.keyboard.type('5551');
+    await page.click('#btn-register'); await page.waitForTimeout(300);
+    await expect(page.locator('#reg-error')).toContainText('11 haneli');
+    await page.fill('#reg-phone', '');
+    await page.click('#btn-register'); await page.waitForTimeout(500);
+    await expect(page.locator('#screen-home')).toBeVisible();
+    expect(await page.evaluate(() => Object.values((window as any).__FAKE.users)[0].user_metadata.phone)).toBeNull();
+  });
+
   test('KVKK, gizlilik, çerez ve kullanım koşulları bağlantıları gerçek sayfaları yeni sekmede açar', async ({ page }) => {
     await setupApp(page);
     await page.click('#go-register');
