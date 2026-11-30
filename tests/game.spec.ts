@@ -235,7 +235,8 @@ test.describe('Oyun ve XP', () => {
       for (const c of w.CHAPTERS) {
         try { w.startChapter(c.id); } catch (e: any) { hatalar.push(c.id + ' başlat: ' + e.message); }
         await new Promise(r => setTimeout(r, 150));
-        for (let i = 0; i < 6; i++) { try { w.nextCard(); } catch (e: any) { hatalar.push(c.id + ' kart: ' + e.message); } await new Promise(r => setTimeout(r, 150)); }
+        // Tekrar bölümlerinde kart aşaması yok (doğrudan sorular)
+        if (!w.CHAPTER_DATA[c.id].isReview) for (let i = 0; i < 6; i++) { try { w.nextCard(); } catch (e: any) { hatalar.push(c.id + ' kart: ' + e.message); } await new Promise(r => setTimeout(r, 150)); }
         try { w.startQuizPhase(); } catch (e: any) { hatalar.push(c.id + ' quiz: ' + e.message); }
         const qs = w.gameState.questions || [];
         if (!qs.length) hatalar.push(c.id + ': soru yok');
