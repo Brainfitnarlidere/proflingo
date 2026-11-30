@@ -101,7 +101,7 @@ test.describe('Oyun ve XP', () => {
           if (!log.length) miss.push(where + ': açılınca okunmadı');
           const chd = w.CHAPTER_DATA[c.id];
           if (qs[i].type === 'word-choice' && !chd.isQAMode && log.includes(chd.items[qs[i].key].word)) miss.push(where + ': cevabı sesli söyledi');
-          // Her soruda TEK tekrar düğmesi (dinleme: büyük hoparlör, konuşma: kendi Repeat düğmesi)
+          // Her soruda TEK tekrar düğmesi (dinleme: büyük hoparlör, konuşma: kendi Tekrar et düğmesi)
           const own = ({ 'speak': 'btn-speak-repeat', 'listen-choice': 'btn-quiz-listen' } as any)[qs[i].type];
           const gorunur = (id: string) => { const e = document.getElementById(id) as HTMLElement | null; return !!e && e.offsetParent !== null && !e.classList.contains('hidden'); };
           const tekrarSayisi = ['btn-quiz-replay', 'btn-quiz-listen', 'btn-speak-repeat'].filter(gorunur).length;

@@ -324,7 +324,7 @@
         <div id="flashcard-word-static" class="flashcard-word-label"></div>
         <button id="btn-speak-word" class="btn btn-secondary speak-btn"
           style="position: absolute; bottom: 15px; right: 15px; font-size: 1rem; padding: 10px 20px; border-radius: 30px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); border: 2px solid var(--primary); color: var(--primary); font-weight: 700; background: white;"
-          aria-label="Repeat">Repeat 🔊</button>
+          aria-label="Tekrar et">Tekrar et 🔊</button>
       </div>
       <div id="card-counter" class="card-counter">1 / 4</div>
       <div class="learn-controls">
@@ -337,7 +337,7 @@
     <main id="screen-quiz" class="screen screen-quiz hidden">
       <div class="quiz-prompt-row">
         <p class="quiz-prompt" id="quiz-prompt">What is this?</p>
-        <button id="btn-quiz-replay" class="btn-replay" type="button" aria-label="Repeat">🔊 Repeat</button>
+        <button id="btn-quiz-replay" class="btn-replay" type="button" aria-label="Tekrar et">🔊 Tekrar et</button>
       </div>
 
       <div id="quiz-choose-word" class="quiz-section hidden">
@@ -388,11 +388,12 @@
           <p id="speak-result-text"
             style="font-size: 1.1rem; font-weight: bold; color: var(--text2); min-height: 25px;">Press mic and speak</p>
           
-          <button id="btn-speak-repeat" class="btn btn-secondary"
-            style="margin-top: 0.5rem; padding: 10px 30px; font-size: 1rem;">🔊 Repeat</button>
-
-          <button id="btn-speak-skip" class="btn btn-secondary hidden"
-            style="margin-top: 0.5rem; padding: 10px 30px; font-size: 1rem;">Geç →</button>
+          <div class="speak-alt-dugmeler" style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.6rem; margin-top: 0.5rem;">
+            <button id="btn-speak-repeat" class="btn btn-secondary"
+              style="padding: 10px 24px; font-size: 1rem;">🔊 Tekrar et</button>
+            <button id="btn-speak-skip" class="btn btn-secondary hidden"
+              style="padding: 10px 24px; font-size: 1rem;">Geç →</button>
+          </div>
         </div>
       </div>
 
@@ -694,7 +695,7 @@
   <script src="js/ui.js?v=8b21065d"></script>
   <script src="js/game/core.js?v=7df9424e"></script>
   <script src="js/game/questions.js?v=9cfd6380"></script>
-  <script src="js/game/quiz.js?v=fb0e2838"></script>
+  <script src="js/game/quiz.js?v=871bbb5c"></script>
   <script src="js/game/question-types.js?v=b73ffb15"></script>
   <script src="js/game/memory-match.js?v=b3034b71"></script>
   <script src="js/game/falling-visuals.js?v=01832010"></script>

@@ -168,7 +168,7 @@ window.renderQuestion = function() {
   }
 
   // Her soruda TEK tekrar düğmesi: dinleme sorusunda büyük hoparlör, konuşma sorusunda kendi
-  // "🔊 Repeat" düğmesi var; diğer bütün sorularda bu ortak düğme görünür.
+  // "🔊 Tekrar et" düğmesi var; diğer bütün sorularda bu ortak düğme görünür.
   const replayBtn = window.$('btn-quiz-replay');
   if (replayBtn) replayBtn.classList.toggle('hidden', q.type === 'speak' || q.type === 'listen-choice');
 };
