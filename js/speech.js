@@ -19,7 +19,22 @@ window.SOUNDS.pop.volume = 0.25;
 window.SOUNDS.feverBg.loop = false;
 window.SOUNDS.feverBg.volume = 0.20;
 window.SOUNDS.bgm.loop = true;
-window.SOUNDS.bgm.volume = 0.08;
+window.SOUNDS.bgm.volume = 0.05;
+
+// Arka fon müziğinin ses düzeyi: menülerde kısık, alıştırmalarda (ders, soru, oyun) bunun 3'te 1'i.
+// Kullanıcı isteği 2026-11-29. Ekran değişince ui.js showScreen çağırır.
+window.MUZIK_DUZEYI = { menu: 0.05, alistirma: 0.05 / 3 };
+window._muzikModu = 'menu';
+window.muzikDuzeyiAyarla = function(mod) {
+  if (mod) window._muzikModu = mod;
+  const v = window.MUZIK_DUZEYI[window._muzikModu] || window.MUZIK_DUZEYI.menu;
+  if (window._bgmKazanc) {            // iPhone/iPad: düzey Web Audio kazancıyla
+    window._bgmKazanc.gain.value = v;
+    window.SOUNDS.bgm.volume = 1;
+  } else {
+    window.SOUNDS.bgm.volume = v;
+  }
+};
 
 window.toggleBGM = function(btnId) {
   const btn = document.getElementById(btnId);
@@ -53,7 +68,7 @@ window.unlockAudio = function(e) {
       window.SOUNDS.correct.volume = 0.8;
       window.SOUNDS.pop.volume = 0.8;
       window.SOUNDS.feverBg.volume = 0.8;
-      window.SOUNDS.bgm.volume = 0.05;
+      window.muzikDuzeyiAyarla();
     }).catch(() => { snd.muted = false; });
   });
   // Safari ve telefonlarda konuşma motoru ilk dokunuşta açılmazsa sonraki otomatik
@@ -87,6 +102,7 @@ window.unlockAudio = function(e) {
       window._bgmKazanc.gain.value = 0.05;
       kaynak.connect(window._bgmKazanc);
       window._bgmKazanc.connect(c.destination);
+      window.muzikDuzeyiAyarla();
     }
   } catch (e) {}
   window.audioUnlocked = true;

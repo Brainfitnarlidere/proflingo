@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=a67086f0">
+  <link rel="stylesheet" href="css/style.css?v=b2a11124">
   <script src="js/content_it.js?v=2394d4ff" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase.js?v=1839d341" defer></script>
@@ -17,39 +17,6 @@
 
 <body>
   
-  <!-- LANGUAGE SELECT screen -->
-  <main id="screen-language-select" class="screen screen-language-select hidden">
-    <div class="lang-select-content">
-      <div class="lang-icon-3d">🌍</div>
-      <h2 class="lang-title">Öğrenmek istediğin dili seç</h2>
-      <p class="lang-sub">Birlikte yeni dünyalar fethedelim!</p>
-      
-      <div class="lang-grid">
-        <button class="lang-card" onclick="window.selectLanguage('en')">
-          <div class="lang-flag">🇬🇧</div>
-          <div class="lang-name-wrap">
-            <div class="lang-name">English</div>
-            <div class="lang-level">Prof Lingo Orijinal</div>
-          </div>
-          <div class="lang-check">✓</div>
-        </button>
-        
-        <button class="lang-card" onclick="window.selectLanguage('it')">
-          <div class="lang-flag">🇮🇹</div>
-          <div class="lang-name-wrap">
-            <div class="lang-name">Italiano</div>
-            <div class="lang-level">Yeni Başlayanlar</div>
-          </div>
-          <div class="lang-check">✓</div>
-        </button>
-      </div>
-      
-      <div class="lang-footer">
-        <p>Görsel ve profesyonel dil öğrenimi tek tıkla!</p>
-      </div>
-    </div>
-  </main>
-
   <!-- SPLASH -->
   <div id="splash-screen" class="splash-screen">
     <div class="splash-content">
@@ -71,6 +38,43 @@
 
   <!-- APP -->
   <div id="app" class="app hidden">
+
+    <!-- ══ DİL SEÇİMİ ══ -->
+    <main id="screen-language-select" class="screen screen-language-select hidden">
+      <button id="btn-lang-back" class="lang-back-btn hidden" type="button" aria-label="Giriş ekranına dön">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
+        Geri
+      </button>
+      <div class="lang-select-content">
+        <div class="lang-icon-3d" aria-hidden="true">🌍</div>
+        <h2 class="lang-title">Öğrenmek istediğin dili seç</h2>
+        <p class="lang-sub">Dilediğin zaman giriş ekranından değiştirebilirsin.</p>
+
+        <div class="lang-grid">
+          <button class="lang-card" data-lang="en" type="button" onclick="window.selectLanguage('en')">
+            <div class="lang-flag" aria-hidden="true">🇬🇧</div>
+            <div class="lang-name-wrap">
+              <div class="lang-name">English</div>
+              <div class="lang-level">İngilizce · 52 bölüm</div>
+            </div>
+            <div class="lang-check" aria-hidden="true">✓</div>
+          </button>
+
+          <button class="lang-card" data-lang="it" type="button" onclick="window.selectLanguage('it')">
+            <div class="lang-flag" aria-hidden="true">🇮🇹</div>
+            <div class="lang-name-wrap">
+              <div class="lang-name">Italiano</div>
+              <div class="lang-level">İtalyanca · Yeni başlayanlar</div>
+            </div>
+            <div class="lang-check" aria-hidden="true">✓</div>
+          </button>
+        </div>
+
+        <div class="lang-footer">
+          <p>Görsel ve profesyonel dil öğrenimi tek tıkla!</p>
+        </div>
+      </div>
+    </main>
 
     <!-- ══ ONBOARDING ══ -->
     <main id="screen-onboarding" class="screen screen-onboarding hidden">
@@ -121,29 +125,36 @@
     <main id="screen-auth" class="screen screen-auth hidden">
       <div class="auth-bg-blob"></div>
       <div class="auth-card">
-        <button id="btn-close-auth" class="auth-close-btn">&times;</button>
         <div class="auth-brand">
-          <div class="auth-badge">ÜCRETSİZ KAYNAK</div>
+          <div class="auth-top">
+            <img src="images/brand/logo.webp" class="auth-logo" alt="">
+            <button id="btn-auth-lang" class="auth-lang-btn" type="button" aria-label="Öğrenilen dili değiştir">
+              <span id="auth-lang-flag" class="auth-lang-flag" aria-hidden="true">🇬🇧</span>
+              <span id="auth-lang-name">English</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+            </button>
+          </div>
           <h1 class="auth-app-title">Prof <span>Lingo</span></h1>
+          <div class="auth-badge">Yabancı Diliniz Anadiliniz Olsun</div>
           <p class="auth-app-sub">Dil öğreniminizi profesyonel seviyeye çıkarın</p>
         </div>
 
         <div id="form-login" class="auth-form">
           <h2 class="form-heading">Giriş Yap</h2>
           <div class="field">
-            <label>E-posta Adresiniz</label>
+            <label for="login-email">E-posta Adresiniz</label>
             <input type="email" id="login-email" placeholder="ornek@mail.com" autocomplete="email">
           </div>
           <div class="field">
-            <label>Şifreniz</label>
+            <label for="login-password">Şifreniz</label>
             <div class="input-wrap">
               <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password">
-              <button class="toggle-pw" data-target="login-password" type="button">👁</button>
+              <button class="toggle-pw" data-target="login-password" type="button" aria-label="Şifreyi göster"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
             </div>
+            <button id="go-forgot" class="link-btn forgot-link" type="button">Şifremi unuttum</button>
           </div>
           <p id="login-error" class="form-error hidden"></p>
           <button id="btn-login" class="btn btn-primary btn-full">Hemen Giriş Yap</button>
-          <p class="auth-switch"><button id="go-forgot" class="link-btn" type="button">Şifremi unuttum</button></p>
           <p class="auth-switch">Hesabın yok mu? <button id="go-register" class="link-btn">Kayıt Ol</button></p>
           <p class="auth-footer-tagline">Hesabınızla saniyeler içinde kaldığınız yerden devam edin.</p>
         </div>
@@ -151,22 +162,22 @@
         <div id="form-register" class="auth-form hidden">
           <h2 class="form-heading">Hesap Oluştur</h2>
           <div class="field">
-            <label>Adınız Soyadınız</label>
+            <label for="reg-name">Adınız Soyadınız</label>
             <input type="text" id="reg-name" placeholder="Adınız Soyadınız" autocomplete="name">
           </div>
           <div class="field">
-            <label>E-posta Adresiniz</label>
+            <label for="reg-email">E-posta Adresiniz</label>
             <input type="email" id="reg-email" placeholder="ornek@mail.com" autocomplete="email">
           </div>
           <div class="field">
-            <label>Şifreniz</label>
+            <label for="reg-password">Şifreniz</label>
             <div class="input-wrap">
               <input type="password" id="reg-password" placeholder="En az 6 karakter" autocomplete="new-password">
-              <button class="toggle-pw" data-target="reg-password" type="button">👁</button>
+              <button class="toggle-pw" data-target="reg-password" type="button" aria-label="Şifreyi göster"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
             </div>
           </div>
           <div class="field">
-            <label>Telefon Numaranız (isteğe bağlı)</label>
+            <label for="reg-phone">Telefon Numaranız (isteğe bağlı)</label>
             <input type="tel" id="reg-phone" placeholder="05XX XXX XX XX" autocomplete="tel">
           </div>
           <p class="form-note"><a href="kvkk.html" target="_blank" rel="noopener" class="link-btn">KVKK Aydınlatma Metni</a> ve <a href="gizlilik.html" target="_blank" rel="noopener" class="link-btn">Gizlilik Politikası</a>'nda kişisel verilerinizin nasıl işlendiğini okuyabilirsiniz.</p>
@@ -225,7 +236,7 @@
             <label>Yeni Şifreniz</label>
             <div class="input-wrap">
               <input type="password" id="reset-password" placeholder="En az 6 karakter" autocomplete="new-password">
-              <button class="toggle-pw" data-target="reset-password" type="button">👁</button>
+              <button class="toggle-pw" data-target="reset-password" type="button" aria-label="Şifreyi göster"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
             </div>
           </div>
           <p id="reset-error" class="form-error hidden"></p>
@@ -672,25 +683,26 @@
   </div><!-- /app -->
 
   <!-- Core Scripts -->
-  <script src="js/content.js?v=44b15480"></script>
+  <script src="js/content.js?v=7f1bf760"></script>
   <script src="js/usage.js?v=79263316"></script>
   <script src="js/store.js?v=9e3af129"></script>
   <script src="js/ses-anahtar.js?v=bada4a90"></script>
   <script src="js/ses-kayitlari.js?v=c79a509d"></script>
-  <script src="js/speech.js?v=240f07bc"></script>
+  <script src="js/speech.js?v=21d46e56"></script>
   <script src="js/oturum.js?v=4b043f3e"></script>
   <script src="js/auth.js?v=11db68f6"></script>
-  <script src="js/ui.js?v=6a006a69"></script>
+  <script src="js/ui.js?v=0a55a6e8"></script>
   <script src="js/game/core.js?v=7df9424e"></script>
   <script src="js/game/questions.js?v=9cfd6380"></script>
-  <script src="js/game/quiz.js?v=7561b517"></script>
+  <script src="js/game/quiz.js?v=fb0e2838"></script>
   <script src="js/game/question-types.js?v=28475848"></script>
   <script src="js/game/memory-match.js?v=b3034b71"></script>
   <script src="js/game/falling-visuals.js?v=01832010"></script>
   <script src="js/game/drag-drop-scene.js?v=74f4d71e"></script>
+  <script src="js/game/karisik-tekrar.js?v=ed78aac0"></script>
   <script src="js/game/winner-mode.js?v=a6958da7"></script>
   <script src="js/dokunmatik-surukle.js?v=c9837820"></script>
-  <script src="js/main.js?v=928223ba"></script>
+  <script src="js/main.js?v=5011d42c"></script>
 
   <script>
     // Global error handler

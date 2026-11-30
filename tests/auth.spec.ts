@@ -199,4 +199,34 @@ test.describe('Giriş ve kayıt', () => {
     await page.waitForTimeout(300);
     expect(await page.evaluate(() => (window as any).Oturum.id)).toBeNull();   // çıkışta durur
   });
+  test('çıkış yapınca giriş ekranından dil değiştirilir', async ({ page }) => {
+    const app = await setupApp(page, { confirm: false });
+    await register(page);
+    await expect(page.locator('#screen-home')).toBeVisible();
+    await page.evaluate(() => document.getElementById('btn-logout')!.click());
+    await page.waitForTimeout(300);
+
+    await expect(page.locator('#form-login')).toBeVisible();
+    await expect(page.locator('#auth-lang-name')).toHaveText('English');
+    await page.click('#btn-auth-lang');
+    await expect(page.locator('#screen-language-select')).toBeVisible();
+    await expect(page.locator('.lang-card[data-lang="en"]')).toHaveClass(/selected/);
+
+    await page.click('#btn-lang-back');                               // vazgeçince dil aynı kalır
+    await expect(page.locator('#form-login')).toBeVisible();
+    await expect(page.locator('#auth-lang-name')).toHaveText('English');
+
+    await page.click('#btn-auth-lang');
+    await page.click('.lang-card[data-lang="it"]');
+    await expect(page.locator('#form-login')).toBeVisible();
+    await expect(page.locator('#auth-lang-name')).toHaveText('Italiano');
+    expect(await page.evaluate(() => localStorage.getItem('lv_target_lang'))).toBe('it');
+    expect(await page.evaluate(() => (window as any).CHAPTERS === (window as any).CHAPTERS_IT)).toBe(true);
+
+    await page.fill('#login-email', 'test@example.com');              // Enter ile giriş
+    await page.fill('#login-password', 'secret1');
+    await page.press('#login-password', 'Enter');
+    await expect(page.locator('#screen-home')).toBeVisible();
+    expect(app.errors).toEqual([]);
+  });
 });

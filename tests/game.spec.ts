@@ -532,6 +532,24 @@ test.describe('Oyun ve XP', () => {
     await expect(page.locator('#app-header')).toBeVisible();
   });
 
+  test('arka fon müziği alıştırmalarda 3\'te 1\'ine kısılır, ana sayfada geri gelir', async ({ page }) => {
+    await setupApp(page, { confirm: false });
+    await register(page);
+    const r = await page.evaluate(() => {
+      const w = window as any; const b = w.SOUNDS.bgm; const v: any = {};
+      const duzey = () => w._bgmKazanc ? w._bgmKazanc.gain.value : b.volume; // iPhone'da kazanç düğümü
+      w.showScreen('home'); v.ana = duzey();
+      w.startChapter(1); v.ders = duzey();
+      w.startQuizPhase(); w.showScreen('quiz'); v.soru = duzey();
+      w.showScreen('home'); v.donus = duzey();
+      return v;
+    });
+    expect(r.ana).toBeCloseTo(0.05, 3);
+    expect(r.ders).toBeCloseTo(0.05 / 3, 3);
+    expect(r.soru).toBeCloseTo(0.05 / 3, 3);
+    expect(r.donus).toBeCloseTo(0.05, 3);
+  });
+
   test('yakın ses kapısı: ortamdan belirgin yüksek ses yakın, zayıf ses uzak sayılır', async ({ page }) => {
     await setupApp(page, { confirm: false });
     const r = await page.evaluate(async () => {

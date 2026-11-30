@@ -18,6 +18,9 @@ window.showScreen = function(name) {
   });
   
   if (name !== 'winner-mode') document.body.classList.remove('winner-aktif'); // gizlenen başlık geri gelsin
+  // Alıştırmalarda arka fon müziği 3'te 1'ine kısılır, menülerde normal düzeyine döner
+  const alistirmaEkranlari = ['learn', 'quiz', 'transition', 'winner-mode', 'memory', 'fever', 'mystery', 'falling', 'roadtrip', 'dressup'];
+  if (window.muzikDuzeyiAyarla) window.muzikDuzeyiAyarla(alistirmaEkranlari.includes(name) ? 'alistirma' : 'menu');
   const target = window.$(`screen-${name}`);
   if (target) {
     target.classList.remove('hidden');
@@ -85,6 +88,7 @@ const AUTH_FORMS = ['form-login', 'form-register', 'form-verify', 'form-forgot',
 function showAuthForm(id) {
   AUTH_FORMS.forEach(f => (f === id ? window.show : window.hide)(window.$(f)));
   window.clearErrors();
+  if (window.updateAuthLang) window.updateAuthLang();
 }
 
 window.showLoginForm = function() { showAuthForm('form-login'); };
@@ -137,6 +141,13 @@ window.updateUserUI = function(user) {
 
 window.showHeader = function() { window.show(window.$('app-header')); };
 
+// Admin hesapları: bütün bölümler kilitsiz görünür. İlerleme verisi değişmez.
+window.ADMIN_EPOSTALARI = ['berkeryildizsahan@gmail.com'];
+window.adminMi = function(user) {
+  const eposta = ((user && user.email) || '').trim().toLowerCase();
+  return !!eposta && window.ADMIN_EPOSTALARI.includes(eposta);
+};
+
 window.renderHome = function(user, state, onStartChapter) {
   if (window.UsageManager) window.UsageManager.endSession();
   if (user) window.updateUserUI(user);
@@ -146,6 +157,7 @@ window.renderHome = function(user, state, onStartChapter) {
   window.showScreen('home');
 
   const completed = user ? (user.completedChapters || []) : [];
+  const adminMi = window.adminMi(user); // admin hesabında bütün bölümler açık
   let maxUnlocked = 1;
   window.CHAPTERS.forEach((ch, idx) => {
     if (idx === 0 || completed.includes(window.CHAPTERS[idx - 1].id)) {
@@ -174,7 +186,7 @@ window.renderHome = function(user, state, onStartChapter) {
 
   currentChapters.forEach((ch, i) => {
     const globalIdx = startIndex + i;
-    const isUnlocked = (globalIdx === 0) || completed.includes(window.CHAPTERS[globalIdx - 1].id);
+    const isUnlocked = adminMi || (globalIdx === 0) || completed.includes(window.CHAPTERS[globalIdx - 1].id);
     const isCompleted = completed.includes(ch.id);
     const isActive = isUnlocked && !isCompleted;
     const isLocked = !isUnlocked;

@@ -58,7 +58,7 @@ window.applyVisual = function(el, d, small = false, isMatch = false, customScale
     el.style.display = 'flex';
     el.style.alignItems = 'center';
     el.style.justifyContent = 'center';
-    const noText = (window.gameState.chapterId === 38 || window.gameState.chapterId === 39 || window.gameState.chapterId === 41 || window.gameState.chapterId === 42);
+    const noText = (window.gameState.chapterId === 38 || window.gameState.chapterId === 39 || window.gameState.chapterId === 41 || window.gameState.chapterId === 42 || (window.karisikTekrarMi && window.karisikTekrarMi(window.gameState.chapterId)));
     const html = window.renderCalendarLeaf(d.dayIndex, d.word, noText);
     if (small || isMatch || isTimeCh || customScale !== null) {
        el.innerHTML = `<div style="transform: scale(${scaleVal}); transform-origin: center;">${html}</div>`;
@@ -76,7 +76,7 @@ window.applyVisual = function(el, d, small = false, isMatch = false, customScale
     el.style.display = 'flex';
     el.style.alignItems = 'center';
     el.style.justifyContent = 'center';
-    const noText = (window.gameState.chapterId === 38 || window.gameState.chapterId === 39 || window.gameState.chapterId === 41 || window.gameState.chapterId === 42);
+    const noText = (window.gameState.chapterId === 38 || window.gameState.chapterId === 39 || window.gameState.chapterId === 41 || window.gameState.chapterId === 42 || (window.karisikTekrarMi && window.karisikTekrarMi(window.gameState.chapterId)));
     const html = window.renderMonthLeaf(d.word, d.monthIndex, noText);
     if (small || isMatch || isTimeCh || customScale !== null) {
        el.innerHTML = `<div style="transform: scale(${scaleVal}); transform-origin: center;">${html}</div>`;

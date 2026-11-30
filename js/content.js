@@ -1370,7 +1370,70 @@ window.CHAPTER_DATA = {
     },
     get items() { return this.allReviewItems; },
     transitions: [{ icon: '👑', title: 'BÜYÜK USTALIK!', subtitle: 'Tüm dili görselle fethettin!', next: 'Bitti' }]
+  },
+  53: {
+    // Karışık tekrar 1/4: 1-52 arası bütün kelime ve ifadeler karışık (js/game/karisik-tekrar.js)
+    isReview: true,
+    karisikTekrar: true,
+    title: 'Karışık Tekrar 1',
+    get allReviewItems() { return window.karisikTekrarOgeleri(); },
+    get items() { return this.allReviewItems; },
+    wordPrompts: ['What do you see?', 'Choose the right one', 'Which one is this?'],
+    speakPrompts: ['Say it clearly', 'Say it out loud']
+  },
+  54: {
+    // Karışık tekrar 2/4: 1-52 arası bütün kelime ve ifadeler karışık (js/game/karisik-tekrar.js)
+    isReview: true,
+    karisikTekrar: true,
+    title: 'Karışık Tekrar 2',
+    get allReviewItems() { return window.karisikTekrarOgeleri(); },
+    get items() { return this.allReviewItems; },
+    wordPrompts: ['What do you see?', 'Choose the right one', 'Which one is this?'],
+    speakPrompts: ['Say it clearly', 'Say it out loud']
+  },
+  55: {
+    // Karışık tekrar 3/4: 1-52 arası bütün kelime ve ifadeler karışık (js/game/karisik-tekrar.js)
+    isReview: true,
+    karisikTekrar: true,
+    title: 'Karışık Tekrar 3',
+    get allReviewItems() { return window.karisikTekrarOgeleri(); },
+    get items() { return this.allReviewItems; },
+    wordPrompts: ['What do you see?', 'Choose the right one', 'Which one is this?'],
+    speakPrompts: ['Say it clearly', 'Say it out loud']
+  },
+  56: {
+    // Karışık tekrar 4/4: 1-52 arası bütün kelime ve ifadeler karışık (js/game/karisik-tekrar.js)
+    isReview: true,
+    karisikTekrar: true,
+    title: 'Karışık Tekrar 4',
+    get allReviewItems() { return window.karisikTekrarOgeleri(); },
+    get items() { return this.allReviewItems; },
+    wordPrompts: ['What do you see?', 'Choose the right one', 'Which one is this?'],
+    speakPrompts: ['Say it clearly', 'Say it out loud']
   }
+};
+
+// Karışık tekrar (53-56) öğeleri: 1-52'deki bütün kelime/ifadeler tek havuzda.
+// Soruları ve tekrar önerisini js/game/karisik-tekrar.js üretir.
+let karisikHavuz = null;
+window.karisikTekrarOgeleri = function() {
+  if (karisikHavuz) return karisikHavuz;
+  const items = {};
+  for (let n = 1; n <= 52; n++) {
+    const ch = window.CHAPTER_DATA[n];
+    if (!ch || ch.isReview || !ch.items) continue;     // tekrar bölümleri zaten başka bölümlerin kopyası
+    Object.entries(ch.items).forEach(([k, v]) => {
+      // Soru-cevap bölümlerinde görseli anlatan cümle cevaptır ("My father is at work.")
+      const metin = ch.isQAMode ? v.sentence : v.word;
+      const gorsel = v.image || v.emoji || v.isCalendar || v.isMonth;
+      if (!metin || !gorsel) return;
+      const d = { ...v, word: metin, sentence: metin, sourceChapter: n, originalKey: k };
+      delete d.options;
+      items[`ch${n}_${k}`] = d;
+    });
+  }
+  karisikHavuz = items;
+  return items;
 };
 
 window.CHAPTERS = [
@@ -1425,7 +1488,11 @@ window.CHAPTERS = [
   { id: 49, emoji: '🏁', name: 'Phase 7 Özeti', words: 'Bölüm 43-48 tekrarı', locked: false },
   { id: 50, emoji: '🔄', name: 'Phase 1-4 Tekrar', words: 'Genel tekrar I', locked: false },
   { id: 51, emoji: '🔄', name: 'Phase 5-7 Tekrar', words: 'Genel tekrar II', locked: false },
-  { id: 52, emoji: '👑', name: 'USTALIK SINAVI', words: 'Final Master Review', locked: false }
+  { id: 52, emoji: '👑', name: 'USTALIK SINAVI', words: 'Final Master Review', locked: false },
+  { id: 53, emoji: '🎲', name: 'Karışık Tekrar 1', words: '1-52. bölümlerden karışık kelime ve ifadeler', locked: false },
+  { id: 54, emoji: '🔀', name: 'Karışık Tekrar 2', words: '1-52. bölümlerden karışık kelime ve ifadeler', locked: false },
+  { id: 55, emoji: '🧠', name: 'Karışık Tekrar 3', words: '1-52. bölümlerden karışık kelime ve ifadeler', locked: false },
+  { id: 56, emoji: '🎯', name: 'Karışık Tekrar 4', words: '1-52. bölümlerden karışık kelime ve ifadeler', locked: false }
 ];
 
 window.REWARDS = [

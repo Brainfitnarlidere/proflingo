@@ -75,10 +75,17 @@ window.initEvents = function() {
       btn.disabled = false;
     }
   });
-  on('btn-close-auth', 'click', () => {
+  // Giriş ekranından (çıkış yaptıktan sonra da) öğrenilen dili değiştirme
+  on('btn-auth-lang', 'click', window.openLanguageSelect);
+  on('btn-lang-back', 'click', () => {
+    window.showScreen('auth');
     window.showLoginForm();
-    window.showToast('toast-heart', 'Lütfen devam etmek için giriş yapın.');
   });
+
+  // Enter tuşuyla giriş
+  ['login-email', 'login-password'].forEach(id => on(id, 'keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); window.$('btn-login').click(); }
+  }));
 
   on('btn-login', 'click', async () => {
     window.clearErrors();
@@ -258,6 +265,26 @@ window.initEvents = function() {
 };
 
 
+const DILLER = { en: { bayrak: '🇬🇧', ad: 'English' }, it: { bayrak: '🇮🇹', ad: 'Italiano' } };
+
+// Giriş ekranındaki dil düğmesini seçili dile göre yazar.
+window.updateAuthLang = function() {
+  const dil = DILLER[localStorage.getItem(window.STORAGE.LANG)] || DILLER.en;
+  const bayrak = window.$('auth-lang-flag');
+  const ad = window.$('auth-lang-name');
+  if (bayrak) bayrak.textContent = dil.bayrak;
+  if (ad) ad.textContent = dil.ad;
+};
+
+// Dil seçim ekranı: daha önce dil seçildiyse onu işaretler ve "Geri" düğmesini gösterir.
+window.openLanguageSelect = function() {
+  const secili = localStorage.getItem(window.STORAGE.LANG);
+  document.querySelectorAll('.lang-card').forEach(k => k.classList.toggle('selected', k.dataset.lang === secili));
+  const geri = window.$('btn-lang-back');
+  if (geri) geri.classList.toggle('hidden', !secili);
+  window.showScreen('language-select');
+};
+
 window.selectLanguage = function(lang) {
   window.gameState.targetLanguage = lang;
   localStorage.setItem(window.STORAGE.LANG, lang);
@@ -302,7 +329,7 @@ window.init = function() {
 
     const lang = localStorage.getItem(window.STORAGE.LANG);
     if (!lang) {
-      window.showScreen('language-select');
+      window.openLanguageSelect();
       return;
     }
 
