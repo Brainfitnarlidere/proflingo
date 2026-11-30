@@ -58,7 +58,8 @@ function bolumMetinleri(id) {
       if (CIFT_SORU_CEVAP.includes(id)) { ekle('m', 'n', word); ekle('f', 'n', sentence); }
     } else {
       ekle(null, 'n', cevir('Find ') + word);
-      if (sentence) { ekle(null, 'n', sentence); ekle(null, 's', sentence); }
+      // Karışık tekrarda (53-56) cümle = kelime ve yavaş okuma yok
+      if (sentence && !ch.karisikTekrar) { ekle(null, 'n', sentence); ekle(null, 's', sentence); }
     }
     if (ch.isRepeatMode || ch.isSentenceMode) ekle(null, 's', word);
   }

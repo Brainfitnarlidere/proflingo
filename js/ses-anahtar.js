@@ -19,6 +19,9 @@
     if (!cumleler) {
       cumleler = new Set();
       for (const ch of Object.values(g.__ORIGINAL_EN_DATA || g.CHAPTER_DATA || {})) {
+        // Karışık tekrar (53-56) başka bölümlerin öğelerini cümle olarak kopyalar; sayılırsa
+        // kelime gibi okunan ifadeler ("The car is green") kadın sese geçip kayıtsız kalır.
+        if (!ch || ch.karisikTekrar) continue;
         for (const d of Object.values(ch.items || {})) {
           const c = g.sesMetniTemizle(d.sentence);
           if (c && !c.includes('[') && c.split(' ').length >= 3) cumleler.add(c);
