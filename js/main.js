@@ -248,6 +248,14 @@ window.initEvents = function() {
     window.showLoginForm();
   });
 
+  // Üst menüden dil değiştirme
+  on('btn-lang-switch', 'click', e => { e.stopPropagation(); window.dilMenusunuAc(); });
+  document.querySelectorAll('.lang-menu-item').forEach(b => b.addEventListener('click', () => window.dilDegistir(b.dataset.lang)));
+  document.addEventListener('click', e => {
+    const m = window.$('lang-menu');
+    if (m && !m.classList.contains('hidden') && !m.contains(e.target)) window.dilMenusunuAc(false);
+  });
+
   on('btn-go-home', 'click', () => window.renderHome(window.getCurrentUser(), window.gameState, window.startChapter));
   on('btn-continue-transition', 'click', () => {
     window.gameState.currentBatch++;
@@ -265,7 +273,13 @@ window.initEvents = function() {
 };
 
 
-const DILLER = { en: { bayrak: '🇬🇧', ad: 'English' }, it: { bayrak: '🇮🇹', ad: 'Italiano' } };
+// Öğretilebilen diller (js/ceviri-kur.js de aynı listeyi kullanır)
+window.HEDEF_DILLER = window.HEDEF_DILLER || {
+  en: { kod: 'en-US', bayrak: '🇬🇧', ad: 'English', tr: 'İngilizce' },
+  it: { kod: 'it-IT', bayrak: '🇮🇹', ad: 'Italiano', tr: 'İtalyanca' },
+  de: { kod: 'de-DE', bayrak: '🇩🇪', ad: 'Deutsch', tr: 'Almanca' }
+};
+const DILLER = window.HEDEF_DILLER;
 
 // Giriş ekranındaki dil düğmesini seçili dile göre yazar.
 window.updateAuthLang = function() {
@@ -285,18 +299,50 @@ window.openLanguageSelect = function() {
   window.showScreen('language-select');
 };
 
+// Seçili dilin bölümlerini etkinleştirir (İngilizce, İtalyanca, Almanca)
+window.dilVerisiniYukle = function(lang) {
+  const v = window.dilVerisi ? window.dilVerisi(lang)
+    : { data: window.__ORIGINAL_EN_DATA || window.CHAPTER_DATA, chapters: window.__ORIGINAL_EN_CHAPTERS || window.CHAPTERS };
+  window.CHAPTER_DATA = v.data;
+  window.CHAPTERS = v.chapters;
+  if (window.dilDuzmesiniYaz) window.dilDuzmesiniYaz();
+};
+
+// Üst menüdeki dil düğmesi: oturumu kapatmadan öğrenilen dili değiştirir.
+window.dilDuzmesiniYaz = function() {
+  const d = DILLER[window.hedefDil ? window.hedefDil() : 'en'] || DILLER.en;
+  const b = window.$('btn-lang-switch');
+  if (b) { b.textContent = d.bayrak; b.title = 'Dil: ' + d.ad; }
+  document.querySelectorAll('.lang-menu-item').forEach(k => k.classList.toggle('selected', k.dataset.lang === (window.hedefDil ? window.hedefDil() : 'en')));
+};
+window.dilMenusunuAc = function(acik) {
+  const m = window.$('lang-menu');
+  if (!m) return;
+  const ac = acik === undefined ? m.classList.contains('hidden') : acik;
+  m.classList.toggle('hidden', !ac);
+  if (ac) window.dilDuzmesiniYaz();
+};
+window.dilDegistir = function(lang) {
+  window.dilMenusunuAc(false);
+  if (!DILLER[lang] || lang === window.hedefDil()) return;
+  if (window.stopSpeech) window.stopSpeech();
+  if (window.stopTimer) window.stopTimer();
+  window.gameState.targetLanguage = lang;
+  localStorage.setItem(window.STORAGE.LANG, lang);
+  window._sabitSesler = {};
+  window.dilVerisiniYukle(lang);
+  window.dilDuzmesiniYaz();
+  if (window.updateAuthLang) window.updateAuthLang();
+  const user = window.getCurrentUser && window.getCurrentUser();
+  if (user) window.renderHome(user, window.gameState, window.startChapter);
+  window.showToast('toast-heart', DILLER[lang].bayrak + ' ' + DILLER[lang].tr + ' seçildi');
+};
+
 window.selectLanguage = function(lang) {
   window.gameState.targetLanguage = lang;
   localStorage.setItem(window.STORAGE.LANG, lang);
   
-  // Switch Data Source
-  if (lang === 'it') {
-    window.CHAPTER_DATA = window.CHAPTER_DATA_IT;
-    window.CHAPTERS = window.CHAPTERS_IT;
-  } else {
-    window.CHAPTER_DATA = window.__ORIGINAL_EN_DATA;
-    window.CHAPTERS = window.__ORIGINAL_EN_CHAPTERS;
-  }
+  window.dilVerisiniYukle(lang);
   
   // Proceed to next step
   const seen = localStorage.getItem(window.STORAGE.ONBOARD);
@@ -334,10 +380,8 @@ window.init = function() {
     }
 
     // Restore language-specific data
-    if (lang === 'it') {
-      window.CHAPTER_DATA = window.CHAPTER_DATA_IT;
-      window.CHAPTERS = window.CHAPTERS_IT;
-    }
+    window.gameState.targetLanguage = lang;
+    window.dilVerisiniYukle(lang);
 
     const user = window.authRestoreSession
       ? await window.authRestoreSession()

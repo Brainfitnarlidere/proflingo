@@ -7,9 +7,9 @@
   g.sesMetniTemizle = function (text) {
     return String(text == null ? '' : text).replace(EMOJI, '').replace(/\s+/g, ' ').trim();
   };
-  // dil: 'en' (varsayılan, öneksiz) | 'it' ("it:" öneki). Aynı yazılan kelime iki dilde ayrı kayıttır (Banana).
+  // dil: 'en' (varsayılan, öneksiz) | 'it' ("it:") | 'de' ("de:"). Aynı yazılan kelime her dilde ayrı kayıttır (Banana).
   g.sesKaydiAnahtari = function (text, rol, hiz, dil) {
-    return (dil === 'it' ? 'it:' : '') + (rol === 'f' ? 'f' : 'm') + (hiz === 's' ? 's' : 'n') + '|' + g.sesMetniTemizle(text);
+    return ((dil === 'it' || dil === 'de') ? dil + ':' : '') + (rol === 'f' ? 'f' : 'm') + (hiz === 's' ? 's' : 'n') + '|' + g.sesMetniTemizle(text);
   };
   // Kim okur: bölümlerdeki cümleler (en az 3 kelimelik örnek cümle / cevap) kadın sesle (Matilda),
   // kelimeler, sorular ve talimatlar erkek sesle (Liam). Soru-cevap bölümlerinde soru erkek,
@@ -20,7 +20,7 @@
       cumleler = new Set();
       // İngilizce ve İtalyanca bölümlerin cümleleri (İtalyanca: js/content_it.js)
       const bolumler = [...Object.values(g.__ORIGINAL_EN_DATA || g.CHAPTER_DATA || {}),
-        ...Object.values(g.CHAPTER_DATA_IT || {})];
+        ...Object.values(g.CHAPTER_DATA_IT || {}), ...Object.values(g.CHAPTER_DATA_DE || {})];
       for (const ch of bolumler) {
         // Karışık tekrar (53-56) başka bölümlerin öğelerini cümle olarak kopyalar; sayılırsa
         // kelime gibi okunan ifadeler ("The car is green") kadın sese geçip kayıtsız kalır.

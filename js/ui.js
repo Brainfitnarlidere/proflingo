@@ -497,8 +497,9 @@ window.closeDrawer = function() {
 };
 
 window.renderCalendarLeaf = function(dayIndex, dayName, noText = false) {
-  const it = window.hedefDil && window.hedefDil() === 'it';
-  const labels = it ? ['L','M','M','G','V','S','D'] : ['M','T','W','T','F','S','S'];
+  const dil = window.hedefDil ? window.hedefDil() : 'en';
+  const labels = ({ it: ['L','M','M','G','V','S','D'], de: ['M','D','M','D','F','S','S'] })[dil] || ['M','T','W','T','F','S','S'];
+  const mart = ({ it: 'MARZO', de: 'MÄRZ' })[dil] || 'MARCH';
   let gridHtml = '';
   labels.forEach(l => gridHtml += `<div class="cal-day-label">${l}</div>`);
   for(let i=1; i<=31; i++) {
@@ -509,15 +510,16 @@ window.renderCalendarLeaf = function(dayIndex, dayName, noText = false) {
     <div class="calendar-leaf">
       ${noText ? '' : `<div class="calendar-top">${dayName}</div>`}
       <div class="calendar-grid">${gridHtml}</div>
-      ${noText ? '' : `<div class="calendar-bottom">${it ? 'MARZO' : 'MARCH'}</div>`}
+      ${noText ? '' : `<div class="calendar-bottom">${mart}</div>`}
     </div>
   `;
 };
 
 window.renderMonthLeaf = function(english, monthIndex, noText = false) {
-  const months = (window.hedefDil && window.hedefDil() === 'it')
-    ? ['GEN','FEB','MAR','APR','MAG','GIU','LUG','AGO','SET','OTT','NOV','DIC']
-    : ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  const months = ({
+    it: ['GEN','FEB','MAR','APR','MAG','GIU','LUG','AGO','SET','OTT','NOV','DIC'],
+    de: ['JAN','FEB','MÄR','APR','MAI','JUN','JUL','AUG','SEP','OKT','NOV','DEZ']
+  })[window.hedefDil ? window.hedefDil() : 'en'] || ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
   let gridHtml = '';
   months.forEach((m, idx) => {
     const isHighlight = (idx === monthIndex);

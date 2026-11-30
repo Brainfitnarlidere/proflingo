@@ -16,7 +16,9 @@ const root = path.join(__dirname, '..');
 global.window = global;
 require(path.join(root, 'js/ses-anahtar.js'));
 require(path.join(root, 'js/content.js'));
+require(path.join(root, 'js/ceviri-kur.js'));
 require(path.join(root, 'js/content_it.js'));
+require(path.join(root, 'js/content_de.js'));
 const AYAR = JSON.parse(fs.readFileSync(path.join(__dirname, 'ses-ayarlari.json'), 'utf8'));
 const KLASOR = path.join(root, 'audio/tts');
 const LISTE_DOSYASI = path.join(root, 'js/ses-kayitlari.js');
@@ -25,9 +27,13 @@ const arg = process.argv.slice(2);
 const kuru = arg.includes('--kuru');
 // --dil it: İtalyanca bölümler (CHAPTER_DATA_IT, sesler_it, İtalyanca talimatlar)
 const DIL = arg.includes('--dil') ? arg[arg.indexOf('--dil') + 1] : 'en';
-const VERI = DIL === 'it' ? window.CHAPTER_DATA_IT : window.CHAPTER_DATA;
-const SESLER = DIL === 'it' ? AYAR.sesler_it : AYAR.sesler;
-const cevir = m => (DIL === 'it' && window.TALIMAT_IT && window.TALIMAT_IT[m] !== undefined) ? window.TALIMAT_IT[m] : m;
+// --dil de: Almanca (CHAPTER_DATA_DE, sesler_de)
+const B = DIL.toUpperCase();
+const VERI = DIL === 'en' ? window.CHAPTER_DATA : window['CHAPTER_DATA_' + B];
+const SESLER = DIL === 'en' ? AYAR.sesler : AYAR['sesler_' + DIL];
+const TAL = window['TALIMAT_' + B];
+const cevir = m => (DIL !== 'en' && TAL && TAL[m] !== undefined) ? TAL[m] : m;
+if (!VERI || !SESLER) { console.log('Dil bulunamadı ya da tools/ses-ayarlari.json içinde sesler_' + DIL + ' yok.'); process.exit(1); }
 const bolumArg = arg.includes('--bolum') ? arg[arg.indexOf('--bolum') + 1] : null;
 const bolumler = arg.includes('--hepsi')
   ? Object.keys(VERI).map(Number)
@@ -104,7 +110,7 @@ async function uret(anahtar, rol, hiz, metin, hedef) {
       method: 'POST',
       headers: { 'xi-api-key': anahtar, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
       body: JSON.stringify({ text: window.sesMetniTemizle(metin), model_id: AYAR.model,
-        ...(DIL === 'it' ? { language_code: 'it' } : {}),
+        ...(DIL !== 'en' ? { language_code: DIL } : {}),
         voice_settings: { ...AYAR.ayar, speed: AYAR.hiz[hiz] } })
     });
     if (r.ok) { fs.writeFileSync(hedef, Buffer.from(await r.arrayBuffer())); return; }
@@ -142,7 +148,7 @@ async function uret(anahtar, rol, hiz, metin, hedef) {
   if (arg.includes('--temizle') && arg.includes('--hepsi') && !kuru) {
     const kullanilan = new Set(gorulen);
     let silinen = 0;
-    const buDil = k => (k.startsWith('it:') ? 'it' : 'en') === DIL;   // sadece seçili dilin kayıtları
+    const buDil = k => ((/^(it|de):/.exec(k) || [])[1] || 'en') === DIL;   // sadece seçili dilin kayıtları
     for (const k of Object.keys(liste)) if (buDil(k) && !kullanilan.has(k)) { delete liste[k]; silinen++; }
     const dosyalar = new Set(Object.values(liste)), bekleyen = new Set(isler.map(i => i.ad));
     if (fs.existsSync(KLASOR)) for (const f of fs.readdirSync(KLASOR))

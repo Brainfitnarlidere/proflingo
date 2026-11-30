@@ -126,13 +126,20 @@ window.pick3Wrong = function(k, pool) {
   return window.shuffle(pool.filter(x => x !== k)).slice(0, 3); 
 };
 
-// Öğretilen dil: 'en' | 'it'. Ortak talimatlar İtalyancada çevrilir (js/content_it.js TALIMAT_IT).
+// Öğretilen dil: 'en' | 'it' | 'de'. Ortak talimatlar çevrilir (js/content_it.js, js/content_de.js TALIMAT).
 window.hedefDil = function() {
-  return (window.gameState && window.gameState.targetLanguage === 'it') ? 'it' : 'en';
+  const d = window.gameState && window.gameState.targetLanguage;
+  return (d === 'it' || d === 'de') ? d : 'en';
 };
 window.talimat = function(metin) {
-  if (window.hedefDil() !== 'it' || !window.TALIMAT_IT) return metin;
-  return Object.prototype.hasOwnProperty.call(window.TALIMAT_IT, metin) ? window.TALIMAT_IT[metin] : metin;
+  const dil = window.hedefDil();
+  const T = dil === 'en' ? null : window['TALIMAT_' + dil.toUpperCase()];
+  if (!T) return metin;
+  return Object.prototype.hasOwnProperty.call(T, metin) ? T[metin] : metin;
+};
+// Tarayıcı sesi ve konuşma tanıma dili (en-US, it-IT, de-DE)
+window.dilKodu = function(dil) {
+  return ({ it: 'it-IT', de: 'de-DE' })[dil || window.hedefDil()] || 'en-US';
 };
 
 window.rand = function(arr) { 

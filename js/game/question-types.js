@@ -416,7 +416,7 @@ window.renderSpeakWord = function(q) {
   if (window.mobilCihazMi && window.mobilCihazMi()) window._yakinSesKapisiKapali = true;
 
   const recognition = new SpeechRecognition();
-  recognition.lang = window.hedefDil && window.hedefDil() === 'it' ? 'it-IT' : 'en-US';
+  recognition.lang = window.dilKodu ? window.dilKodu() : 'en-US';
   recognition.maxAlternatives = 5;   // gürültüde doğru kelime çoğu zaman 2.-3. tahminde olur
   // Ara sonuçlar açık: doğru kelime duyulur duyulmaz kabul edilir, tarayıcının kendi uzun
   // sessizlik beklemesi (konuşma bitince ~1-2 sn, hiç konuşulmazsa ~8 sn) beklenmez.

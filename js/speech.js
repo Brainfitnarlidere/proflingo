@@ -288,6 +288,9 @@ const KADIN_SESLER = ['Samantha', 'Google US English Female', 'Ava', 'Allison', 
 // İtalyanca yedek sesler (kaydı olmayan metinler için)
 const IT_ERKEK_SESLER = ['Luca', 'Google italiano', 'Diego', 'Cosimo'];
 const IT_KADIN_SESLER = ['Alice', 'Federica', 'Paola', 'Google italiano', 'Elsa'];
+// Almanca yedek sesler (kaydı olmayan metinler için)
+const DE_ERKEK_SESLER = ['Markus', 'Yannick', 'Google Deutsch', 'Martin', 'Viktor'];
+const DE_KADIN_SESLER = ['Anna', 'Petra', 'Helena', 'Google Deutsch', 'Sandy'];
 
 // Aynı anda tek ses: yeni okuma başlarken (ve yeni soru açılırken) öncekini sustur.
 window.stopSpeech = function() {
@@ -306,13 +309,14 @@ function sabitSes(gender) {
   if (anahtar in window._sabitSesler) return window._sabitSesler[anahtar];
   const voices = window.speechSynthesis.getVoices();
   if (!voices.length) return null; // henüz yüklenmedi; yüklenince seçilecek
-  const onek = dil === 'it' ? 'it' : 'en-US';
+  const onek = ({ it: 'it', de: 'de' })[dil] || 'en-US';
   const us = voices.filter(v => (v.lang || '').replace('_', '-').startsWith(onek));
   const isimler = dil === 'it' ? (gender === 'female' ? IT_KADIN_SESLER : IT_ERKEK_SESLER)
+    : dil === 'de' ? (gender === 'female' ? DE_KADIN_SESLER : DE_ERKEK_SESLER)
     : (gender === 'female' ? KADIN_SESLER : ERKEK_SESLER);
   let secilen = null;
   for (const ad of isimler) { secilen = us.find(v => v.name.includes(ad)); if (secilen) break; }
-  if (!secilen) secilen = us[0] || (dil === 'it' ? null : voices.find(v => (v.lang || '').startsWith('en'))) || null;
+  if (!secilen) secilen = us[0] || (dil !== 'en' ? null : voices.find(v => (v.lang || '').startsWith('en'))) || null;
   window._sabitSesler[anahtar] = secilen;
   return secilen;
 }
@@ -343,7 +347,7 @@ function tarayiciSesi(text, rate, pitch, gender) {
   // Emojileri okumasın
   const cleanText = String(text).replace(/(\u00a9|\u00ae|[\u2000-\u3300]|\ud83c[\ud000-\udfff]|\ud83d[\ud000-\udfff]|\ud83e[\ud000-\udfff])/g, '');
   const utterance = new SpeechSynthesisUtterance(cleanText);
-  utterance.lang = aktifDil() === 'it' ? 'it-IT' : 'en-US';
+  utterance.lang = window.dilKodu ? window.dilKodu(aktifDil()) : 'en-US';
   utterance.rate = rate;
   utterance.pitch = pitch;
   utterance.volume = SES_DUZEYI;

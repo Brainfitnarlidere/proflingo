@@ -98,7 +98,7 @@ window.karisikTekrarSorulari = function(chapterId) {
     const options = window.shuffle([k, ...yanlisSiklar(k, items, tumu)]);
     let prompt;
     if (type === 'word-choice') prompt = window.rand(ch.wordPrompts);
-    else if (type === 'image-choice') prompt = (window.hedefDil && window.hedefDil() === 'it' ? 'Trova: ' : 'Which image matches: ') + `"${items[k].word}"`;
+    else if (type === 'image-choice') prompt = (({ it: 'Trova: ', de: 'Finde: ' })[window.hedefDil ? window.hedefDil() : 'en'] || 'Which image matches: ') + `"${items[k].word}"`;
     else prompt = 'Listen closely 🔊';
     return { key: k, type, options, prompt, kaynakBolum: items[k].sourceChapter };
   });

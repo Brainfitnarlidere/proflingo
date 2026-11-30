@@ -1,10 +1,7 @@
 /* ============================================================
    Prof Lingo — Italiano (Italian) Curriculum
-   İngilizce 60 bölümün (js/content.js) birebir İtalyanca karşılığı: aynı bölüm numaraları,
-   aynı anahtarlar, aynı görseller ve oyun ayarları; sadece okunan/yazılan metinler İtalyanca.
-   Tekrar bölümleri (7, 14, 21, 28, 35, 42, 49-56) İngilizcedeki gibi kaynak bölümlerden
-   toplanır, metinleri buradaki İtalyanca karşılıklardan gelir.
-   Bu dosya content.js'ten SONRA yüklenmeli (index.html'de defer).
+   İngilizce 60 bölümün birebir İtalyanca metinleri. Bölümleri js/ceviri-kur.js kurar
+   (aynı görseller ve oyun ayarları). Yükleme sırası: content.js → ceviri-kur.js → bu dosya.
    ============================================================ */
 (function () {
   'use strict';
@@ -328,7 +325,7 @@
     'Choose the right one': 'Scegli quello giusto', 'Which one is this?': 'Qual è?', 'What do you say?': 'Cosa dici?',
     'What do you want?': 'Cosa vuoi?', 'Say it to the waiter': 'Dillo al cameriere', 'Say it at the café': 'Dillo al bar',
     'Which room is this?': 'Che stanza è?', 'Choose the room': 'Scegli la stanza', 'Say the room': 'Di\' la stanza',
-    'Choose the sentence': 'Scegli la frase',
+    'Choose the sentence': 'Scegli la frase', 'How is the weather?': 'Che tempo fa?',
     // grup geçişi "sıradaki"
     'Orange, Purple, Pink': 'Arancione, Viola, Rosa', 'Black, White, Brown': 'Nero, Bianco, Marrone',
     'Last 3 sentences': 'Ultime 3 frasi', 'Final set': 'Ultimo gruppo', 'Next round': 'Prossimo giro',
@@ -358,98 +355,8 @@
     59: [null, 'Cucina, Bagno, Camera da letto + 6'], 60: [null, 'Dormo nella mia camera, Mangiamo in cucina...']
   };
 
-  const EN = window.CHAPTER_DATA;          // bu dosya yüklenirken hâlâ İngilizce veri
-  const EN_LISTE = window.CHAPTERS;
-  const eksik = [];                         // çevirisi bulunmayanlar (tools/validate_data.js ve testler okur)
-  const yazi = s => (typeof s === 'string' && Object.prototype.hasOwnProperty.call(YAZI, s)) ? YAZI[s] : s;
-
-  function ogeCevir(id, key, en) {
-    const t = (METIN[id] || {})[key];
-    if (t === undefined) { eksik.push(id + '.' + key); return { ...en }; }
-    const [word, sentence, options] = Array.isArray(t) ? t : [t];
-    const d = { ...en, word };
-    if (en.sentence !== undefined) {
-      if (sentence !== undefined) d.sentence = sentence;
-      else if (en.sentence === en.word) d.sentence = word;
-      else { eksik.push(id + '.' + key + '.sentence'); }
-    }
-    if (en.options !== undefined) {
-      if (options) d.options = options; else eksik.push(id + '.' + key + '.options');
-    }
-    return d;
-  }
-
-  // İngilizce tekrar bölümünün öğelerini İngilizce veriyle hesaplar (getter'lar window.CHAPTER_DATA'yı okur).
-  function ingilizceTekrarOgeleri(id) {
-    const once = window.CHAPTER_DATA;
-    window.CHAPTER_DATA = EN;
-    try { return EN[id].allReviewItems; } finally { window.CHAPTER_DATA = once; }
-  }
-
-  const tekrarOnbellek = {};
-  function tekrarOgeleri(id) {
-    if (tekrarOnbellek[id]) return tekrarOnbellek[id];
-    const karisik = !!EN[id].karisikTekrar;
-    const out = {};
-    for (const [k, en] of Object.entries(ingilizceTekrarOgeleri(id))) {
-      const kaynak = IT[en.sourceChapter];
-      const src = kaynak && kaynak.items && kaynak.items[en.originalKey || k];
-      if (!src) { out[k] = { ...en }; eksik.push(id + '.' + k); continue; }
-      const d = { ...en, word: src.word };
-      if (karisik) {
-        // Karışık tekrar: soru-cevap bölümlerinde cevap cümlesi, diğerlerinde kelime (content.js ile aynı kural)
-        d.word = d.sentence = kaynak.isQAMode ? src.sentence : src.word;
-      } else {
-        if (en.sentence !== undefined) d.sentence = src.sentence !== undefined ? src.sentence : src.word;
-        if (en.options !== undefined && src.options) d.options = src.options;
-      }
-      out[k] = d;
-    }
-    return (tekrarOnbellek[id] = out);
-  }
-
-  const IT = {};
-  for (const [idStr, enCh] of Object.entries(EN)) {
-    const id = Number(idStr);
-    const ch = {};
-    const tanimlar = Object.getOwnPropertyDescriptors(enCh);
-    for (const [ad, t] of Object.entries(tanimlar)) {
-      if (t.get) continue;                  // tekrar bölümlerinin getter'ları aşağıda
-      ch[ad] = t.value;
-    }
-    if (enCh.isReview) {
-      Object.defineProperty(ch, 'allReviewItems', { get: () => tekrarOgeleri(id), enumerable: true, configurable: true });
-      Object.defineProperty(ch, 'items', { get: () => tekrarOgeleri(id), enumerable: true, configurable: true });
-    } else {
-      ch.items = {};
-      for (const [k, en] of Object.entries(enCh.items || {})) ch.items[k] = ogeCevir(id, k, en);
-    }
-    if (enCh.wordPrompts) ch.wordPrompts = enCh.wordPrompts.map(yazi);
-    if (enCh.speakPrompts) ch.speakPrompts = enCh.speakPrompts.map(yazi);
-    if (enCh.transitions) ch.transitions = enCh.transitions.map(t => ({ ...t, next: yazi(t.next) }));
-    if (enCh.imgPrompts) {
-      ch.imgPrompts = enCh.imgPrompts.map(f => {
-        if (typeof f !== 'function') return f;
-        const cumleli = /\.sentence/.test(String(f));
-        return (k, S) => {
-          const d = window.CHAPTER_DATA[S.chapterId].items[k];
-          return `Trova: "${cumleli ? (d.sentence || d.word) : d.word}"`;
-        };
-      });
-    }
-    IT[id] = ch;
-  }
-  // Aynı kelime iki dilde aynı yazılsa da (Banana, Pizza) kayıt anahtarı dile göre ayrıdır (js/ses-anahtar.js).
-
-  window.CHAPTER_DATA_IT = IT;
-  window.CHAPTERS_IT = EN_LISTE.map(c => {
-    const [ad, kelimeler] = LISTE[c.id] || [];
-    return { ...c, name: ad || c.name, words: kelimeler || c.words };
-  });
-  window.IT_EKSIK_CEVIRI = eksik;
-
   // Oyunun ortak (İngilizce) talimatlarının İtalyancası. window.talimat() kullanır (js/game/core.js).
-  window.TALIMAT_IT = {
+  const TALIMAT = {
     'Find ': 'Trova ',
     'Find the image': 'Trova l\'immagine',
     'What do you see?': 'Cosa vedi?',
@@ -460,4 +367,7 @@
     'Reaction Game: Click the correctly named visuals!': 'Gioco di reazione: tocca le immagini giuste!',
     'Answer the question': 'Rispondi alla domanda'
   };
+
+  window.ceviriDiliKur('it', { METIN, YAZI, LISTE, TALIMAT, bulOnek: 'Trova: ' });
+  window.IT_EKSIK_CEVIRI = window.IT_EKSIK_CEVIRI || [];
 })();

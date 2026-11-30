@@ -4129,3 +4129,22 @@ body.winner-aktif .screen-winner-mode .list-dropzone {
   .screen-learn { padding-top: 1rem; gap: .75rem; }
   .flashcard-static { flex: 1 0 auto; padding: 1rem 1rem 4.25rem; gap: .75rem; } /* altta "Repeat" butonuna yer */
 }
+
+/* Üst menüde dil değiştirme */
+.lang-switch { position: relative; margin-right: 0.5rem; }
+.lang-switch-btn { font-size: 1.25rem; line-height: 1; }
+.lang-menu {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 10001;
+  min-width: 160px; padding: 6px; border-radius: 14px;
+  background: #fff; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.lang-menu.hidden { display: none; }
+.lang-menu-item {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 10px 12px; border: 0; border-radius: 10px; background: transparent;
+  font: inherit; font-weight: 600; color: #222; text-align: left; cursor: pointer;
+}
+.lang-menu-item span { font-size: 1.2rem; }
+.lang-menu-item:hover { background: #f2f4f8; }
+.lang-menu-item.selected { background: #e8f0ff; color: #1a56db; }
