@@ -1410,6 +1410,113 @@ window.CHAPTER_DATA = {
     get items() { return this.allReviewItems; },
     wordPrompts: ['What do you see?', 'Choose the right one', 'Which one is this?'],
     speakPrompts: ['Say it clearly', 'Say it out loud']
+  },
+  57: {
+    // Restoranda: yemek isimleri + çok kısa istek cümleleri (kelime = kısa istek, cümle = tam soru)
+    items: {
+      r_soup: { word: 'Soup, please.', sentence: 'Can I have soup?', image: 'images/food/food_soup_1773075848167.webp' },
+      r_rice: { word: 'Rice, please.', sentence: 'Can I have rice?', image: 'images/food/food_rice_1773075860734.webp' },
+      r_pasta: { word: 'Pasta, please.', sentence: 'Can I have pasta?', image: 'images/custom/ch57_pasta.webp' },
+      r_green_beans: { word: 'Green beans, please.', sentence: 'Can I have green beans?', image: 'images/custom/ch57_green_beans.webp' },
+      r_stuffed_peppers: { word: 'Stuffed peppers, please.', sentence: 'Can I have stuffed peppers?', image: 'images/custom/ch57_stuffed_peppers.webp' },
+      r_vegetables: { word: 'Vegetables, please.', sentence: 'Can I have vegetables?', image: 'images/custom/ch57_vegetables.webp' },
+      r_chicken: { word: 'Chicken, please.', sentence: 'Can I have chicken?', image: 'images/custom/ch57_chicken.webp' },
+      r_table: { word: 'A table, please.', sentence: 'A table for two, please.', image: 'images/custom/ch57_table.webp' },
+      r_menu: { word: 'The menu, please.', sentence: 'Can I see the menu?', image: 'images/custom/ch57_menu.webp' },
+      r_excuse_me: { word: 'Excuse me!', sentence: 'Excuse me, waiter!', image: 'images/custom/ch57_excuse_me.webp' },
+      r_tasty: { word: 'Very tasty!', sentence: 'It is very tasty.', image: 'images/custom/ch57_tasty.webp' },
+      r_bill: { word: 'The bill, please.', sentence: 'Can I have the bill?', image: 'images/custom/ch57_bill.webp' },
+      r_thank_you: { word: 'Thank you!', sentence: 'Thank you very much.', image: 'images/custom/ch57_thank_you.webp' }
+    },
+    batches: [
+      ['r_soup', 'r_rice', 'r_pasta'],
+      ['r_green_beans', 'r_stuffed_peppers', 'r_vegetables', 'r_chicken'],
+      ['r_table', 'r_menu', 'r_excuse_me'],
+      ['r_tasty', 'r_bill', 'r_thank_you']
+    ],
+    transitions: [
+      { icon: '🍲', title: 'Afiyet olsun!', subtitle: 'Çorba, pilav ve makarna istemeyi öğrendin.', next: 'Sebze Yemekleri' },
+      { icon: '🫑', title: 'Harika!', subtitle: 'Ana yemekleri de isteyebiliyorsun.', next: 'Masa ve Menü' },
+      { icon: '📋', title: 'Süper!', subtitle: 'Garsonla konuşmaya başladın.', next: 'Hesap' }
+    ],
+    wordPrompts: ['What do you say?', 'Choose the right one', 'What do you want?'],
+    speakPrompts: ['Say it to the waiter', 'Say it clearly']
+  },
+  58: {
+    // Kafede: içecek ve tatlı isteme (kelime = kısa istek, cümle = tam soru)
+    items: {
+      c_coffee: { word: 'Coffee, please.', sentence: 'Can I have a coffee?', image: 'images/custom/ch58_coffee.webp' },
+      c_tea: { word: 'Tea, please.', sentence: 'Can I have a tea?', image: 'images/custom/ch58_tea.webp' },
+      c_water: { word: 'Water, please.', sentence: 'Can I have water?', image: 'images/food/food_water_1773075740123.webp' },
+      c_cookie: { word: 'A cookie, please.', sentence: 'Can I have a cookie?', image: 'images/custom/ch58_cookie.webp' },
+      c_cake: { word: 'Cake, please.', sentence: 'Can I have some cake?', image: 'images/custom/ch58_cake.webp' },
+      c_juice: { word: 'Orange juice, please.', sentence: 'Can I have orange juice?', image: 'images/custom/ch58_juice.webp' },
+      c_milk: { word: 'With milk, please.', sentence: 'Coffee with milk, please.', image: 'images/custom/ch58_milk.webp' },
+      c_sugar: { word: 'No sugar, please.', sentence: 'Tea with no sugar, please.', image: 'images/custom/ch58_sugar.webp' },
+      c_to_go: { word: 'To go, please.', sentence: 'A coffee to go, please.', image: 'images/custom/ch58_to_go.webp' },
+      c_how_much: { word: 'How much?', sentence: 'How much is it?', image: 'images/custom/ch58_how_much.webp' }
+    },
+    batches: [
+      ['c_coffee', 'c_tea', 'c_water'],
+      ['c_cookie', 'c_cake', 'c_juice'],
+      ['c_milk', 'c_sugar', 'c_to_go', 'c_how_much']
+    ],
+    transitions: [
+      { icon: '☕', title: 'Harika!', subtitle: 'Kahve, çay ve su isteyebiliyorsun.', next: 'Tatlılar' },
+      { icon: '🍰', title: 'Afiyet olsun!', subtitle: 'Kurabiye ve kek de istedin.', next: 'Siparişini Özelleştir' }
+    ],
+    wordPrompts: ['What do you say?', 'Choose the right one', 'What do you want?'],
+    speakPrompts: ['Say it at the café', 'Say it clearly']
+  },
+  59: {
+    // Evin bölümleri (odalar)
+    items: {
+      h_kitchen: { word: 'Kitchen', sentence: 'This is the kitchen.', image: 'images/custom/ch59_kitchen.webp' },
+      h_bathroom: { word: 'Bathroom', sentence: 'This is the bathroom.', image: 'images/custom/ch59_bathroom.webp' },
+      h_toilet: { word: 'Toilet', sentence: 'This is the toilet.', image: 'images/custom/ch59_toilet.webp' },
+      h_bedroom: { word: 'Bedroom', sentence: 'This is my bedroom.', image: 'images/custom/ch59_bedroom.webp' },
+      h_living_room: { word: 'Living room', sentence: 'This is the living room.', image: 'images/custom/ch59_living_room.webp' },
+      h_dining_room: { word: 'Dining room', sentence: 'This is the dining room.', image: 'images/custom/ch59_dining_room.webp' },
+      h_garden: { word: 'Garden', sentence: 'This is our garden.', image: 'images/custom/ch59_garden.webp' },
+      h_balcony: { word: 'Balcony', sentence: 'This is the balcony.', image: 'images/custom/ch59_balcony.webp' },
+      h_garage: { word: 'Garage', sentence: 'The car is in the garage.', image: 'images/custom/ch59_garage.webp' }
+    },
+    batches: [
+      ['h_kitchen', 'h_bathroom', 'h_toilet'],
+      ['h_bedroom', 'h_living_room', 'h_dining_room'],
+      ['h_garden', 'h_balcony', 'h_garage']
+    ],
+    transitions: [
+      { icon: '🏠', title: 'Harika!', subtitle: 'Mutfak, banyo ve tuvaleti öğrendin.', next: 'Odalar' },
+      { icon: '🛋️', title: 'Süper!', subtitle: 'Yatak odası ve oturma odası tamam.', next: 'Dışarısı' }
+    ],
+    wordPrompts: ['Which room is this?', 'Choose the room', 'What do you see?'],
+    speakPrompts: ['Say the room', 'Say it clearly']
+  },
+  60: {
+    // Evde: odalarla basit cümleler (kelime = cümle)
+    items: {
+      e_toilet: { word: 'I want to go to the toilet.', sentence: 'I want to go to the toilet.', image: 'images/custom/ch60_toilet.webp' },
+      e_sleep: { word: 'I sleep in my room.', sentence: 'I sleep in my room.', image: 'images/custom/ch60_sleep.webp' },
+      e_sit: { word: 'We sit in the living room.', sentence: 'We sit in the living room.', image: 'images/custom/ch60_sit.webp' },
+      e_eat: { word: 'We eat in the kitchen.', sentence: 'We eat in the kitchen.', image: 'images/custom/ch60_eat.webp' },
+      e_cook: { word: 'My mother cooks in the kitchen.', sentence: 'My mother cooks in the kitchen.', image: 'images/custom/ch60_cook.webp' },
+      e_shower: { word: 'I take a shower in the bathroom.', sentence: 'I take a shower in the bathroom.', image: 'images/custom/ch60_shower.webp' },
+      e_tv: { word: 'We watch TV in the living room.', sentence: 'We watch TV in the living room.', image: 'images/custom/ch60_tv.webp' },
+      e_garden: { word: 'The children play in the garden.', sentence: 'The children play in the garden.', image: 'images/custom/ch60_garden.webp' },
+      e_where: { word: 'Where is the toilet?', sentence: 'Where is the toilet?', image: 'images/custom/ch60_where.webp' }
+    },
+    batches: [
+      ['e_toilet', 'e_where', 'e_sleep'],
+      ['e_sit', 'e_eat', 'e_cook'],
+      ['e_shower', 'e_tv', 'e_garden']
+    ],
+    transitions: [
+      { icon: '🚽', title: 'Harika!', subtitle: 'Tuvaleti sormayı ve istemeyi öğrendin.', next: 'Oturma Odası ve Mutfak' },
+      { icon: '🍽️', title: 'Süper!', subtitle: 'Evde ne yaptığını anlatabiliyorsun.', next: 'Son Cümleler' }
+    ],
+    wordPrompts: ['What do you say?', 'Choose the sentence', 'What do you see?'],
+    speakPrompts: ['Say the sentence', 'Say it clearly']
   }
 };
 
@@ -1492,7 +1599,11 @@ window.CHAPTERS = [
   { id: 53, emoji: '🎲', name: 'Karışık Tekrar 1', words: '1-52. bölümlerden karışık kelime ve ifadeler', locked: false },
   { id: 54, emoji: '🔀', name: 'Karışık Tekrar 2', words: '1-52. bölümlerden karışık kelime ve ifadeler', locked: false },
   { id: 55, emoji: '🧠', name: 'Karışık Tekrar 3', words: '1-52. bölümlerden karışık kelime ve ifadeler', locked: false },
-  { id: 56, emoji: '🎯', name: 'Karışık Tekrar 4', words: '1-52. bölümlerden karışık kelime ve ifadeler', locked: false }
+  { id: 56, emoji: '🎯', name: 'Karışık Tekrar 4', words: '1-52. bölümlerden karışık kelime ve ifadeler', locked: false },
+  { id: 57, emoji: '🍽️', name: 'Restoranda', words: 'Soup, rice, pasta, please + menü ve hesap', locked: false },
+  { id: 58, emoji: '☕', name: 'Kafede', words: 'Coffee, tea, cookie, cake, water...', locked: false },
+  { id: 59, emoji: '🏠', name: 'Evin Bölümleri', words: 'Kitchen, Bathroom, Bedroom + 6 more', locked: false },
+  { id: 60, emoji: '🛋️', name: 'Evde', words: 'I sleep in my room, We eat in the kitchen...', locked: false }
 ];
 
 window.REWARDS = [

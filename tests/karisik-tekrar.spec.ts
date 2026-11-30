@@ -26,7 +26,7 @@ test.describe('Karışık tekrar ve tekrar önerisi', () => {
       w.stopTimer && w.stopTimer();
       return { out, havuz: Object.keys(w.karisikTekrarOgeleri()).length, son: w.CHAPTERS[w.CHAPTERS.length - 1].id };
     });
-    expect(r.son).toBe(56);
+    expect(r.son).toBe(60);   // 57-60: restoran, kafe, ev
     expect(r.havuz).toBeGreaterThan(300);
     for (const b of r.out) {
       expect(b.hatalar).toEqual([]);
