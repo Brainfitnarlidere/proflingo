@@ -18,7 +18,10 @@
   g.cumleSesiMi = function (text) {
     if (!cumleler) {
       cumleler = new Set();
-      for (const ch of Object.values(g.__ORIGINAL_EN_DATA || g.CHAPTER_DATA || {})) {
+      // İngilizce ve İtalyanca bölümlerin cümleleri (İtalyanca: js/content_it.js)
+      const bolumler = [...Object.values(g.__ORIGINAL_EN_DATA || g.CHAPTER_DATA || {}),
+        ...Object.values(g.CHAPTER_DATA_IT || {})];
+      for (const ch of bolumler) {
         // Karışık tekrar (53-56) başka bölümlerin öğelerini cümle olarak kopyalar; sayılırsa
         // kelime gibi okunan ifadeler ("The car is green") kadın sese geçip kayıtsız kalır.
         if (!ch || ch.karisikTekrar) continue;

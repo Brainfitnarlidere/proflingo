@@ -411,7 +411,8 @@ window.mikrofonOlcerBaslat = async function() {
 };
 
 window.normalizePhrase = function(str) {
-  return str.toLowerCase().replace(/'/g, '').replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean);
+  // Aksanlar düşer (İtalyanca: è → e, città → citta); iki taraf da aynı işlenir.
+  return str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/'/g, '').replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean);
 };
 
 // Tanıyıcının kısa kelimeleri sık karıştırdığı yazılışlar (içerikteki HOMOPHONES'a eklenir).

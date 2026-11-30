@@ -47,7 +47,7 @@ function bolumMetinleri(id) {
   // Ses tarayıcıdaki kuralla aynı: cümle kadın, diğerleri erkek (rol verilmezse)
   const ekle = (rol, hiz, metin) => {
     if (!window.sesMetniTemizle(metin)) return;
-    out.push([rol || (DIL === 'en' && window.cumleSesiMi(metin) ? 'f' : 'm'), hiz, metin]);
+    out.push([rol || (window.cumleSesiMi(metin) ? 'f' : 'm'), hiz, metin]);
   };
   for (const d of Object.values(ch.items || {})) {
     const { word, sentence } = d;
