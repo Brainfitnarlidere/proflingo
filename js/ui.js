@@ -156,7 +156,7 @@ window.renderHome = function(user, state, onStartChapter) {
   window.hideProgressUI();
   window.showScreen('home');
 
-  const completed = user ? (user.completedChapters || []) : [];
+  const completed = window.dilinBitenBolumleri ? window.dilinBitenBolumleri(user) : (user ? (user.completedChapters || []) : []);
   const adminMi = window.adminMi(user); // admin hesabında bütün bölümler açık
   let maxUnlocked = 1;
   window.CHAPTERS.forEach((ch, idx) => {

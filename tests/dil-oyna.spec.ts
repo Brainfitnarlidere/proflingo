@@ -71,3 +71,35 @@ test('üst menüden dil değişir: İngilizce → İtalyanca → Almanca, oturum
   expect(r).toEqual({ ilk: 'Red', n: 60, ev: true, dil: 'en' });
   expect(app.errors).toEqual([]);
 });
+
+test('her dilin ilerlemesi ayrı: İngilizcede bitirilen bölüm İtalyancada/Almancada açılmaz, kaldığı yerden devam eder', async ({ page }) => {
+  const app = await setupApp(page, { confirm: false });
+  await register(page);
+  const durum = () => page.evaluate(() => {
+    const w = window as any; const u = w.getCurrentUser();
+    const pins = Array.from(document.querySelectorAll('#journey .map-pin')).map(p => p.textContent);
+    return { dil: w.hedefDil(), biten: w.dilinBitenBolumleri(u), pins: pins.slice(0, 3) };
+  });
+  // İngilizce 1 ve 2 bitti
+  await page.evaluate(async () => { const w = window as any;
+    for (const id of [1, 2]) { const r = await w.completeChapter({ chapterId: id, earnedXP: 100, correct: 10, wrong: 0 }); w.saveCurrentUser(r.user); }
+    w.renderHome(w.getCurrentUser(), w.gameState, w.startChapter); });
+  expect(await durum()).toEqual({ dil: 'en', biten: [1, 2], pins: ['⭐', '⭐', '3'] });
+  await page.click('#btn-lang-switch'); await page.click('.lang-menu-item[data-lang="it"]');
+  expect(await durum()).toEqual({ dil: 'it', biten: [], pins: ['1', '🔒', '🔒'] });
+  await page.evaluate(async () => { const w = window as any;
+    const r = await w.completeChapter({ chapterId: 1, earnedXP: 100, correct: 10, wrong: 0 }); w.saveCurrentUser(r.user);
+    w.renderHome(w.getCurrentUser(), w.gameState, w.startChapter); });
+  expect(await durum()).toEqual({ dil: 'it', biten: [1], pins: ['⭐', '2', '🔒'] });
+  await page.click('#btn-lang-switch'); await page.click('.lang-menu-item[data-lang="de"]');
+  expect(await durum()).toEqual({ dil: 'de', biten: [], pins: ['1', '🔒', '🔒'] });
+  await page.click('#btn-lang-switch'); await page.click('.lang-menu-item[data-lang="en"]');
+  expect(await durum()).toEqual({ dil: 'en', biten: [1, 2], pins: ['⭐', '⭐', '3'] });
+  // sunucuda: İngilizce 1, 2 ve İtalyanca 1 (201)
+  expect(await page.evaluate(() => Object.values((window as any).__FAKE.profiles)[0] as any).then(p => p.completed_chapters)).toEqual([1, 2, 201]);
+  // yenileyip İtalyancaya geçince kaldığı yer duruyor
+  await page.click('#btn-lang-switch'); await page.click('.lang-menu-item[data-lang="it"]');
+  await page.goto('http://app/index.html'); await page.waitForTimeout(1600);
+  expect(await durum()).toEqual({ dil: 'it', biten: [1], pins: ['⭐', '2', '🔒'] });
+  expect(app.errors).toEqual([]);
+});

@@ -52,7 +52,9 @@ function yanlisSiklar(key, items, tumu) {
 // ---------- Kayıt (bu tarayıcıda, kullanıcıya göre) ----------
 function depoAnahtari() {
   const u = window.getCurrentUser && window.getCurrentUser();
-  return 'lv_karisik_tekrar_' + ((u && u.id) || 'misafir');
+  // Her dilin kaydı ayrı (İngilizce eski anahtarla kalır)
+  const dil = window.hedefDil ? window.hedefDil() : 'en';
+  return 'lv_karisik_tekrar_' + (dil === 'en' ? '' : dil + '_') + ((u && u.id) || 'misafir');
 }
 window.karisikTekrarKayitlari = function() {
   try { return JSON.parse(localStorage.getItem(depoAnahtari()) || '{}') || {}; } catch (e) { return {}; }

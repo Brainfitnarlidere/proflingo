@@ -330,6 +330,7 @@ window.dilDegistir = function(lang) {
   window.gameState.targetLanguage = lang;
   localStorage.setItem(window.STORAGE.LANG, lang);
   window._sabitSesler = {};
+  window.gameState.homePage = null;   // haritayı bu dilin kaldığı sayfadan aç
   window.dilVerisiniYukle(lang);
   window.dilDuzmesiniYaz();
   if (window.updateAuthLang) window.updateAuthLang();

@@ -67,12 +67,28 @@ function rpcErrorText(error) {
   return 'Bağlantı hatası, lütfen tekrar dene.';
 }
 
+// Her dilin ilerlemesi ayrı: veritabanındaki completed_chapters listesinde İngilizce bölümler
+// kendi numarasıyla (1-60), İtalyanca 200 + bölüm, Almanca 300 + bölüm olarak tutulur
+// (complete_chapter en fazla 500 kabul eder; veritabanı değişikliği gerekmez, eski İngilizce ilerleme korunur).
+const ILERLEME_ONEK = { en: 0, it: 200, de: 300 };
+window.ilerlemeKodu = function(chapterId, dil) {
+  return (ILERLEME_ONEK[dil || (window.hedefDil ? window.hedefDil() : 'en')] || 0) + chapterId;
+};
+// Kullanıcının seçili dilde bitirdiği bölüm numaraları
+window.dilinBitenBolumleri = function(user, dil) {
+  const onek = ILERLEME_ONEK[dil || (window.hedefDil ? window.hedefDil() : 'en')] || 0;
+  return ((user && user.completedChapters) || [])
+    .map(Number)
+    .filter(k => k > onek && k < onek + 200 && (onek > 0 || k < 200))
+    .map(k => k - onek);
+};
+
 // Bölüm sonunda çağrılır. Sunucu XP'yi sınırlar, seriyi ve bölüm listesini günceller.
 window.completeChapter = async function({ chapterId, earnedXP, correct, wrong }) {
   const user = window.getCurrentUser();
   if (!user) return { error: 'Giriş yapılmamış.' };
   const { data, error } = await window.supabase.rpc('complete_chapter', {
-    p_chapter_id: chapterId,
+    p_chapter_id: window.ilerlemeKodu(chapterId),
     p_earned_xp: Math.max(0, Math.round(earnedXP || 0)),
     p_correct: correct || 0,
     p_wrong: wrong || 0
