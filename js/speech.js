@@ -494,19 +494,24 @@ window.yakinKelime = function(hedef, soylenen) {
   const k1 = window.sesAnahtari(hedef), k2 = window.sesAnahtari(soylenen);
   if (k1 && k1 === k2) return true;
   if (Math.min(k1.length, k2.length) >= 3 && window.harfFarki(k1, k2) <= 1) return true;
+  // Uzunca kelimelerde okunuş 2 sesten fazla farklı değilse de kabul (benzer söyleyiş)
+  if (Math.min(k1.length, k2.length) >= 5 && k1[0] === k2[0] && window.harfFarki(k1, k2) <= 2) return true;
   const fark = window.harfFarki(hedef, soylenen);
   if (hedef.length <= 3) return fark <= 1 && hedef[0] === soylenen[0];
-  if (hedef.length <= 7) return fark <= 2;
-  return fark <= 3;
+  if (hedef.length <= 5) return fark <= 2;
+  if (hedef.length <= 8) return fark <= 3;
+  return fark <= Math.ceil(hedef.length * 0.4);
 };
 
-// Konuşma kontrolü: hedefteki kelimelerin en az %75'i yakın eşleşirse doğru (tek kelimede o kelime).
+// Konuşma kontrolü: hedefteki kelimelerin en az %60'ı yakın eşleşirse doğru (tek kelimede o kelime).
+// Cümlelerde bütün söyleyiş hedefe çok benziyorsa da kabul.
 window.isLenientMatch = function(target, spoken) {
   const targetWords = window.normalizePhrase(target);
   const spokenWords = window.normalizePhrase(spoken);
   if (!targetWords.length || !spokenWords.length) return false;
   const eslesen = targetWords.filter(t => spokenWords.some(s => window.yakinKelime(t, s))).length;
-  if (eslesen / targetWords.length >= 0.75) return true;
+  if (eslesen / targetWords.length >= 0.6) return true;
+  if (targetWords.length >= 2 && window.diceSimilarity(targetWords.join(' '), spokenWords.join(' ')) >= 0.65) return true;
   // Kelimeler bitişik/ayrık anlaşıldıysa (ör. "icecream" / "ice cream") bütün olarak karşılaştır
   const birlesikHedef = targetWords.join(''), birlesikSoylenen = spokenWords.join('');
   return birlesikHedef.length > 3 && window.harfFarki(birlesikHedef, birlesikSoylenen) <= Math.max(1, Math.floor(birlesikHedef.length / 5));

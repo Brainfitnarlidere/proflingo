@@ -296,8 +296,8 @@ window.renderMatchPairs = function(q) {
   });
 };
 
-// Mikrofon bekleme süreleri (ms). Tarayıcının kendi bekleme sürelerinin yaklaşık 4'te 1'i.
-window.MIKROFON_SURE = { KONUSMA_YOK_MS: 2000, SESSIZLIK_MS: 400 };
+// Mikrofon bekleme süreleri (ms). Berker'in isteğiyle (2026-11-30): konuşma yoksa 4 sn, konuşma bitince 0,8 sn.
+window.MIKROFON_SURE = { KONUSMA_YOK_MS: 4000, SESSIZLIK_MS: 800 };
 
 window.renderSpeakWord = function(q) {
   window.hide(window.$('quiz-choose-word'));
@@ -470,7 +470,7 @@ window.renderSpeakWord = function(q) {
     }
   };
 
-  // Hiç konuşma duyulmazsa tarayıcının ~8 sn'sini beklemeden bitir (4'te 1'i). Sayaç mikrofon
+  // Hiç konuşma duyulmazsa tarayıcının ~8 sn'sini beklemeden bitir (4 sn). Sayaç mikrofon
   // gerçekten açılınca (onaudiostart) başlar: telefonda ilk seferde çıkan izin penceresi ve
   // mikrofonun açılma gecikmesi bu süreden yemesin (yoksa tanıma hiç başlamadan kesiliyordu).
   recognition.onaudiostart = () => {
