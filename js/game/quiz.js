@@ -21,6 +21,7 @@ window.startTimer = function(seconds) {
   const total = seconds * 10;
   
   quizTimer = setInterval(() => {
+    if (window.oyunDuraklatildi) return; // geri tuşu sorusu açıkken süre durur
     timeLeft--;
     fill.style.width = `${(timeLeft / total) * 100}%`;
     if (timeLeft <= 0) {

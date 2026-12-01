@@ -39,6 +39,7 @@ window.startWinnerMode = function() {
   timerBar.style.setProperty('--winner-sure', window.WINNER_SURESI + 's'); // çubuk süreyle aynı hızda azalsın
   
   const feverInterval = setInterval(() => {
+    if (window.oyunDuraklatildi) return; // geri tuşu sorusu açıkken süre durur
     timeLeft--;
     timerText.textContent = `${timeLeft}s`;
     if (timeLeft <= 0) {

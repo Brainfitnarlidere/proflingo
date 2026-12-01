@@ -50,18 +50,43 @@
       '</div>';
     document.body.appendChild(pencere);
     pencere.querySelector('#cikis-onay-kal').addEventListener('click', pencereKapat);
-    pencere.querySelector('#cikis-onay-cik').addEventListener('click', cik);
+    pencere.querySelector('#cikis-onay-cik').addEventListener('click', evetDendi);
     pencere.addEventListener('click', (e) => { if (e.target === pencere) pencereKapat(); });
     return pencere;
   }
   function pencereAcik() { return !!(pencere && !pencere.classList.contains('hidden')); }
-  function pencereAc() {
-    pencereOlustur().classList.remove('hidden');
+  // mod: 'cikis' = uygulamadan çık, 'menu' = alıştırmadan ana menüye dön
+  let mod = 'cikis';
+  const METINLER = {
+    cikis: { ikon: '👋', baslik: 'Çıkmak istediğinize emin misiniz?', kal: 'Hayır, kal', evet: 'Evet, çık' },
+    menu: { ikon: '🏠', baslik: 'Ana menüye dönmek istiyor musunuz?', kal: 'Hayır, devam et', evet: 'Evet, ana menü' },
+  };
+  function pencereAc(yeniMod) {
+    mod = yeniMod === 'menu' ? 'menu' : 'cikis';
+    const m = METINLER[mod];
+    const p = pencereOlustur();
+    p.dataset.mod = mod;
+    p.querySelector('.cikis-onay-ikon').textContent = m.ikon;
+    p.querySelector('#cikis-onay-baslik').textContent = m.baslik;
+    p.querySelector('#cikis-onay-kal').textContent = m.kal;
+    p.querySelector('#cikis-onay-cik').textContent = m.evet;
+    // Soru açıkken alıştırmanın süresi işlemesin (quiz.js / winner-mode.js bu bayrağa bakar)
+    window.oyunDuraklatildi = (mod === 'menu');
+    p.classList.remove('hidden');
     setTimeout(() => { const b = document.getElementById('cikis-onay-kal'); if (b) b.focus(); }, 0);
   }
   function pencereKapat() {
     if (pencere) pencere.classList.add('hidden');
+    window.oyunDuraklatildi = false;
     tuzakKur();
+  }
+  function evetDendi() {
+    if (mod === 'menu') {
+      if (pencere) pencere.classList.add('hidden');
+      window.oyunDuraklatildi = false;
+      uygulamaIcindeGeri();
+      tuzakKur();
+    } else cik();
   }
   function cik() {
     cikiliyor = true;
@@ -79,6 +104,7 @@
     }, 1500);
   }
   window.cikisOnayiGoster = pencereAc;
+  window.oyunDuraklatildi = false;
 
   // ── Uygulama içinde bir adım geri ──
   function gorunur(id) {
@@ -90,13 +116,18 @@
     return s ? s.id.replace(/^screen-/, '') : '';
   }
   const KOK_EKRANLAR = ['home', 'auth', 'onboarding', 'language-select', ''];
-
-  function uygulamaIcindeGeri() {
-    // 1) Açık menüleri kapat
+  const ALISTIRMA = ['learn', 'quiz', 'transition', 'winner-mode', 'memory', 'fever', 'mystery', 'falling', 'roadtrip', 'dressup'];
+  function menuAcikKapat() {
     const cekmece = document.getElementById('profile-drawer');
     if (cekmece && !cekmece.classList.contains('hidden')) { window.closeDrawer && window.closeDrawer(); return true; }
     const dilMenu = document.getElementById('lang-menu');
     if (dilMenu && !dilMenu.classList.contains('hidden')) { dilMenu.classList.add('hidden'); return true; }
+    return false;
+  }
+
+  function uygulamaIcindeGeri() {
+    // 1) Açık menüleri kapat
+    if (menuAcikKapat()) return true;
 
     // 2) Ekranın kendi geri butonu
     const ekran = aktifEkran();
@@ -116,9 +147,12 @@
     if (cikiliyor) { history.back(); return; }
     silahli = false;
     if (pencereAcik()) { pencereKapat(); return; }   // pencere açıkken geri = "kal"
+    if (menuAcikKapat()) { tuzakKur(); return; }
+    // Alıştırmanın içindeyken: önce "Ana menüye dönmek istiyor musunuz?"
+    if (ALISTIRMA.includes(aktifEkran())) { tuzakKur(); pencereAc('menu'); return; }
     if (uygulamaIcindeGeri()) { tuzakKur(); return; }
     tuzakKur();
-    pencereAc();
+    pencereAc('cikis');
   });
 
   // Esc tuşu (bilgisayar) pencereyi kapatır

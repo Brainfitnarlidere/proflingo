@@ -74,6 +74,38 @@ for (const [ad, cihaz] of CIHAZLAR) {
       await expect(page.locator('#screen-home')).toBeVisible();
     });
 
+    test('giriş ekranında şifre yazdıktan sonra geri: sorar, "Evet" ile çıkar', async ({ page }) => {
+      await setupApp(page, { confirm: false });
+      await page.goto('http://app/kvkk.html');
+      await page.goto(APP);
+      await page.waitForTimeout(1600);
+      await expect(page.locator('#screen-auth')).toBeVisible();
+      const sifre = page.locator('#screen-auth input[type="password"]:visible').first();
+      await sifre.click();
+      await sifre.fill('deneme123');
+      await page.goBack();
+      await expect(page.locator('#cikis-onay')).toBeVisible();
+      expect(page.url()).toContain('index.html');
+      await page.click('#cikis-onay-kal');
+      await page.goBack();
+      await expect(page.locator('#cikis-onay')).toBeVisible();
+      await page.click('#cikis-onay-cik');
+      await page.waitForURL('**/kvkk.html');
+    });
+
+    test('menüde (ana sayfa) dokunduktan sonra üst üste geri: her seferinde sorar', async ({ page }) => {
+      await setupApp(page, { confirm: false });
+      await register(page);
+      for (let i = 0; i < 3; i++) {
+        await page.locator('.header-brand').click();
+        await page.goBack();
+        await expect(page.locator('#cikis-onay')).toBeVisible();
+        expect(page.url()).toContain('index.html');
+        await page.click('#cikis-onay-kal');
+        await expect(page.locator('#cikis-onay')).toBeHidden();
+      }
+    });
+
     test('giriş ekranında geri: sorar', async ({ page }) => {
       await setupApp(page, { confirm: false });
       await expect(page.locator('#screen-auth')).toBeVisible();
