@@ -7,13 +7,26 @@
 (function () {
   const TUZAK = { profLingoTuzak: true };
   let cikiliyor = false;
+  // Chrome (Android dahil) ve Safari, kullanıcı dokunmadan eklenen geçmiş kayıtlarını
+  // geri tuşunda/kaydırmada ATLIYOR. Bu yüzden tuzak kaydı bir dokunuş/tıklama/tuş
+  // anında (kullanıcı etkileşimi sayılan olaylarda) eklenmeli. "silahli": şu anki
+  // tuzak kaydı böyle bir etkileşim sırasında mı eklendi.
+  let silahli = false;
 
   function tuzakKurulu() {
     return !!(history.state && history.state.profLingoTuzak);
   }
-  function tuzakKur() {
-    if (cikiliyor || tuzakKurulu()) return;
+  function tuzakEkle() {
     try { history.pushState(TUZAK, '', location.href); } catch (e) {}
+  }
+  function tuzakKur() {            // etkileşim dışı (yükleme, geri sonrası)
+    if (cikiliyor || tuzakKurulu()) return;
+    tuzakEkle();
+  }
+  function etkilesimdeKur() {      // dokunuş/tıklama/tuş anında
+    if (cikiliyor || silahli) return;
+    tuzakEkle();
+    silahli = true;
   }
 
   // ── Onay penceresi ──
@@ -53,16 +66,17 @@
   function cik() {
     cikiliyor = true;
     if (pencere) pencere.classList.add('hidden');
-    // Tuzak kaydı + uygulamanın kendi kaydı geçilir; önceki sayfa yoksa sekme kapatmayı dene.
-    const once = location.href;
-    history.go(-2);
+    // Uygulamanın bütün tuzak kayıtları geçilene kadar geri gidilir (popstate'te devam eder).
+    // Önceki sayfa yoksa (uygulama sekmede ilk açılan sayfaysa) sekme kapatılmaya çalışılır.
+    history.back();
     setTimeout(() => {
-      if (location.href === once && document.visibilityState === 'visible') {
+      if (document.visibilityState === 'visible') {
         try { window.close(); } catch (e) {}
         cikiliyor = false;
+        silahli = false;
         tuzakKur();
       }
-    }, 600);
+    }, 1500);
   }
   window.cikisOnayiGoster = pencereAc;
 
@@ -99,7 +113,8 @@
   }
 
   window.addEventListener('popstate', () => {
-    if (cikiliyor) return;
+    if (cikiliyor) { history.back(); return; }
+    silahli = false;
     if (pencereAcik()) { pencereKapat(); return; }   // pencere açıkken geri = "kal"
     if (uygulamaIcindeGeri()) { tuzakKur(); return; }
     tuzakKur();
@@ -113,13 +128,14 @@
 
   // Chrome/Android, kullanıcı dokunmadan eklenen geçmiş kayıtlarını atlayabiliyor;
   // bu yüzden tuzağı ilk dokunuş/tıklama/tuşta da (yeniden) kuruyoruz.
-  ['pointerdown', 'touchstart', 'keydown'].forEach((t) =>
-    window.addEventListener(t, tuzakKur, { capture: true, passive: true }));
+  // Not: touchstart/pointerdown dokunmatikte "kullanıcı etkileşimi" sayılmaz; touchend/click sayılır.
+  ['click', 'touchend', 'pointerup', 'mouseup', 'keydown'].forEach((t) =>
+    window.addEventListener(t, etkilesimdeKur, { capture: true, passive: true }));
 
-  // Sekmeyi kapatma / yenileme: alıştırma sırasında tarayıcının kendi uyarısı çıkar.
-  const ALISTIRMA = ['learn', 'quiz', 'transition', 'winner-mode', 'memory', 'fever', 'mystery', 'falling', 'roadtrip', 'dressup'];
+  // Yedek: tuzak bir şekilde atlanırsa (veya sekme kapatılır/yenilenirse) tarayıcının
+  // kendi "Sayfadan ayrılınsın mı?" uyarısı çıkar — her ekranda.
   window.addEventListener('beforeunload', (e) => {
-    if (cikiliyor || !ALISTIRMA.includes(aktifEkran())) return;
+    if (cikiliyor) return;
     e.preventDefault();
     e.returnValue = '';
   });
