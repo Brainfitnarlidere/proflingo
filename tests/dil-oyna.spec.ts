@@ -3,7 +3,7 @@ import { setupApp, register } from './helpers/app';
 
 // İtalyancada bir bölümü baştan sona oynar: bütün gruplar (alt bölümler) gelir, bölüm biter, sonraki açılır.
 for (const [dil, bolum] of [['it', 1], ['it', 2], ['it', 8], ['it', 15], ['de', 1], ['de', 17], ['de', 33]] as const) test(`${dil} ${bolum}. bölüm: bütün alt bölümler oynanır ve bölüm tamamlanır`, async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(360_000); // tekrar bölümleri (ör. 15) 6 grup ~170 soru, 3-4 dk sürer
   const app = await setupApp(page, { confirm: false });
   await page.evaluate(d => localStorage.setItem('lv_target_lang', d), dil);
   await page.goto('http://app/index.html'); await page.waitForTimeout(1600);
