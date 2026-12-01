@@ -4148,3 +4148,30 @@ body.winner-aktif .screen-winner-mode .list-dropzone {
 .lang-menu-item span { font-size: 1.2rem; }
 .lang-menu-item:hover { background: #f2f4f8; }
 .lang-menu-item.selected { background: #e8f0ff; color: #1a56db; }
+
+/* ══ Çıkış onay penceresi (geri tuşu / kenardan kaydırma) ══ */
+.cikis-onay {
+  position: fixed; inset: 0; z-index: 10000;
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px; background: rgba(26, 26, 46, .55);
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+}
+.cikis-onay.hidden { display: none; }
+.cikis-onay-kutu {
+  width: 100%; max-width: 360px; background: var(--surface);
+  border-radius: var(--r-lg); box-shadow: var(--sh-lg);
+  padding: 28px 22px 22px; text-align: center; font-family: var(--font);
+  animation: cikisOnayGir .18s ease-out;
+}
+.cikis-onay-ikon { font-size: 2.6rem; line-height: 1; margin-bottom: 10px; }
+.cikis-onay-kutu h3 { margin: 0 0 20px; font-size: 1.15rem; color: var(--text); line-height: 1.35; }
+.cikis-onay-butonlar { display: flex; gap: 10px; }
+.cikis-onay-butonlar button {
+  flex: 1; min-height: 48px; border-radius: var(--r-md); border: 2px solid transparent;
+  font: 700 1rem var(--font); cursor: pointer; transition: var(--ease);
+}
+.cikis-onay-kal { background: var(--primary); color: #fff; }
+.cikis-onay-kal:hover { background: var(--primary-d); }
+.cikis-onay-cik { background: var(--surface); color: var(--error); border-color: var(--error-lt) !important; }
+.cikis-onay-cik:hover { background: var(--error-lt); }
+@keyframes cikisOnayGir { from { transform: scale(.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }

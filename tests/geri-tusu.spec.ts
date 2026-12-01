@@ -1,0 +1,86 @@
+import { test, expect, devices } from '@playwright/test';
+import { setupApp, register, APP } from './helpers/app';
+
+// Geri tuşu / kenardan kaydırma: uygulama hemen kapanmamalı, önce sormalı.
+const CIHAZLAR: [string, any][] = [
+  ['bilgisayar', { viewport: { width: 1366, height: 800 } }],
+  ['tablet (iPad)', devices['iPad (gen 7)']],
+  ['telefon (iPhone)', devices['iPhone 13']],
+  ['telefon (Android)', devices['Pixel 7']],
+];
+
+for (const [ad, cihaz] of CIHAZLAR) {
+  test.describe(`Geri tuşu — ${ad}`, () => {
+    const { defaultBrowserType, ...ayar } = cihaz;
+    test.use(ayar);
+
+    test('ana sayfada geri: sorar, "Hayır" ile kalır, "Evet" ile çıkar', async ({ page }) => {
+      const app = await setupApp(page, { confirm: false });
+      await register(page);
+      await expect(page.locator('#screen-home')).toBeVisible();
+      // uygulamaya başka bir sayfadan gelinmiş gibi
+      await page.goto('http://app/kvkk.html');
+      await page.goto(APP);
+      await page.waitForTimeout(1600);
+      await expect(page.locator('#screen-home')).toBeVisible();
+      await page.locator('#screen-home').click({ position: { x: 5, y: 5 } }).catch(() => {});
+
+      await page.goBack();
+      await expect(page.locator('#cikis-onay')).toBeVisible();
+      await expect(page.locator('#cikis-onay h3')).toHaveText('Çıkmak istediğinize emin misiniz?');
+      expect(page.url()).toContain('index.html');
+
+      await page.click('#cikis-onay-kal');
+      await expect(page.locator('#cikis-onay')).toBeHidden();
+      await expect(page.locator('#screen-home')).toBeVisible();
+
+      // ikinci kez geri: yine sorar; pencere açıkken geri = kal
+      await page.goBack();
+      await expect(page.locator('#cikis-onay')).toBeVisible();
+      await page.goBack();
+      await expect(page.locator('#cikis-onay')).toBeHidden();
+      expect(page.url()).toContain('index.html');
+
+      // "Evet, çık" önceki sayfaya götürür
+      await page.goBack();
+      await expect(page.locator('#cikis-onay')).toBeVisible();
+      await page.click('#cikis-onay-cik');
+      await page.waitForURL('**/kvkk.html');
+      expect(app.errors).toEqual([]);
+    });
+
+    test('alıştırmada geri: soru sormadan ana sayfaya döner', async ({ page }) => {
+      await setupApp(page, { confirm: false });
+      await register(page);
+      await page.evaluate(() => (window as any).startChapter(1));
+      await page.waitForTimeout(300);
+      await expect(page.locator('#screen-home')).toBeHidden();
+      await page.goBack();
+      await expect(page.locator('#screen-home')).toBeVisible();
+      await expect(page.locator('#cikis-onay')).toBeHidden();
+      // ana sayfada bir daha geri: artık sorar
+      await page.goBack();
+      await expect(page.locator('#cikis-onay')).toBeVisible();
+    });
+
+    test('profil menüsü açıkken geri: menüyü kapatır', async ({ page }) => {
+      await setupApp(page, { confirm: false });
+      await register(page);
+      await page.click('#btn-avatar');
+      await expect(page.locator('#profile-drawer')).toBeVisible();
+      await page.goBack();
+      await expect(page.locator('#profile-drawer')).toBeHidden();
+      await expect(page.locator('#cikis-onay')).toBeHidden();
+      await expect(page.locator('#screen-home')).toBeVisible();
+    });
+
+    test('giriş ekranında geri: sorar', async ({ page }) => {
+      await setupApp(page, { confirm: false });
+      await expect(page.locator('#screen-auth')).toBeVisible();
+      await page.locator('#screen-auth').click({ position: { x: 5, y: 5 } }).catch(() => {});
+      await page.goBack();
+      await expect(page.locator('#cikis-onay')).toBeVisible();
+      await page.screenshot({ path: `test-results/geri-${ad.replace(/\W+/g, '-')}.png` });
+    });
+  });
+}
