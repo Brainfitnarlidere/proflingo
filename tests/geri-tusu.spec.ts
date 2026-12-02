@@ -49,18 +49,40 @@ for (const [ad, cihaz] of CIHAZLAR) {
       expect(app.errors).toEqual([]);
     });
 
-    test('alıştırmada geri: soru sormadan ana sayfaya döner', async ({ page }) => {
-      await setupApp(page, { confirm: false });
+    test('alıştırmada geri: "Ana menüye dönmek istiyor musunuz?" diye sorar', async ({ page }) => {
+      const app = await setupApp(page, { confirm: false });
       await register(page);
       await page.evaluate(() => (window as any).startChapter(1));
       await page.waitForTimeout(300);
       await expect(page.locator('#screen-home')).toBeHidden();
-      await page.goBack();
-      await expect(page.locator('#screen-home')).toBeVisible();
-      await expect(page.locator('#cikis-onay')).toBeHidden();
-      // ana sayfada bir daha geri: artık sorar
+
+      // geri: ana menü sorusu, alıştırma duraklar
       await page.goBack();
       await expect(page.locator('#cikis-onay')).toBeVisible();
+      await expect(page.locator('#cikis-onay h3')).toHaveText('Ana menüye dönmek istiyor musunuz?');
+      await expect(page.locator('#cikis-onay-kal')).toHaveText('Hayır, devam et');
+      await expect(page.locator('#cikis-onay-cik')).toHaveText('Evet, ana menü');
+      expect(await page.evaluate(() => (window as any).oyunDuraklatildi)).toBe(true);
+
+      // "Hayır, devam et": alıştırmada kalır, süre devam eder
+      await page.click('#cikis-onay-kal');
+      await expect(page.locator('#cikis-onay')).toBeHidden();
+      await expect(page.locator('#screen-home')).toBeHidden();
+      expect(await page.evaluate(() => (window as any).oyunDuraklatildi)).toBe(false);
+
+      // tekrar geri + "Evet, ana menü": ana sayfaya döner, uygulamadan çıkmaz
+      await page.goBack();
+      await expect(page.locator('#cikis-onay')).toBeVisible();
+      await page.click('#cikis-onay-cik');
+      await expect(page.locator('#cikis-onay')).toBeHidden();
+      await expect(page.locator('#screen-home')).toBeVisible();
+      expect(page.url()).toContain('index.html');
+
+      // ana sayfada bir daha geri: artık çıkış sorusu
+      await page.goBack();
+      await expect(page.locator('#cikis-onay')).toBeVisible();
+      await expect(page.locator('#cikis-onay h3')).toHaveText('Çıkmak istediğinize emin misiniz?');
+      expect(app.errors).toEqual([]);
     });
 
     test('profil menüsü açıkken geri: menüyü kapatır', async ({ page }) => {

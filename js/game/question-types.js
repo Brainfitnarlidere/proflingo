@@ -433,16 +433,23 @@ window.renderSpeakWord = function(q) {
       if (!window._taniyiciAcik || Date.now() - t0 > 1000) { clearInterval(k); window._taniyiciAcik = false; ok(); }
     }, 50);
   });
+  // Önceki dinleme kapanırken gelen geç olaylar (onerror "aborted", onend) yeni dinlemeyi
+  // "bitti" saymasın: kapanma süresince bu olaylar yok sayılır, durum yeni başlangıçta sıfırlanır.
+  let kapaniyor = false;
   const baslat = async () => {
-    await kapanmasiniBekle();
-    try { recognition.start(); }
-    catch (e) {
-      if (e && e.name === 'NotAllowedError') throw e;
-      // Hâlâ açık sayılıyorsa (InvalidStateError): kapat, kısa bekle, bir kez daha dene
-      try { recognition.abort(); } catch (e2) {}
-      await new Promise(r => setTimeout(r, 300));
-      recognition.start();
-    }
+    kapaniyor = true;
+    try {
+      await kapanmasiniBekle();
+      try { recognition.start(); }
+      catch (e) {
+        if (e && e.name === 'NotAllowedError') throw e;
+        // Hâlâ açık sayılıyorsa (InvalidStateError): kapat, kısa bekle, bir kez daha dene
+        try { recognition.abort(); } catch (e2) {}
+        await new Promise(r => setTimeout(r, 300));
+        recognition.start();
+      }
+    } finally { kapaniyor = false; }
+    sonuclandi = false; sonTahminler = [];
     window._taniyiciAcik = true;
   };
   recognition.lang = window.dilKodu ? window.dilKodu() : 'en-US';
@@ -574,8 +581,8 @@ window.renderSpeakWord = function(q) {
 
   recognition.onerror = (event) => {
     const err = event && event.error;
-    window._taniyiciAcik = false;
-    if (err === 'aborted') return; // kendimiz durdurduk (sonuç zaten değerlendirildi)
+    // Tanıyıcı ancak onend gelince yeniden başlatılabilir; kapalı sayılması onend'de
+    if (kapaniyor || err === 'aborted') return; // kendimiz durdurduk (sonuç zaten değerlendirildi)
     if (sonuclandi) { dinlemeyiBitir(); return; }
     sonuclandi = true;
     dinlemeyiBitir();
@@ -590,6 +597,7 @@ window.renderSpeakWord = function(q) {
 
   recognition.onend = () => {
     window._taniyiciAcik = false;
+    if (kapaniyor) return; // önceki dinlemenin geç gelen bitişi
     if (!sonuclandi && sonTahminler.length) { sonucuDegerlendir(sonTahminler); return; } // ara sonuçla bitti
     if (!sonuclandi) {
       sonuclandi = true;
