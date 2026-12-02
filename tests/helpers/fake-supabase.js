@@ -52,6 +52,16 @@
       const o=(S.oturumlar||[]).find(x=>x.id===a.p_oturum && x.user_id===uid);
       if(!o) return {data:null,error:{message:'yok'}}; o.nabiz++; persist(); return {data:o.id,error:null};
     }
+    // supabase/sifre_kurallari.sql taklidi (gerçekte sadece bcrypt hash'leri karşılaştırılır)
+    const u = Object.values(S.users).find(x=>x.id===uid);
+    if (name==='sifre_yasi'){
+      const son = (u && u.sifreKondu) || Date.now();
+      return {data:{son_degisim:new Date(son).toISOString(), gun:Math.floor((Date.now()-son)/86400000)},error:null};
+    }
+    if (name==='sifre_daha_once_kullanildi'){
+      const son3 = [u.password].concat((u.gecmis||[]).slice(0,2));
+      return {data:son3.includes(a.p_sifre),error:null};
+    }
     return {data:null,error:{message:'yok'}};
   }
   window.supabase = { createClient(){ return {
@@ -59,7 +69,7 @@
     auth: {
       async signUp({email,password,options}){
         if (S.users[email]) return { data:{ user:{ id:'x', identities:[] }, session:null }, error:null };
-        const u = { id:'uid-'+Object.keys(S.users).length, email, password, confirmed:!S.confirm, user_metadata: options.data, identities:[{}] };
+        const u = { id:'uid-'+Object.keys(S.users).length, email, password, sifreKondu:Date.now(), gecmis:[], confirmed:!S.confirm, user_metadata: options.data, identities:[{}] };
         S.users[email]=u;
         S.profiles[u.id] = { id:u.id, email, name:options.data.full_name, phone:options.data.phone, xp:0, streak:0, completed_chapters:[], rewards:[] }; // tetikleyici
         if (!S.confirm){ S.session={user:u, access_token:'tok-'+u.id}; }
@@ -73,7 +83,7 @@
       async verifyOtp({email,token}){ const u=S.users[email]; if(!u||token!==S.otp) return {data:{},error:{message:'Token has expired or is invalid'}}; u.confirmed=true; S.session={user:u}; persist(); return {data:{user:u,session:S.session},error:null}; },
       async resend(){ return {error:null}; },
       async resetPasswordForEmail(email){ S.calls.push({reset:email}); return {data:{},error:null}; },
-      async updateUser({password}){ if(!S.session) return {data:{},error:{message:'Auth session missing'}}; const u=S.users[S.session.user.email]; if(u.password===password) return {data:{},error:{message:'New password should be different from the old password.'}}; u.password=password; persist(); return {data:{user:u},error:null}; },
+      async updateUser({password}){ if(!S.session) return {data:{},error:{message:'Auth session missing'}}; const u=S.users[S.session.user.email]; if(u.password===password) return {data:{},error:{message:'New password should be different from the old password.'}}; u.gecmis=[u.password].concat(u.gecmis||[]).slice(0,2); u.password=password; u.sifreKondu=Date.now(); persist(); return {data:{user:u},error:null}; },
       onAuthStateChange(){ return {data:{subscription:{unsubscribe(){}}}}; },
       async getSession(){ return {data:{session:S.session}}; },
       async signOut(){ S.session=null; persist(); return {error:null}; }

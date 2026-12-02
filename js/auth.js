@@ -27,9 +27,52 @@ function watchRecovery() {
 }
 window.authIsRecovery = function() { return recoveryMode; };
 
+// 6 ayda bir şifre yenileme: giriş yapmış kullanıcı kod girmeden yeni şifre belirler.
+const SIFRE_YENILEME_GUN = 182;
+let sureModu = false;
+window.authSifreSuresiModu = function(acik) { sureModu = !!acik; };
+
+// Şifre en son ne zaman kondu? (supabase/sifre_kurallari.sql → sifre_yasi)
+// SQL henüz kurulmadıysa ya da bağlantı yoksa sessizce "yenileme gerekmez" sayılır.
+async function sifreYenilemeGerekli() {
+  try {
+    const { data, error } = await window.supabase.rpc('sifre_yasi');
+    if (error || !data) return false;
+    return Number(data.gun) >= SIFRE_YENILEME_GUN;
+  } catch (e) { return false; }
+}
+
+// Yeni şifre son 3 şifreden biri mi? (sadece hash'lerle sunucuda karşılaştırılır)
+async function sifreDahaOnceKullanildi(sifre) {
+  try {
+    const { data, error } = await window.supabase.rpc('sifre_daha_once_kullanildi', { p_sifre: sifre });
+    return !error && data === true;
+  } catch (e) { return false; }
+}
+
 function normEmail(email) {
   return String(email || '').trim().toLowerCase();
 }
+
+// Şifre kuralı: en az 6 karakter. Büyük harf, küçük harf, rakam ve diğer sitelerin
+// de kabul ettiği standart (ASCII) noktalama işaretleri serbest, hiçbiri zorunlu değil.
+// Türkçe harfler, boşluk ve emoji kabul edilmez (başka klavyede giriş yaparken sorun çıkarmasın).
+// Supabase (bcrypt) en fazla 72 karakter alır.
+const SIFRE_ISARETLER = "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~";
+function sifreKontrol(password) {
+  const p = String(password || '');
+  if (p.length < 6) return 'Şifre en az 6 karakter olmalı.';
+  if (p.length > 72) return 'Şifre en fazla 72 karakter olabilir.';
+  if (/\s/.test(p)) return 'Şifrede boşluk kullanılamaz.';
+  if (/[çğıöşüÇĞİÖŞÜ]/.test(p)) return 'Şifrede Türkçe harf (ç, ğ, ı, ö, ş, ü) kullanılamaz.';
+  for (const ch of p) {
+    if (!/[A-Za-z0-9]/.test(ch) && !SIFRE_ISARETLER.includes(ch)) {
+      return 'Şifrede "' + ch + '" kullanılamaz. Harf, rakam ve ! @ # $ % gibi işaretler kullanabilirsiniz.';
+    }
+  }
+  return null;
+}
+window.sifreKontrol = sifreKontrol;
 
 function trError(err) {
   const msg = (err && err.message) || String(err || '');
@@ -38,7 +81,8 @@ function trError(err) {
   if (/already registered|already been registered/i.test(msg)) return 'Bu e-posta adresi zaten kayıtlı. Giriş yapmayı deneyin.';
   if (/token has expired|invalid.*token|otp/i.test(msg)) return 'Kod hatalı veya süresi dolmuş. Yeni kod isteyebilirsiniz.';
   if (/rate limit|too many/i.test(msg)) return 'Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar deneyin.';
-  if (/password/i.test(msg) && /characters|short|weak/i.test(msg)) return 'Şifre en az 6 karakter olmalı.';
+  if (/password/i.test(msg) && /at least one character of each|weak/i.test(msg)) return 'Şifre yeterince güçlü değil. Büyük harf, küçük harf, rakam ve işaret eklemeyi deneyin.';
+  if (/password/i.test(msg) && /characters|short/i.test(msg)) return 'Şifre en az 6 karakter olmalı.';
   return msg || 'Bir hata oluştu. Lütfen tekrar deneyin.';
 }
 
@@ -112,6 +156,7 @@ async function finishLogin(authUser, tur) {
   clearPending();
   window.saveCurrentUser(user);
   if (window.Oturum) window.Oturum.baslat(tur || 'giris'); // giriş zamanı ve aktif süre
+  user.sifreYenile = await sifreYenilemeGerekli();
   return user;
 }
 
@@ -144,7 +189,8 @@ window.authRegister = async function(name, email, phone, password, kvkk) {
   // Telefon isteğe bağlı (yasal metinlerle uyumlu). Yazıldıysa 05XX XXX XX XX biçiminde 11 hane olmalı.
   const telefon = String(phone || '').replace(/\D/g, '');
   if (telefon && telefon !== '05' && telefon.length !== 11) return { error: 'Telefon numarası 05XX XXX XX XX biçiminde olmalı ya da boş bırakılmalı.' };
-  if (password.length < 6) return { error: 'Şifre en az 6 karakter olmalı.' };
+  const sifreHata = sifreKontrol(password);
+  if (sifreHata) return { error: sifreHata };
   if (!kvkk) return { error: 'Lütfen KVKK ve Gizlilik Politikası\'nı onaylayın.' };
 
   const { data, error } = await window.supabase.auth.signUp({
@@ -255,9 +301,10 @@ window.authResendReset = async function() {
 
 window.authConfirmReset = async function(inputCode, newPassword) {
   newPassword = String(newPassword || '');
-  if (newPassword.length < 6) return { error: 'Şifre en az 6 karakter olmalı.' };
+  const sifreHata = sifreKontrol(newPassword);
+  if (sifreHata) return { error: sifreHata };
 
-  if (!recoveryMode) {
+  if (!recoveryMode && !sureModu) {
     let email = null;
     try { email = localStorage.getItem(RESET_KEY); } catch (e) {}
     if (!email) return { error: 'Sıfırlama isteği bulunamadı. Lütfen tekrar kod isteyin.' };
@@ -265,16 +312,21 @@ window.authConfirmReset = async function(inputCode, newPassword) {
     if (!/^\d{6,10}$/.test(token)) return { error: 'Lütfen e-postadaki kodu eksiksiz girin.' };
     const { error } = await window.supabase.auth.verifyOtp({ email, token, type: 'recovery' });
     if (error) return { error: trError(error) };
+    recoveryMode = true; // kod kullanıldı; şifre reddedilirse tekrar kod istenmesin
   }
+
+  const ESKI_SIFRE = 'Bu şifreyi son 3 şifrenizden birinde kullandınız. Lütfen farklı bir şifre seçin.';
+  if (await sifreDahaOnceKullanildi(newPassword)) return { error: ESKI_SIFRE };
 
   const { data, error } = await window.supabase.auth.updateUser({ password: newPassword });
   if (error) {
     if (/different from the old|same.*password/i.test(error.message || '')) {
-      return { error: 'Yeni şifre eskisiyle aynı olamaz.' };
+      return { error: ESKI_SIFRE };
     }
     return { error: trError(error) };
   }
   recoveryMode = false;
+  sureModu = false;
   try { localStorage.removeItem(RESET_KEY); } catch (e) {}
   if (window.location.hash) {
     try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) {}

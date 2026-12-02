@@ -12,10 +12,13 @@ window.SOUNDS = {
 window.isBgmPlaying = true;
 window.audioUnlocked = false;
 
-window.SOUNDS.complete.volume = 0.5;
-window.SOUNDS.correct.volume = 0.25;
-window.SOUNDS.wrong.volume = 0.25;
-window.SOUNDS.pop.volume = 0.25;
+// Efekt ses düzeyleri. Doğru cevap sesi okumaların yanında çok baskın kalıyordu (Berker,
+// 2026-12-02): kısıldı. iPhone'da volume çalışmaz, orada aynı düzeyler Web Audio kazancıyla verilir.
+window.EFEKT_DUZEYI = { complete: 0.4, correct: 0.12, wrong: 0.2, pop: 0.2, feverBg: 0.2 };
+window.SOUNDS.complete.volume = window.EFEKT_DUZEYI.complete;
+window.SOUNDS.correct.volume = window.EFEKT_DUZEYI.correct;
+window.SOUNDS.wrong.volume = window.EFEKT_DUZEYI.wrong;
+window.SOUNDS.pop.volume = window.EFEKT_DUZEYI.pop;
 window.SOUNDS.feverBg.loop = false;
 window.SOUNDS.feverBg.volume = 0.20;
 window.SOUNDS.bgm.loop = true;
@@ -64,10 +67,7 @@ window.unlockAudio = function(e) {
       snd.pause();
       snd.currentTime = 0;
       snd.muted = false;
-      window.SOUNDS.complete.volume = 0.9;
-      window.SOUNDS.correct.volume = 0.8;
-      window.SOUNDS.pop.volume = 0.8;
-      window.SOUNDS.feverBg.volume = 0.8;
+      // (Burada efektler eskiden 0,8-0,9'a yükseltiliyordu; doğru sesi bu yüzden çok yüksekti.)
       window.muzikDuzeyiAyarla();
     }).catch(() => { snd.muted = false; });
   });
@@ -104,6 +104,35 @@ window.unlockAudio = function(e) {
       window._bgmKazanc.connect(c.destination);
       window.muzikDuzeyiAyarla();
     }
+    // iPhone/iPad efektleri volume'u yok sayıp tam sesle çalıyordu, <audio> ile baştan başlatılan
+    // kısa ses de kesik kesik ("dı.. dı..") geliyordu. Orada efektler bir kez indirilip Web Audio
+    // ile, kendi kısık kazançlarıyla çalınır (çağıran kod aynı: SOUNDS.correct.play()).
+    if (ios && c && !window._efektKazanclari) {
+      window._efektKazanclari = {};
+      for (const [ad, duzey] of Object.entries(window.EFEKT_DUZEYI)) {
+        const snd = window.SOUNDS[ad]; if (!snd || ad === 'feverBg') continue; // uzun müzik <audio>'da kalır
+        const g = c.createGain(); g.gain.value = duzey; g.connect(c.destination);
+        window._efektKazanclari[ad] = g;
+        let tampon = null, kaynak = null;
+        fetch(snd.src).then(r => r.ok ? r.arrayBuffer() : Promise.reject())
+          .then(b => new Promise((ok, no) => { const p = c.decodeAudioData(b, ok, no); if (p && p.catch) p.catch(() => {}); }))
+          .then(t => { tampon = t; }).catch(() => {});
+        const eskiPlay = snd.play.bind(snd), eskiPause = snd.pause.bind(snd);
+        snd.play = function() {
+          if (!tampon || c.state !== 'running') return eskiPlay(); // hazır değilse eski yol
+          try { if (kaynak) kaynak.stop(); } catch (e) {}
+          kaynak = c.createBufferSource(); kaynak.buffer = tampon; kaynak.connect(g); kaynak.start(0);
+          return Promise.resolve();
+        };
+        snd.pause = function() { try { if (kaynak) kaynak.stop(); } catch (e) {} kaynak = null; return eskiPause(); };
+      }
+    }
+    // iPhone/iPad okumaları kısık çıkıyordu (mikrofon kullanılınca daha da kısılıyor): kayıt
+    // oynatıcısını da güçlendirilmiş okuma kazancından geçir
+    if (ios && c && kazanc && !window._kayitKaynagi) {
+      window._kayitKaynagi = c.createMediaElementSource(window._kayitCalar);
+      window._kayitKaynagi.connect(kazanc);
+    }
   } catch (e) {}
   window.audioUnlocked = true;
   document.removeEventListener('click', window.unlockAudio);
@@ -139,11 +168,26 @@ function kayitDosyasi(text, rol, hiz) {
 window._sesTamponlari = new Map();   // yol -> AudioBuffer
 const yukleniyor = new Map();        // yol -> Promise
 let baglam = null, calanKaynak = null, kazanc = null;
+window.IOS_OKUMA_KATI = 2.5;
+function iosMu() {
+  const ua = navigator.userAgent || '';
+  return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+}
 function sesBaglami() {
   if (baglam) return baglam;
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return null;
-  try { baglam = new AC(); kazanc = baglam.createGain(); kazanc.gain.value = KAYIT_DUZEYI; kazanc.connect(baglam.destination); }
+  try {
+    baglam = new AC(); kazanc = baglam.createGain();
+    // iPhone/iPad'de okumalar kısık: kazanç 2,5 kat; bozulmasın diye arkasında sınırlayıcı var
+    kazanc.gain.value = iosMu() ? KAYIT_DUZEYI * window.IOS_OKUMA_KATI : KAYIT_DUZEYI;
+    const sinir = baglam.createDynamicsCompressor && baglam.createDynamicsCompressor();
+    if (sinir) {
+      sinir.threshold.value = -6; sinir.knee.value = 0; sinir.ratio.value = 20;
+      sinir.attack.value = 0.003; sinir.release.value = 0.2;
+      kazanc.connect(sinir); sinir.connect(baglam.destination);
+    } else kazanc.connect(baglam.destination);
+  }
   catch (e) { baglam = null; }
   return baglam;
 }

@@ -30,6 +30,13 @@ window.initEvents = function() {
   });
   on('forgot-back-login', 'click', window.showLoginForm);
   on('reset-back-login', 'click', window.showLoginForm);
+  // 6 ay hatırlatması: "Daha sonra" → bu açılışta tekrar sorulmaz, sonraki girişte/açılışta yine sorulur
+  on('btn-reset-later', 'click', () => {
+    try { sessionStorage.setItem('lv_sifre_sonra', '1'); } catch (e) {}
+    if (window.authSifreSuresiModu) window.authSifreSuresiModu(false);
+    const user = window.getCurrentUser ? window.getCurrentUser() : null;
+    window.anaEkranaGec(user);
+  });
 
   on('btn-forgot-send', 'click', async () => {
     window.clearErrors();
@@ -59,6 +66,7 @@ window.initEvents = function() {
   on('btn-reset-confirm', 'click', async () => {
     window.clearErrors();
     const btn = window.$('btn-reset-confirm');
+    const btnYazi = btn.textContent;
     btn.textContent = 'Kaydediliyor...';
     btn.disabled = true;
     try {
@@ -71,7 +79,7 @@ window.initEvents = function() {
     } catch (e) {
       window.showError('reset-error', 'Bir bağlantı hatası oluştu. Lütfen tekrar deneyin.');
     } finally {
-      btn.textContent = 'Şifreyi Kaydet ve Giriş Yap';
+      btn.textContent = btnYazi;
       btn.disabled = false;
     }
   });
@@ -108,8 +116,7 @@ window.initEvents = function() {
       window.showToast('toast-heart', res.message || '📧 Lütfen hesabınızı onaylayın.');
       return;
     }
-    window.updateUserUI(res.user);
-    window.renderHome(res.user, window.gameState, window.startChapter);
+    window.anaEkranaGec(res.user);
   });
 
   on('btn-register', 'click', async () => {
@@ -392,9 +399,7 @@ window.init = function() {
       window.showScreen('auth');
       window.showResetForm(false);
     } else if (user) {
-      window.updateUserUI(user);
-      window.showHeader();
-      window.renderHome(user, window.gameState, window.startChapter);
+      window.anaEkranaGec(user);
     } else {
       const seen = localStorage.getItem(window.STORAGE.ONBOARD);
       if (seen) {
@@ -408,6 +413,21 @@ window.init = function() {
   }, 1200);
 
   window.__lvLoaded = true;
+};
+
+// Giriş/açılış sonrası: şifre 6 aydan eskiyse önce yenileme ekranı, değilse ana ekran
+window.anaEkranaGec = function(user) {
+  let sonra = false;
+  try { sonra = sessionStorage.getItem('lv_sifre_sonra') === '1'; } catch (e) {}
+  if (user && user.sifreYenile && !sonra) {
+    window.showScreen('auth');
+    window.showResetForm(false, true);
+    return;
+  }
+  if (!user) { window.showScreen('auth'); window.showLoginForm(); return; }
+  window.updateUserUI(user);
+  window.showHeader();
+  window.renderHome(user, window.gameState, window.startChapter);
 };
 
 // Only init once

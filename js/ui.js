@@ -97,14 +97,27 @@ window.showVerifyForm = function() { showAuthForm('form-verify'); };
 window.showForgotForm = function() { showAuthForm('form-forgot'); };
 
 // kodla: e-postadaki kod + yeni şifre; kodsuz: e-postadaki linkle gelindi, sadece yeni şifre
-window.showResetForm = function(kodla) {
+// sureDoldu: giriş yapmış kullanıcının şifresi 6 aydan eski, yenilemesi isteniyor ("Daha sonra" seçilebilir)
+window.showResetForm = function(kodla, sureDoldu) {
+  sureDoldu = !!sureDoldu && !kodla;
+  if (window.authSifreSuresiModu) window.authSifreSuresiModu(sureDoldu);
   showAuthForm('form-reset');
   const alan = window.$('reset-code-field');
   if (alan) alan.classList.toggle('hidden', !kodla);
   const bilgi = window.$('reset-info');
-  if (bilgi) bilgi.textContent = kodla
-    ? 'E-postanıza gelen kodu ve yeni şifrenizi girin.'
-    : 'Yeni şifrenizi belirleyin.';
+  if (bilgi) bilgi.textContent = sureDoldu
+    ? 'Hesabınızın güvenliği için 6 ayda bir şifrenizi yenilemenizi istiyoruz. Son 3 şifrenizden farklı yeni bir şifre belirleyin.'
+    : kodla
+      ? 'E-postanıza gelen kodu ve yeni şifrenizi girin.'
+      : 'Yeni şifrenizi belirleyin.';
+  const baslik = document.querySelector('#form-reset .form-heading');
+  if (baslik) baslik.textContent = sureDoldu ? 'Şifre Yenileme Zamanı' : 'Yeni Şifre Belirle';
+  const btn = window.$('btn-reset-confirm');
+  if (btn) btn.textContent = sureDoldu ? 'Şifremi Değiştir' : 'Şifreyi Kaydet ve Giriş Yap';
+  [['reset-resend-wrap', kodla], ['reset-back-wrap', !sureDoldu], ['reset-later-wrap', sureDoldu]].forEach(([id, goster]) => {
+    const el = window.$(id);
+    if (el) el.classList.toggle('hidden', !goster);
+  });
 };
 
 window.clearErrors = function() {
