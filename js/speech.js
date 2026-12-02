@@ -168,7 +168,7 @@ function kayitDosyasi(text, rol, hiz) {
 window._sesTamponlari = new Map();   // yol -> AudioBuffer
 const yukleniyor = new Map();        // yol -> Promise
 let baglam = null, calanKaynak = null, kazanc = null;
-window.OKUMA_KATI = 3; // okumalar (kayıtlar) bu kat yüksek çalar; sınırlayıcı bozulmayı önler
+window.OKUMA_KATI = 2; // 2026-12-02: 3 fazla yüksekti. Okumalar (kayıtlar) bu kat yüksek çalar; sınırlayıcı bozulmayı önler
 function sesBaglami() {
   if (baglam) return baglam;
   const AC = window.AudioContext || window.webkitAudioContext;
