@@ -111,3 +111,38 @@ test('tablet: Winner Mode parmakla sürüklenir; dokunmak (sürüklemeden) okur 
   expect(r.dokunmaSonrasi).toBe(0);
   expect(r.eslesen).toBe(r.toplam);
 });
+
+test('Winner Mode eşleştirme olduğunu anlatır: talimat görünür, resme sonra kelimeye dokunarak eşleşir, yanlışta kelime sallanır', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 780 });
+  await setupApp(page, { confirm: false }); await register(page); await kur(page);
+  const r = await page.evaluate(async () => {
+    const w = window as any;
+    w.startChapter(1); await new Promise(r => setTimeout(r, 100));
+    w.renderQuestion = () => {};
+    w.startWinnerMode();
+    await new Promise(r => setTimeout(r, 300));
+    const talimat = document.querySelector('.winner-talimat') as HTMLElement;
+    const talimatGorunur = !!talimat && talimat.getBoundingClientRect().height > 0;
+    const ipucuVar = !!document.querySelector('#winner-match-container .winner-ipucu');
+    const kaynaklar = Array.from(document.querySelectorAll('#winner-match-container [draggable="true"]')) as HTMLElement[];
+    const hedef = (k: string) => document.querySelector(`#winner-match-container .list-dropzone[data-key="${k}"]`) as HTMLElement;
+    // yanlış: ilk resim, başka kelime
+    kaynaklar[0].click();
+    const seciliVar = kaynaklar[0].classList.contains('winner-secili');
+    const yanlisHedef = hedef(kaynaklar[1].dataset.key!);
+    yanlisHedef.click();
+    const yanlisSallandi = yanlisHedef.classList.contains('winner-yanlis');
+    const yanlisEslesmedi = !yanlisHedef.classList.contains('is-matched');
+    for (const k of kaynaklar) { k.click(); hedef(k.dataset.key!).click(); }
+    return { talimatGorunur, ipucuVar, seciliVar, yanlisSallandi, yanlisEslesmedi,
+      eslesen: document.querySelectorAll('#winner-match-container .is-matched').length, toplam: kaynaklar.length,
+      sayac: document.getElementById('winner-timer-text')!.textContent };
+  });
+  expect(r.talimatGorunur).toBe(true);
+  expect(r.ipucuVar).toBe(true);
+  expect(r.seciliVar).toBe(true);
+  expect(r.yanlisSallandi).toBe(true);
+  expect(r.yanlisEslesmedi).toBe(true);
+  expect(r.eslesen).toBe(r.toplam);
+  expect(r.sayac).toBe('10s'); // gösterim sırasında süre başlamaz
+});
