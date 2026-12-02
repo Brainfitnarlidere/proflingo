@@ -14,7 +14,7 @@ window.audioUnlocked = false;
 
 // Efekt ses düzeyleri. Doğru cevap sesi okumaların yanında çok baskın kalıyordu (Berker,
 // 2026-12-02): kısıldı. iPhone'da volume çalışmaz, orada aynı düzeyler Web Audio kazancıyla verilir.
-window.EFEKT_DUZEYI = { complete: 0.4, correct: 0.12, wrong: 0.2, pop: 0.2, feverBg: 0.2 };
+window.EFEKT_DUZEYI = { complete: 0.3, correct: 0.05, wrong: 0.12, pop: 0.15, feverBg: 0.2 }; // 2026-12-02: doğru sesi daha da kısıldı
 window.SOUNDS.complete.volume = window.EFEKT_DUZEYI.complete;
 window.SOUNDS.correct.volume = window.EFEKT_DUZEYI.correct;
 window.SOUNDS.wrong.volume = window.EFEKT_DUZEYI.wrong;
@@ -107,7 +107,7 @@ window.unlockAudio = function(e) {
     // iPhone/iPad efektleri volume'u yok sayıp tam sesle çalıyordu, <audio> ile baştan başlatılan
     // kısa ses de kesik kesik ("dı.. dı..") geliyordu. Orada efektler bir kez indirilip Web Audio
     // ile, kendi kısık kazançlarıyla çalınır (çağıran kod aynı: SOUNDS.correct.play()).
-    if (ios && c && !window._efektKazanclari) {
+    if (c && !window._efektKazanclari) { // bütün cihazlarda (Android'de de volume'a rağmen yüksekti)
       window._efektKazanclari = {};
       for (const [ad, duzey] of Object.entries(window.EFEKT_DUZEYI)) {
         const snd = window.SOUNDS[ad]; if (!snd || ad === 'feverBg') continue; // uzun müzik <audio>'da kalır
@@ -129,7 +129,7 @@ window.unlockAudio = function(e) {
     }
     // iPhone/iPad okumaları kısık çıkıyordu (mikrofon kullanılınca daha da kısılıyor): kayıt
     // oynatıcısını da güçlendirilmiş okuma kazancından geçir
-    if (ios && c && kazanc && !window._kayitKaynagi) {
+    if (c && kazanc && !window._kayitKaynagi) { // bütün cihazlarda okumalar güçlendirilir
       window._kayitKaynagi = c.createMediaElementSource(window._kayitCalar);
       window._kayitKaynagi.connect(kazanc);
     }
@@ -168,19 +168,15 @@ function kayitDosyasi(text, rol, hiz) {
 window._sesTamponlari = new Map();   // yol -> AudioBuffer
 const yukleniyor = new Map();        // yol -> Promise
 let baglam = null, calanKaynak = null, kazanc = null;
-window.IOS_OKUMA_KATI = 2.5;
-function iosMu() {
-  const ua = navigator.userAgent || '';
-  return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-}
+window.OKUMA_KATI = 3; // okumalar (kayıtlar) bu kat yüksek çalar; sınırlayıcı bozulmayı önler
 function sesBaglami() {
   if (baglam) return baglam;
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return null;
   try {
     baglam = new AC(); kazanc = baglam.createGain();
-    // iPhone/iPad'de okumalar kısık: kazanç 2,5 kat; bozulmasın diye arkasında sınırlayıcı var
-    kazanc.gain.value = iosMu() ? KAYIT_DUZEYI * window.IOS_OKUMA_KATI : KAYIT_DUZEYI;
+    // Okumalar telefonlarda kısık kalıyordu: kazanç OKUMA_KATI kat; bozulmasın diye arkasında sınırlayıcı var
+    kazanc.gain.value = KAYIT_DUZEYI * window.OKUMA_KATI;
     const sinir = baglam.createDynamicsCompressor && baglam.createDynamicsCompressor();
     if (sinir) {
       sinir.threshold.value = -6; sinir.knee.value = 0; sinir.ratio.value = 20;
