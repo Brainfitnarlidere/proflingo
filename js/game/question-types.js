@@ -473,6 +473,8 @@ window.renderSpeakWord = function(q) {
     sayaclariDurdur();
     btnMic.classList.remove('listening');
     if (olcer) { olcer.durdur(); }
+    // iPhone mikrofonu bırakınca okuma sesini askıya alabiliyor: hemen uyandır
+    if (window._sesUyandir) setTimeout(window._sesUyandir, 300);
     if (muzikCaliyordu && window.SOUNDS && window.SOUNDS.bgm) window.SOUNDS.bgm.play().catch(() => {});
     muzikCaliyordu = false;
   };

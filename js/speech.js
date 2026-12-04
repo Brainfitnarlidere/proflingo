@@ -165,8 +165,34 @@ function kayitDosyasi(text, rol, hiz) {
 
 // HIZLI OYNATMA: bölüm açılınca o bölümün kayıtları indirilip çözülür (sesOnYukle) ve
 // Web Audio ile gecikmesiz çalınır. Hazır değilse eski yol: <audio> ile indirip çal.
-window._sesTamponlari = new Map();   // yol -> AudioBuffer
+window._sesTamponlari = new Map();   // yol -> AudioBuffer (en son kullanılan sonda)
 const yukleniyor = new Map();        // yol -> Promise
+// Bellek sınırı (2026-12-04): çözülmüş kayıtlar ham ses olarak bellekte durur (1,6 sn'lik kayıt
+// ~300 KB). Eskiden bölüm açılınca bütün kayıtları indirip hiç silmiyorduk: büyük tekrar
+// bölümlerinde (ör. 52. bölüm 1258 kayıt) yüzlerce MB tutuyordu, birkaç bölüm sonra telefonda oyun
+// takılıyor, dokunuşlar geç algılanıyordu; sayfadan çıkıp girince düzelip sonra yine oluyordu.
+// Artık bölüm başına en fazla DOSYA_SINIRI kayıt önceden indirilir, bellekte en fazla MB_SINIRI
+// tutulur; sınır aşılınca en uzun süredir çalınmayan kayıt silinir (gerekirse yeniden indirilir).
+window.SES_ONBELLEK = { DOSYA_SINIRI: 80, MB_SINIRI: 40 };
+let tamponBayti = 0;
+function tamponBoyutu(t) { return t && t.length ? t.length * (t.numberOfChannels || 1) * 4 : 0; }
+function tamponAl(yol) {
+  const m = window._sesTamponlari, t = m.get(yol);
+  if (t) { m.delete(yol); m.set(yol, t); } // en son kullanılan sona
+  return t;
+}
+function tamponKoy(yol, t) {
+  const m = window._sesTamponlari;
+  if (m.has(yol)) { tamponBayti -= tamponBoyutu(m.get(yol)); m.delete(yol); }
+  m.set(yol, t); tamponBayti += tamponBoyutu(t);
+  const sinir = window.SES_ONBELLEK.MB_SINIRI * 1e6;
+  for (const [eski, et] of m) {
+    if (tamponBayti <= sinir) break;
+    if (eski === yol) continue;
+    m.delete(eski); tamponBayti -= tamponBoyutu(et);
+  }
+}
+window.__sesBellegi = () => ({ adet: window._sesTamponlari.size, mb: Math.round(tamponBayti / 1e5) / 10 });
 let baglam = null, calanKaynak = null, kazanc = null;
 window.OKUMA_KATI = 2; // 2026-12-02: 3 fazla yüksekti. Okumalar (kayıtlar) bu kat yüksek çalar; sınırlayıcı bozulmayı önler
 function sesBaglami() {
@@ -188,20 +214,27 @@ function sesBaglami() {
   return baglam;
 }
 window._sesBaglami = () => sesBaglami();
-window.__sesBaglamiSifirla = () => { baglam = null; calanKaynak = null; window._sesTamponlari.clear(); yukleniyor.clear(); }; // testler için
+window.__sesBaglamiSifirla = () => { baglam = null; calanKaynak = null; window._sesTamponlari.clear(); tamponBayti = 0; yukleniyor.clear(); }; // testler için
 // iPad/iPhone uygulamadan çıkıp dönünce sesi askıya alabilir: her dokunuşta yeniden aç
-['touchstart', 'click'].forEach(t => document.addEventListener(t, () => {
-  if (baglam && baglam.state !== 'running') baglam.resume().catch(() => {});
-}, { passive: true }));
+// iPhone'da durum "interrupted" da olabilir (bildirim, arama, mikrofon kullanımı sonrası).
+window._sesUyandir = function() {
+  if (baglam && baglam.state !== 'running') { try { baglam.resume().catch(() => {}); } catch (e) {} }
+};
+['touchstart', 'touchend', 'click'].forEach(t => document.addEventListener(t, window._sesUyandir, { passive: true }));
+// Uygulamaya geri dönünce (iPhone Safari sayfayı önbellekten geri yükleyebilir: pageshow)
+// sesi uyandır; yarım kalan dinleme "açık" sayılıp sonraki mikrofon basışını bekletmesin.
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') window._sesUyandir(); });
+window.addEventListener('pageshow', () => { window._sesUyandir(); window._taniyiciAcik = false; });
+window.addEventListener('focus', () => window._sesUyandir());
 
 function tamponYukle(yol) {
-  if (window._sesTamponlari.has(yol)) return Promise.resolve(window._sesTamponlari.get(yol));
+  if (window._sesTamponlari.has(yol)) return Promise.resolve(tamponAl(yol));
   if (yukleniyor.has(yol)) return yukleniyor.get(yol);
   const c = sesBaglami();
   if (!c || !window.fetch) return Promise.resolve(null);
   const p = fetch(yol).then(r => r.ok ? r.arrayBuffer() : null)
     .then(b => b ? new Promise((ok, hata) => c.decodeAudioData(b, ok, hata)) : null)
-    .then(t => { if (t) window._sesTamponlari.set(yol, t); yukleniyor.delete(yol); return t; })
+    .then(t => { if (t) tamponKoy(yol, t); yukleniyor.delete(yol); return t; })
     .catch(() => { yukleniyor.delete(yol); return null; });
   yukleniyor.set(yol, p);
   return p;
@@ -220,21 +253,45 @@ window.sesOnYukle = function(chapterId) {
     [d.word, d.sentence].forEach(m => { if (m) { metinler.add(m); metinler.add(T('Find ') + m); } });
     if (d.word && d.sentence) metinler.add(d.word + ' ... ' + d.sentence);
   }
+  return metinleriOnYukle(metinler);
+};
+
+// Metinlerin kayıtlarını sırayla indirir: önce normal hız, sonra yavaş; en fazla DOSYA_SINIRI.
+function metinleriOnYukle(metinler) {
+  const liste = window.SES_KAYITLARI, dil = aktifDil();
   const yollar = new Set();
-  metinler.forEach(m => ['m', 'f'].forEach(rol => ['n', 's'].forEach(hiz => {
+  ['n', 's'].forEach(hiz => metinler.forEach(m => ['m', 'f'].forEach(rol => {
     const f = liste[window.sesKaydiAnahtari(m, rol, hiz, dil)];
     if (f) yollar.add(KAYIT_KLASORU + f);
   })));
   // Aynı anda en fazla 2 indirme: oyun akıcı kalsın (ilk kartların sesleri listenin başında).
   // Bölüm değişirse eski bölümün kalan indirmeleri bırakılır.
-  const kuyruk = Array.from(yollar), bolumNo = ++onYuklemeNo;
+  const kuyruk = Array.from(yollar).slice(0, window.SES_ONBELLEK.DOSYA_SINIRI), bolumNo = ++onYuklemeNo;
   const isci = async () => { while (kuyruk.length && bolumNo === onYuklemeNo) await tamponYukle(kuyruk.shift()); };
   for (let i = 0; i < 2; i++) isci();
-  return yollar.size;
+  return kuyruk.length;
+}
+
+// Alıştırma başlarken: soruların kayıtlarını soru sırasıyla indir (büyük tekrar bölümlerinde
+// bölümün bütün kayıtları yerine sadece sorulacak olanlar). Hazır olanlar yeniden indirilmez.
+window.sesOnYukleSorular = function(sorular, chapterId) {
+  const liste = window.SES_KAYITLARI, ch = window.CHAPTER_DATA && window.CHAPTER_DATA[chapterId];
+  if (!liste || !ch || !window.sesKaydiAnahtari || !Array.isArray(sorular)) return 0;
+  const T = window.talimat || (m => m);
+  const ogeler = Object.assign({}, ch.allReviewItems || {}, ch.items || {});
+  const metinler = new Set([T('What do you see?')]);
+  const ekle = k => {
+    const d = ogeler[k]; if (!d) return;
+    [d.word, d.sentence].forEach(m => { if (m) { metinler.add(m); metinler.add(T('Find ') + m); } });
+  };
+  sorular.forEach(q => { if (q && q.prompt) metinler.add(q.prompt); if (q) ekle(q.key); });
+  sorular.forEach(q => ((q && q.options) || []).forEach(ekle));
+  return metinleriOnYukle(metinler);
 };
 
 function tamponCal(tampon) {
   const c = sesBaglami();
+  if (c && c.state !== 'running') window._sesUyandir(); // sonraki okumaya hazır olsun
   if (!c || c.state !== 'running') return false;
   try {
     const k = c.createBufferSource();
@@ -262,7 +319,7 @@ window.cevapBeklemesi = function(soru) {
 
 // Kaydı çalar; çalamazsa (dosya yok, tarayıcı engelledi) yedek olarak tarayıcı sesine döner.
 function kayitCal(yol, yedek) {
-  const hazir = window._sesTamponlari.get(yol);
+  const hazir = tamponAl(yol);
   if (hazir && tamponCal(hazir)) return;
   // İnmekte olan kayıt: ikinci kez indirmek yerine bitmesini kısa süre bekle
   const c = sesBaglami();
@@ -296,11 +353,20 @@ window.okumaSuruyor = function() {
 
 // Çalan okuma bitince araMs bekleyip cb'yi çağırır (hiçbir şey çalmıyorsa hemen).
 // Cevap okunurken sonraki soru hemen arkasından okunmasın diye kullanılır. En fazla enFazlaMs beklenir.
-window.okumaBitince = function(cb, araMs = 700, enFazlaMs = 5000) {
+// 2026-12-04: 5 sn'den 3 sn'ye: bazı Android telefonlarda tarayıcı sesi bittiği hâlde "konuşuyor"
+// görünüyor, her doğru cevaptan sonra 5 sn takılı kalıyordu.
+window.okumaBitince = function(cb, araMs = 700, enFazlaMs = 3000) {
   if (!window.okumaSuruyor()) { cb(); return; }
-  const t0 = Date.now();
+  const t0 = Date.now(), a = window._kayitCalar;
+  // Oynatıcı "çalıyor" görünüp ilerlemiyorsa (iPhone'da ses kapalıyken/kesintide olur) bekleme
+  let sonZaman = a ? a.currentTime : 0, sonDegisim = Date.now();
+  const takildi = () => {
+    if (!a || !a.dataset.yol || a.paused) return false;
+    if (a.currentTime !== sonZaman) { sonZaman = a.currentTime; sonDegisim = Date.now(); return false; }
+    return Date.now() - sonDegisim > 1200;
+  };
   const kontrol = setInterval(() => {
-    if (window.okumaSuruyor() && Date.now() - t0 < enFazlaMs) return;
+    if (window.okumaSuruyor() && !takildi() && Date.now() - t0 < enFazlaMs) return;
     clearInterval(kontrol);
     setTimeout(cb, araMs);
   }, 100);

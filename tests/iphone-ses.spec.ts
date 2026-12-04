@@ -27,8 +27,9 @@ test('iPhone: okuma kazancı 2,5, doğru cevap sesi 0,12 kazançla tampondan ça
   });
   expect(r.ios).toBe(true);
   expect(r.baglam).toBe(true);
-  expect(r.okuma).toBeCloseTo(2.5);
-  expect(r.dogru).toBeCloseTo(0.12);
-  expect(r.yanlis).toBeCloseTo(0.2);
+  // Düzeyler 2026-12-02'de değişti (speech.js OKUMA_KATI, EFEKT_DUZEYI): test onları izler
+  expect(r.okuma).toBeCloseTo(2);
+  expect(r.dogru).toBeCloseTo(0.05);
+  expect(r.yanlis).toBeCloseTo(0.12);
   expect(app.errors).toEqual([]);
 });

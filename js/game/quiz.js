@@ -125,6 +125,8 @@ window.renderQuestion = function() {
   window.gameState.firstTry = true;
   window.hideAllQuizSections(); // Call the new function here
 
+  // Bir soru çizilirken hata olursa oyun o soruda donup kalmasın: soruyu atla (2026-12-04)
+  try {
   if (q.type === 'word-choice') window.renderWordChoice(q);
   else if (q.type === 'image-choice') window.renderImageChoice(q);
   else if (q.type === 'listen-choice') window.renderListenChoice(q);
@@ -135,6 +137,12 @@ window.renderQuestion = function() {
   else if (q.type === 'falling-visuals') window.renderFallingVisuals(q);
   else if (q.type === 'drag-drop-scene') window.renderDragDropScene(q);
   else if (q.type === 'matching-list-10') window.renderMatchingList10(q);
+  } catch (e) {
+    console.error('[Soru] çizilemedi, atlanıyor:', q && q.type, e);
+    window.gameState.qIndex++;
+    setTimeout(() => window.renderQuestion(), 0);
+    return;
+  }
 
   const ch = window.CHAPTER_DATA[window.gameState.chapterId];
   const d_target = (ch.items && ch.items[q.key]) || (ch.allReviewItems && ch.allReviewItems[q.key]);
@@ -251,12 +259,25 @@ window.correctAns = function(btn, mode) {
     return;
   }
   if (btn) btn.classList.add(mode === 'word' ? 'option-correct' : 'option-correct-color');
-  setTimeout(() => sesBitinceGec(() => {
+  // Sonraki soruya bir kez geçilir. Okuma bitişi hiç gelmese de (iPhone'da ses kesintisi)
+  // en geç birkaç saniyede geçilir; bu arada alıştırmadan çıkıldıysa hiçbir şey yapılmaz.
+  let gecildi = false;
+  const ilerle = () => {
+    if (gecildi) return;
+    gecildi = true;
+    if (!quizEkraniAcik()) return;
     window.gameState.qIndex++;
     window.clearStyles();
     window.renderQuestion();
-  }), 600);
+  };
+  setTimeout(() => sesBitinceGec(ilerle), 600);
+  setTimeout(ilerle, 6000); // emniyet
 };
+
+function quizEkraniAcik() {
+  const el = document.getElementById('screen-quiz');
+  return !el || !el.classList.contains('hidden');
+}
 
 window.wrongAns = function(btn, q, mode) {
   window.gameState.answering = false;
@@ -283,6 +304,8 @@ window.wrongAns = function(btn, q, mode) {
   window.loseHeart();
   window.gameState.earnedXP = Math.max(0, window.gameState.earnedXP - 5);
   window.showXPFloat(-5);
+  // Yanlıştan sonra kısa bir kilit (doğru şık gösterilir). 1,2 sn'den 0,9 sn'ye: telefonda
+  // hemen ardından doğru şıkka basan kullanıcının dokunuşu yok sayılıyordu.
   setTimeout(() => {
     window.gameState.answering = true;
     if (btn) {
@@ -293,7 +316,7 @@ window.wrongAns = function(btn, q, mode) {
       if (mode === 'word') correctBtn.classList.remove('option-correct');
       else correctBtn.classList.remove('option-correct-color');
     }
-  }, 1200);
+  }, 900);
 };
 
 window.clearStyles = function() {

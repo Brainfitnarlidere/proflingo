@@ -102,6 +102,7 @@ window.prevCard = function() {
 
 window.startQuizPhase = function() {
   window.gameState.questions = window.generateQuestions(window.gameState.learnedKeys);
+  if (window.sesOnYukleSorular) window.sesOnYukleSorular(window.gameState.questions, window.gameState.chapterId);
   window.gameState.qIndex = 0;
   window.gameState.quizCorrect = 0;
   window.gameState.quizWrong = 0;
