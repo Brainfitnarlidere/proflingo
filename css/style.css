@@ -4135,7 +4135,8 @@ body.winner-aktif .winner-talimat-ikon { display: inline; font-size: 0.95rem; ma
   opacity: 0;
   transition: opacity .2s;
 }
-.lang-card:hover .lang-check,
+@media (hover: hover) { .lang-card:hover .lang-check { opacity: 1; } }
+
 .lang-card.selected .lang-check { opacity: 1; }
 .lang-footer p {
   color: rgba(255, 255, 255, .7);

@@ -423,7 +423,20 @@ window.renderSpeakWord = function(q) {
     window._taniyiciSinifi = SpeechRecognition;
     window._taniyiciAcik = false;
   }
-  const recognition = window._taniyici;
+  let recognition = window._taniyici;
+  // Safari (iPhone/iPad/Mac): aynı tanıyıcı ikinci kez başlatılınca çoğu zaman hiçbir şey
+  // duymuyor, olay da göndermiyor; mikrofon "dinliyor" görünüp takılı kalıyordu (2026-12-04).
+  // Safari'de her dinlemede yeni tanıyıcı açılır; eskisinin olayları susturulur.
+  const safari = window.safariMi && window.safariMi();
+  const OLAYLAR = ['onaudiostart', 'onspeechstart', 'onresult', 'onerror', 'onend'];
+  const yeniTaniyici = () => {
+    const eski = recognition, yeni = new SpeechRecognition();
+    ['lang', 'maxAlternatives', 'interimResults', 'continuous'].forEach(a => { yeni[a] = eski[a]; });
+    OLAYLAR.forEach(o => { yeni[o] = eski[o]; eski[o] = null; });
+    try { eski.abort(); } catch (e) {}
+    window._taniyici = recognition = yeni;
+    window._taniyiciAcik = false;
+  };
   // Önceki dinleme tamamen kapanana kadar bekle (en fazla 1 sn), sonra başlat
   const kapanmasiniBekle = () => new Promise(ok => {
     if (!window._taniyiciAcik) return ok();
@@ -437,6 +450,8 @@ window.renderSpeakWord = function(q) {
   // "bitti" saymasın: kapanma süresince bu olaylar yok sayılır, durum yeni başlangıçta sıfırlanır.
   let kapaniyor = false;
   const baslat = async () => {
+    if (safari && window._taniyiciKullanildi) yeniTaniyici();
+    window._taniyiciKullanildi = true;
     kapaniyor = true;
     try {
       await kapanmasiniBekle();
@@ -460,12 +475,13 @@ window.renderSpeakWord = function(q) {
   recognition.continuous = false;
 
   let olcer = null;          // yakın ses kapısı (mikrofon seviyesi ölçümü)
+  let emniyetSayaci = null, dinlemeNo = 0;
   let muzikCaliyordu = false;
   let sonuclandi = false;
   let sessizlikSayaci = null, konusmaYokSayaci = null, sonTahminler = [];
 
   const sayaclariDurdur = () => {
-    clearTimeout(sessizlikSayaci); clearTimeout(konusmaYokSayaci);
+    clearTimeout(sessizlikSayaci); clearTimeout(konusmaYokSayaci); clearTimeout(emniyetSayaci);
     sessizlikSayaci = konusmaYokSayaci = null;
   };
 
@@ -502,6 +518,20 @@ window.renderSpeakWord = function(q) {
       if (!olcer && !mobil && navigator.mediaDevices) await navigator.mediaDevices.getUserMedia({ audio: true }).then(st => st.getTracks().forEach(t => t.stop()));
       sonTahminler = [];
       await baslat();
+      // Emniyet: tanıyıcı hiç olay göndermezse (Safari'de olur) 8 sn sonra dinleme biter,
+      // mikrofon tekrar basılabilir; Safari'de ilk seferde "Geç" düğmesi de çıkar.
+      clearTimeout(emniyetSayaci);
+      const buDinleme = ++dinlemeNo;
+      emniyetSayaci = setTimeout(() => {
+        if (sonuclandi || buDinleme !== dinlemeNo) return;
+        sonuclandi = true;
+        try { recognition.abort(); } catch (e) {}
+        window._taniyiciAcik = false;
+        dinlemeyiBitir();
+        if (++duyulmayan >= (safari ? 1 : 2)) geciGoster();
+        txtResult.style.color = "var(--warning, #d97706)";
+        txtResult.textContent = "Didn't catch that. Speak close to the mic and try again.";
+      }, 8000);
       btnMic.classList.add('listening');
       txtResult.style.color = "var(--success)";
       txtResult.textContent = "Listening… speak close to the mic";
@@ -526,7 +556,7 @@ window.renderSpeakWord = function(q) {
         try { recognition.abort(); } catch (e) {}
         dinlemeyiBitir();
         if (olcer !== null) window._yakinSesKapisiKapali = true;
-        if (++duyulmayan >= 2) geciGoster(); // iki kez duyulmadı: "Geç" butonu
+        if (++duyulmayan >= (safari ? 1 : 2)) geciGoster(); // iki kez (Safari'de bir kez) duyulmadı: "Geç" butonu
         txtResult.style.color = "var(--warning, #d97706)";
         txtResult.textContent = "No speech heard. Speak close to the mic and try again.";
     }, window.MIKROFON_SURE.KONUSMA_YOK_MS);
@@ -590,7 +620,7 @@ window.renderSpeakWord = function(q) {
     dinlemeyiBitir();
     // Ölçüm açıkken hiçbir şey duyulmadıysa bu cihazda ölçüm ile tanıma birlikte çalışmıyor
     if ((err === 'audio-capture' || err === 'no-speech') && olcer !== null) window._yakinSesKapisiKapali = true;
-    if (['network', 'service-not-allowed', 'language-not-supported', 'not-allowed'].includes(err) || ++duyulmayan >= 2) geciGoster();
+    if (['network', 'service-not-allowed', 'language-not-supported', 'not-allowed'].includes(err) || ++duyulmayan >= (safari ? 1 : 2)) geciGoster();
     txtResult.style.color = "var(--warning, #d97706)";
     txtResult.textContent = err === 'not-allowed' ? "Microphone permission denied."
       : err === 'no-speech' ? "No speech heard. Speak close to the mic and try again."
@@ -604,7 +634,7 @@ window.renderSpeakWord = function(q) {
     if (!sonuclandi) {
       sonuclandi = true;
       if (olcer !== null) window._yakinSesKapisiKapali = true;
-      if (++duyulmayan >= 2) geciGoster();
+      if (++duyulmayan >= (safari ? 1 : 2)) geciGoster();
       txtResult.style.color = "var(--warning, #d97706)";
       txtResult.textContent = "Didn't catch that. Speak close to the mic and try again.";
     }

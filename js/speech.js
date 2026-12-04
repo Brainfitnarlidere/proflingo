@@ -224,7 +224,15 @@ window._sesUyandir = function() {
 // Uygulamaya geri dönünce (iPhone Safari sayfayı önbellekten geri yükleyebilir: pageshow)
 // sesi uyandır; yarım kalan dinleme "açık" sayılıp sonraki mikrofon basışını bekletmesin.
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') window._sesUyandir(); });
-window.addEventListener('pageshow', () => { window._sesUyandir(); window._taniyiciAcik = false; });
+window.addEventListener('pageshow', (e) => {
+  window._sesUyandir(); window._taniyiciAcik = false;
+  // Safari sayfayı geri-ileri önbelleğinden açtıysa yarım kalan okuma/dinleme temizlenir
+  if (e && e.persisted) {
+    try { window.stopSpeech(); } catch (er) {}
+    try { if (window._taniyici) window._taniyici.abort(); } catch (er) {}
+    document.querySelectorAll('.listening').forEach(el => el.classList.remove('listening'));
+  }
+});
 window.addEventListener('focus', () => window._sesUyandir());
 
 function tamponYukle(yol) {
@@ -348,8 +356,11 @@ window.okumaSuruyor = function() {
   const a = window._kayitCalar;
   if (calanKaynak || kayitBekleniyor) return true;
   if (a && a.dataset.yol && !a.paused && !a.ended) return true;
-  return !!('speechSynthesis' in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending));
+  // Tarayıcı sesi: kendi okumamızın bitişine bakılır. Safari'de speechSynthesis.speaking/pending
+  // okuma bitse (ya da sessiz kilit açma cümlesinden sonra) "true" takılı kalabiliyor (2026-12-04).
+  return Date.now() < tarayiciOkumaBitis;
 };
+let tarayiciOkumaBitis = 0; // tarayıcı sesiyle okunan metnin en geç biteceği an (ms)
 
 // Çalan okuma bitince araMs bekleyip cb'yi çağırır (hiçbir şey çalmıyorsa hemen).
 // Cevap okunurken sonraki soru hemen arkasından okunmasın diye kullanılır. En fazla enFazlaMs beklenir.
@@ -401,6 +412,7 @@ const DE_KADIN_SESLER = ['Anna', 'Petra', 'Helena', 'Google Deutsch', 'Sandy'];
 // Aynı anda tek ses: yeni okuma başlarken (ve yeni soru açılırken) öncekini sustur.
 window.stopSpeech = function() {
   okumaNo++;
+  tarayiciOkumaBitis = 0;
   if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   const a = window._kayitCalar;
   if (a) { a.dataset.yol = ''; try { a.pause(); } catch (e) {} }
@@ -460,11 +472,21 @@ function tarayiciSesi(text, rate, pitch, gender) {
   const voice = sabitSes(gender);
   if (voice) utterance.voice = voice;
   window.stopSpeech();
+  // Tahmini süre (yavaş okumada daha uzun) + pay; bitiş olayı gelince hemen bitmiş sayılır
+  tarayiciOkumaBitis = Date.now() + 800 + cleanText.length * 90 / Math.max(rate, 0.3);
+  const bitti = () => { tarayiciOkumaBitis = 0; };
+  utterance.onend = bitti; utterance.onerror = bitti;
   window.speechSynthesis.speak(utterance);
 }
 
 window.playSlow = function(text) {
   window.playNativeTTS(text, { rate: 0.50 });
+};
+
+// Safari mi (iPhone/iPad/Mac)? iPhone'daki Chrome/Firefox/Edge "CriOS/FxiOS/EdgiOS" yazar.
+window.safariMi = function() {
+  const ua = navigator.userAgent || '';
+  return /Safari/.test(ua) && /AppleWebKit/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|Chrome|Chromium|Android/.test(ua);
 };
 
 // Yakın ses kapısı: dinleme sırasında mikrofon seviyesini ölçer. İlk 0,4 sn ortam gürültüsü
