@@ -4305,3 +4305,13 @@ button, .quiz-option-word, .choice-image, .match-dropzone, .word-btn, .word-slot
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
 }
+
+/* iPhone/iPad Safari (2026-12-04): dokunmatik ekranda tarayıcının kendi sürükleme oturumu ve
+   resim önizleme menüsü açılmasın (bitmeyen sürükleme ekranı dokunuşlara kilitliyordu).
+   Parmakla sürükleme js/dokunmatik-surukle.js ile yapılır. Fareli bilgisayarlar etkilenmez. */
+@media (hover: none) and (pointer: coarse) {
+  [draggable="true"], img {
+    -webkit-user-drag: none;
+    -webkit-touch-callout: none;
+  }
+}

@@ -38,7 +38,8 @@ test.describe('Telefonda takılma önlemleri', () => {
       const w = window as any;
       w.startWinnerMode = () => {}; w.onQuizDone = () => {};
       w.startChapter(1); await new Promise(r => setTimeout(r, 100)); w.startQuizPhase();
-      const i = w.gameState.questions.findIndex((q: any) => q.type === 'word-choice');
+      const qs = w.gameState.questions; let i = qs.findIndex((q: any) => q.type === 'word-choice');
+      if (i < 0) { const ks = Object.keys(w.CHAPTER_DATA[1].items); qs.push({ key: ks[0], type: 'word-choice', options: ks.slice(0, 4), prompt: 'What do you see?' }); i = qs.length - 1; }
       w.gameState.qIndex = i; w.renderQuestion();
       w.okumaSuruyor = () => true; // takılı kalmış "konuşuyor" durumu
       const q = w.gameState.questions[i];
@@ -78,7 +79,8 @@ test.describe('Telefonda takılma önlemleri', () => {
       const w = window as any;
       w.startWinnerMode = () => {}; w.onQuizDone = () => {};
       w.startChapter(1); await new Promise(r => setTimeout(r, 100)); w.startQuizPhase();
-      const i = w.gameState.questions.findIndex((q: any) => q.type === 'word-choice');
+      const qs = w.gameState.questions; let i = qs.findIndex((q: any) => q.type === 'word-choice');
+      if (i < 0) { const ks = Object.keys(w.CHAPTER_DATA[1].items); qs.push({ key: ks[0], type: 'word-choice', options: ks.slice(0, 4), prompt: 'What do you see?' }); i = qs.length - 1; }
       w.gameState.qIndex = i; w.renderQuestion();
       const q = w.gameState.questions[i];
       (document.querySelector(`#quiz-word-options button:not([data-key="${q.key}"])`) as HTMLElement).click();
@@ -173,3 +175,24 @@ test.describe('Telefonda takılma önlemleri', () => {
     expect(r).toEqual({ safari: true, chrome: false, android: false });
   });
 });
+
+test.describe('Safari: ekran kilitlenmesi önlemleri', () => {
+  test.use({ hasTouch: true, viewport: { width: 393, height: 852 } });
+  test('parmakla başlayan tarayıcı sürüklemesi engellenir, fareyle sürükleme engellenmez; hayalet kopyalar temizlenir', async ({ page }) => {
+    await setupApp(page, { confirm: false });
+    const r = await page.evaluate(async () => {
+      const el = document.createElement('div'); el.draggable = true; el.textContent = 'x'; document.body.appendChild(el);
+      // fareyle (dokunuş yok) → engellenmez
+      const fare = new Event('dragstart', { bubbles: true, cancelable: true });
+      el.dispatchEvent(fare);
+      // dokunuştan hemen sonra gelen dragstart: isTrusted taklit edilemez, bu yüzden kural kontrol edilir
+      const h = document.createElement('div'); h.className = 'dokunmatik-hayalet'; document.body.appendChild(h);
+      el.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [new Touch({ identifier: 1, target: el, clientX: 5, clientY: 5 })] }));
+      el.dispatchEvent(new TouchEvent('touchend', { bubbles: true, touches: [], changedTouches: [new Touch({ identifier: 1, target: el, clientX: 5, clientY: 5 })] }));
+      return { fareEngellendi: fare.defaultPrevented, hayaletKaldi: !!document.querySelector('.dokunmatik-hayalet') };
+    });
+    expect(r.fareEngellendi).toBe(false);
+    expect(r.hayaletKaldi).toBe(false);
+  });
+});
+

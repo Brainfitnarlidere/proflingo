@@ -59,7 +59,27 @@
     aktif = null;
   }
 
+  // iPhone/iPad Safari: draggable öğeye (ve resimlere) uzun basınca Safari'nin KENDİ sürükleme
+  // oturumu başlıyor. Bu oturum bazen bitmiyor ve bütün ekran dokunuşlara kapanıyor (geri hareketi
+  // dahil), sayfa kapatılıp açılınca düzeliyordu (2026-12-04). Dokunmatikte sürüklemeyi bu dosya
+  // yapar: parmakla başlayan gerçek (tarayıcının) dragstart engellenir. Fareyle sürükleme etkilenmez.
+  let sonDokunus = 0;
+  document.addEventListener('dragstart', e => {
+    if (e.isTrusted && (aktif || Date.now() - sonDokunus < 1500)) e.preventDefault();
+  }, true);
+  // Uygulamaya geri dönünce yarım kalan sürükleme ve hayalet kopyalar temizlenir
+  function temizle() {
+    bitir();
+    document.querySelectorAll('.dokunmatik-hayalet').forEach(h => h.remove());
+    document.querySelectorAll('.is-dragging').forEach(el => el.classList.remove('is-dragging'));
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') temizle(); });
+  window.addEventListener('pageshow', temizle);
+  window.addEventListener('blur', temizle);
+
   document.addEventListener('touchstart', e => {
+    sonDokunus = Date.now();
+    if (!aktif) document.querySelectorAll('.dokunmatik-hayalet').forEach(h => h.remove()); // artık kalmasın
     if (e.touches.length !== 1) { bitir(); return; }
     const kaynak = e.target && e.target.closest ? e.target.closest('[draggable="true"]') : null;
     if (!kaynak) return;

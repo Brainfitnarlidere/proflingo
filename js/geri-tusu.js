@@ -143,7 +143,19 @@
     return false;
   }
 
+  // iPhone Safari: kenardan kaydırarak geri gidince ekran bazen eski görüntüde donup kalıyor,
+  // dokunuşlar işlemiyordu. Geri hareketinden ve önbellekten dönüşten sonra sayfa yeniden çizdirilir.
+  function yenidenCiz() {
+    const r = document.documentElement;
+    requestAnimationFrame(() => {
+      r.style.opacity = '0.999'; // görünmez değişiklik: Safari'yi yeniden çizmeye zorlar
+      requestAnimationFrame(() => { r.style.opacity = ''; });
+    });
+  }
+  window.addEventListener('pageshow', yenidenCiz);
+
   window.addEventListener('popstate', () => {
+    yenidenCiz();
     if (cikiliyor) { history.back(); return; }
     silahli = false;
     if (pencereAcik()) { pencereKapat(); return; }   // pencere açıkken geri = "kal"
