@@ -37,10 +37,39 @@ window.paragrafSorulari = function(ch) {
   return qs;
 };
 
+// Bölüm sonu paragrafları (78+ ve tekrar bölümleri): ch.sonParagraflar = [{ tur: 'dinle' | 'oku', gorsel, cumleler, sorular }]
+//   'dinle': metin gösterilmez, program okur, sonra sorular (yalnız dinleme)
+//   'oku'  : program okur (metin ekranda), sonra kullanıcı mikrofonla okur, sonra sorular
+// Normal bölümde son grubun sonuna eklenir; tekrar bölümünde hafıza oyununun yerine en başta gelir (Berker).
+window.sonParagrafSorulari = function(ch) {
+  const qs = [];
+  (ch.sonParagraflar || []).forEach(pd => {
+    const gizli = pd.tur === 'dinle';
+    if (gizli) qs.push({ type: 'paragraf-oku', pd, gizli: true, prompt: 'Listen' });
+    else {
+      qs.push({ type: 'paragraf-oku', pd, sonra: 'sesli', prompt: 'Listen first' });
+      qs.push({ type: 'paragraf-sesli', pd, prompt: 'Read the text aloud' });
+    }
+    pd.sorular.forEach((s, si) => qs.push({ type: 'paragraf-soru', pd, s: si, gizli, prompt: s.soru }));
+  });
+  return qs;
+};
+(function () {
+  const uret = window.generateQuestions;
+  window.generateQuestions = function (keys) {
+    const qs = uret(keys);
+    const ch = window.CHAPTER_DATA[window.gameState.chapterId];
+    if (ch && ch.sonParagraflar && !ch.isReview && !ch.paragrafMode && ch.batches &&
+        window.gameState.currentBatch === ch.batches.length - 1) qs.push(...window.sonParagrafSorulari(ch));
+    return qs;
+  };
+})();
+
 const kelimeleriAyir = c => c.split(/\s+/).filter(Boolean);
 const normal = w => (window.normalizePhrase(w)[0] || '');
 
 function bolum() { return window.CHAPTER_DATA[window.gameState.chapterId]; }
+const paragrafiAl = q => q.pd || bolum().paragraflar[q.p];
 
 function sonrakiSoru() {
   const el = document.getElementById('screen-quiz');
@@ -51,13 +80,20 @@ function sonrakiSoru() {
 }
 
 // Paragrafı (cümle/kelime span'leriyle) ve görseli çizer
-function paragrafiCiz(p, kelimeBazli) {
+function paragrafiCiz(p, kelimeBazli, gizli) {
   window.show(window.$('quiz-paragraf'));
   const g = window.$('paragraf-gorsel');
   if (g) window.applyVisual(g, { image: p.gorsel });
   const kutu = window.$('paragraf-metin');
   kutu.innerHTML = '';
-  p.cumleler.forEach((c, ci) => {
+  kutu.classList.toggle('paragraf-gizli', !!gizli);
+  if (gizli) {
+    // Yalnız dinleme: metin gösterilmez
+    const d = document.createElement('div');
+    d.className = 'paragraf-dinle-notu';
+    d.textContent = '🎧 Dinle! Metin ekranda yok, dikkatle dinle.';
+    kutu.appendChild(d);
+  } else p.cumleler.forEach((c, ci) => {
     const s = document.createElement('span');
     s.className = 'paragraf-cumle';
     s.dataset.c = ci;
@@ -85,8 +121,8 @@ const cumleEl = ci => document.querySelector(`#paragraf-metin .paragraf-cumle[da
 
 // ---------- 1) Program okur ----------
 window.renderParagrafOku = function(q) {
-  const p = bolum().paragraflar[q.p];
-  paragrafiCiz(p, false);
+  const p = paragrafiAl(q);
+  paragrafiCiz(p, false, q.gizli);
   const devam = window.$('btn-paragraf-devam');
   const no = window.gameState.qIndex;
   let i = 0;
@@ -111,8 +147,15 @@ window.renderParagrafOku = function(q) {
 
 // ---------- 2) Sorular ----------
 window.renderParagrafSoru = function(q) {
-  const p = bolum().paragraflar[q.p], s = p.sorular[q.s];
-  paragrafiCiz(p, false);
+  const p = paragrafiAl(q), s = p.sorular[q.s];
+  paragrafiCiz(p, false, q.gizli);
+  // Dinleme paragrafında "Tekrar dinle" paragrafı baştan okur
+  if (q.gizli) window.gameState.paragrafBastanOku = () => {
+    if (window.stopSpeech) window.stopSpeech();
+    let i = 0;
+    const oku = () => { if (i >= p.cumleler.length) return; window.playNativeTTS(p.cumleler[i++], { gender: 'female' }); setTimeout(() => window.okumaBitince(oku, window.PARAGRAF_AYAR.CUMLE_ARASI_MS, 12000), 300); };
+    oku();
+  };
   const soruEl = window.$('paragraf-soru');
   soruEl.textContent = s.soru;
   window.show(soruEl);
@@ -254,7 +297,7 @@ function dinle({ araSonuc, bitti, hata }) {
 window._paragrafDinle = dinle; // testler sahte tanıyıcıyla çağırır
 
 window.renderParagrafSesli = function(q) {
-  const ch = bolum(), p = ch.paragraflar[q.p];
+  const p = paragrafiAl(q);
   paragrafiCiz(p, true);
   const A = window.PARAGRAF_AYAR;
   const mik = window.$('paragraf-mikrofon'), durum = window.$('paragraf-durum'), gecBtn = window.$('btn-paragraf-gec');

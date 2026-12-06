@@ -67,6 +67,14 @@ function bolumMetinleri(id) {
     });
     return out;
   }
+  // Bölüm sonu paragrafları (78+ ve tekrar bölümleri): okuma bölümleriyle aynı sesler
+  (ch.sonParagraflar || []).forEach(p => {
+    p.cumleler.forEach(c => {
+      ekle('f', 'n', c);
+      if (p.tur === 'oku') c.split(/\s+/).forEach(w => ekle('m', 'n', w.replace(/[.,!?"]/g, '')));
+    });
+    p.sorular.forEach(q => { ekle('m', 'n', q.soru); q.siklar.forEach(x => ekle('f', 'n', x)); });
+  });
   for (const d of Object.values(ch.items || {})) {
     const { word, sentence } = d;
     ekle(null, 'n', word);

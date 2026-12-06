@@ -1972,6 +1972,354 @@ window.CHAPTER_DATA = {
       }
     ],
     get items() { return window.paragrafOgeleri(this); }
+  },
+  78: {
+    // Sıklık: always/usually/often/sometimes/never, every day, once a week (kelime = sıklık, cümle = I always ...)
+    // Bölüm sonu paragrafları (js/game/paragraf.js): 'dinle' = yalnız dinlenir, 'oku' = program okur, sonra kullanıcı okur
+    sonParagraflar: [{"tur": "dinle", "gorsel": "images/custom/ch78_sp1.webp", "cumleler": ["Tom always drinks tea in the morning.", "He never drinks coffee.", "He usually walks to work.", "He swims once a week."], "sorular": [{"soru": "What does Tom drink in the morning?", "siklar": ["Tea", "Coffee", "Milk"], "dogru": 0}, {"soru": "How often does Tom swim?", "siklar": ["Once a week", "Every day", "Never"], "dogru": 0}]}, {"tur": "oku", "gorsel": "images/custom/ch78_sp2.webp", "cumleler": ["Anna usually walks to work.", "She cooks every day.", "She often reads books.", "She runs twice a week.", "On weekends she sleeps late."], "sorular": [{"soru": "How does Anna go to work?", "siklar": ["She walks.", "By bus.", "By car."], "dogru": 0}, {"soru": "When does Anna sleep late?", "siklar": ["On weekends", "Every day", "On Monday"], "dogru": 0}]}],
+    items: {
+      s_always: { word: 'Always', sentence: 'I always drink tea.', image: 'images/custom/ch78_always.webp' },
+      s_usually: { word: 'Usually', sentence: 'I usually walk to work.', image: 'images/custom/ch78_usually.webp' },
+      s_often: { word: 'Often', sentence: 'She often reads books.', image: 'images/custom/ch78_often.webp' },
+      s_sometimes: { word: 'Sometimes', sentence: 'We sometimes eat pizza.', image: 'images/custom/ch78_sometimes.webp' },
+      s_never: { word: 'Never', sentence: 'He never drinks coffee.', image: 'images/custom/ch78_never.webp' },
+      s_everyday: { word: 'Every day', sentence: 'I cook every day.', image: 'images/custom/ch78_everyday.webp' },
+      s_once: { word: 'Once a week', sentence: 'I swim once a week.', image: 'images/custom/ch78_once.webp' },
+      s_twice: { word: 'Twice a week', sentence: 'She runs twice a week.', image: 'images/custom/ch78_twice.webp' },
+      s_weekends: { word: 'On weekends', sentence: 'We sleep late on weekends.', image: 'images/custom/ch78_weekends.webp' }
+    },
+    batches: [
+      ['s_always', 's_usually', 's_often'],
+      ['s_sometimes', 's_never', 's_everyday'],
+      ['s_once', 's_twice', 's_weekends']
+    ],
+    transitions: [
+      { icon: '☕', title: 'Harika!', subtitle: 'Her zaman ve genellikle yaptıklarını söyleyebiliyorsun.', next: 'Bazen ve Asla' },
+      { icon: '🙅', title: 'Süper!', subtitle: 'Bazen ve asla demeyi öğrendin.', next: 'Haftada Kaç Kez?' }
+    ],
+    wordPrompts: ['How often?', 'Choose the right one', 'What do you see?'],
+    speakPrompts: ['Say the sentence', 'Say it clearly']
+  },
+  79: {
+    // Geniş zaman soru ve olumsuz: do/does, don't/doesn't, kısa cevaplar
+    // Bölüm sonu paragrafları (js/game/paragraf.js): 'dinle' = yalnız dinlenir, 'oku' = program okur, sonra kullanıcı okur
+    sonParagraflar: [{"tur": "dinle", "gorsel": "images/custom/ch79_sp1.webp", "cumleler": ["Do you like cats? Yes, I do.", "I have a cat.", "My sister doesn't like cats.", "She likes dogs.", "She has a dog."], "sorular": [{"soru": "Does the sister like cats?", "siklar": ["No, she doesn't.", "Yes, she does.", "Yes, I do."], "dogru": 0}, {"soru": "What does the sister like?", "siklar": ["Dogs", "Cats", "Snakes"], "dogru": 0}]}, {"tur": "oku", "gorsel": "images/custom/ch79_sp2.webp", "cumleler": ["Ben doesn't eat meat.", "He eats salad.", "Does he drink milk? Yes, he does.", "He doesn't drink coffee."], "sorular": [{"soru": "What does Ben eat?", "siklar": ["Salad", "Meat", "Pizza"], "dogru": 0}, {"soru": "Does Ben drink milk?", "siklar": ["Yes, he does.", "No, he doesn't.", "No, I don't."], "dogru": 0}]}],
+    items: {
+      d_yesido: { word: 'Yes, I do.', sentence: 'Do you like cats? Yes, I do.', image: 'images/custom/ch79_yesido.webp' },
+      d_noidont: { word: 'No, I don\'t.', sentence: 'Do you like snakes? No, I don\'t.', image: 'images/custom/ch79_noidont.webp' },
+      d_dont: { word: 'I don\'t eat meat.', sentence: 'I don\'t eat meat.', image: 'images/custom/ch79_dont.webp' },
+      d_doesnt: { word: 'She doesn\'t drink milk.', sentence: 'She doesn\'t drink milk.', image: 'images/custom/ch79_doesnt.webp' },
+      d_speak: { word: 'Do you speak English?', sentence: 'Do you speak English?', image: 'images/custom/ch79_speak.webp' },
+      d_work: { word: 'Does he work here?', sentence: 'Does he work here?', image: 'images/custom/ch79_work.webp' },
+      d_yesshe: { word: 'Yes, she does.', sentence: 'Does she have a car? Yes, she does.', image: 'images/custom/ch79_yesshe.webp' },
+      d_nohe: { word: 'No, he doesn\'t.', sentence: 'Does he play football? No, he doesn\'t.', image: 'images/custom/ch79_nohe.webp' },
+      d_where: { word: 'Where do you live?', sentence: 'Where do you live?', image: 'images/custom/ch79_where.webp' }
+    },
+    batches: [
+      ['d_yesido', 'd_noidont', 'd_dont'],
+      ['d_doesnt', 'd_speak', 'd_work'],
+      ['d_yesshe', 'd_nohe', 'd_where']
+    ],
+    transitions: [
+      { icon: '👍', title: 'Harika!', subtitle: 'Do ile soru sorup kısa cevap verebiliyorsun.', next: 'Does ile Sorular' },
+      { icon: '🙋', title: 'Süper!', subtitle: 'Does ile o (he/she) için soru sordun.', next: 'Kısa Cevaplar' }
+    ],
+    wordPrompts: ['What do you say?', 'Choose the right one', 'What do you see?'],
+    speakPrompts: ['Say the sentence', 'Say it clearly']
+  },
+  80: {
+    // Sevdiklerim: like/love/enjoy/hate + -ing (kelime = kısa ifade, cümle = I like ...ing)
+    // Bölüm sonu paragrafları (js/game/paragraf.js): 'dinle' = yalnız dinlenir, 'oku' = program okur, sonra kullanıcı okur
+    sonParagraflar: [{"tur": "dinle", "gorsel": "images/custom/ch80_sp1.webp", "cumleler": ["Emma loves cooking.", "She likes reading too.", "She doesn't like running.", "She enjoys singing with her friends."], "sorular": [{"soru": "What does Emma love?", "siklar": ["Cooking", "Running", "Swimming"], "dogru": 0}, {"soru": "What doesn't Emma like?", "siklar": ["Running", "Reading", "Cooking"], "dogru": 0}]}, {"tur": "oku", "gorsel": "images/custom/ch80_sp2.webp", "cumleler": ["I love traveling.", "I like walking in the park.", "I enjoy swimming in the sea.", "I hate waiting."], "sorular": [{"soru": "What do I hate?", "siklar": ["Waiting", "Walking", "Traveling"], "dogru": 0}, {"soru": "Where do I like walking?", "siklar": ["In the park", "At the hotel", "In the office"], "dogru": 0}]}],
+    items: {
+      l_reading: { word: 'Like reading', sentence: 'I like reading.', image: 'images/custom/ch80_reading.webp' },
+      l_cooking: { word: 'Love cooking', sentence: 'I love cooking.', image: 'images/custom/ch80_cooking.webp' },
+      l_dancing: { word: 'Like dancing', sentence: 'She likes dancing.', image: 'images/custom/ch80_dancing.webp' },
+      l_swimming: { word: 'Love swimming', sentence: 'He loves swimming.', image: 'images/custom/ch80_swimming.webp' },
+      l_running: { word: 'Don\'t like running', sentence: 'I don\'t like running.', image: 'images/custom/ch80_running.webp' },
+      l_waiting: { word: 'Hate waiting', sentence: 'I hate waiting.', image: 'images/custom/ch80_waiting.webp' },
+      l_singing: { word: 'Enjoy singing', sentence: 'We enjoy singing.', image: 'images/custom/ch80_singing.webp' },
+      l_walking: { word: 'Like walking', sentence: 'They like walking in the park.', image: 'images/custom/ch80_walking.webp' },
+      l_traveling: { word: 'Love traveling', sentence: 'I love traveling.', image: 'images/custom/ch80_traveling.webp' }
+    },
+    batches: [
+      ['l_reading', 'l_cooking', 'l_dancing'],
+      ['l_swimming', 'l_running', 'l_waiting'],
+      ['l_singing', 'l_walking', 'l_traveling']
+    ],
+    transitions: [
+      { icon: '📚', title: 'Harika!', subtitle: 'Sevdiğin şeyleri söyleyebiliyorsun.', next: 'Sevmediklerim' },
+      { icon: '😤', title: 'Süper!', subtitle: 'Sevmediğin şeyleri de söyledin.', next: 'Keyif Aldıklarım' }
+    ],
+    wordPrompts: ['What does she like?', 'Choose the right one', 'What do you see?'],
+    speakPrompts: ['Say the sentence', 'Say it clearly']
+  },
+  81: {
+    // Hobiler ve spor: play/go/do + etkinlik (kelime = ifade, cümle = I play ...)
+    // Bölüm sonu paragrafları (js/game/paragraf.js): 'dinle' = yalnız dinlenir, 'oku' = program okur, sonra kullanıcı okur
+    sonParagraflar: [{"tur": "dinle", "gorsel": "images/custom/ch81_sp1.webp", "cumleler": ["Sam plays football on Saturdays.", "His sister plays the guitar.", "Their dad plays chess.", "They go swimming on Sundays."], "sorular": [{"soru": "What does Sam play?", "siklar": ["Football", "Chess", "The guitar"], "dogru": 0}, {"soru": "When do they go swimming?", "siklar": ["On Sundays", "On Saturdays", "Every day"], "dogru": 0}]}, {"tur": "oku", "gorsel": "images/custom/ch81_sp2.webp", "cumleler": ["Lisa does yoga every morning.", "She takes photos in the park.", "She draws pictures at home.", "She rides a bike to work."], "sorular": [{"soru": "When does Lisa do yoga?", "siklar": ["Every morning", "Every night", "On weekends"], "dogru": 0}, {"soru": "How does Lisa go to work?", "siklar": ["By bike", "By bus", "She walks."], "dogru": 0}]}],
+    items: {
+      h_football: { word: 'Play football', sentence: 'I play football.', image: 'images/custom/ch81_football.webp' },
+      h_guitar: { word: 'Play the guitar', sentence: 'She plays the guitar.', image: 'images/custom/ch81_guitar.webp' },
+      h_swimming: { word: 'Go swimming', sentence: 'We go swimming on Sundays.', image: 'images/custom/ch81_swimming.webp' },
+      h_bike: { word: 'Ride a bike', sentence: 'He rides a bike.', image: 'images/custom/ch81_bike.webp' },
+      h_running: { word: 'Go running', sentence: 'I go running in the park.', image: 'images/custom/ch81_running.webp' },
+      h_chess: { word: 'Play chess', sentence: 'They play chess.', image: 'images/custom/ch81_chess.webp' },
+      h_photos: { word: 'Take photos', sentence: 'She takes photos.', image: 'images/custom/ch81_photos.webp' },
+      h_draw: { word: 'Draw pictures', sentence: 'He draws pictures.', image: 'images/custom/ch81_draw.webp' },
+      h_yoga: { word: 'Do yoga', sentence: 'I do yoga every morning.', image: 'images/custom/ch81_yoga.webp' }
+    },
+    batches: [
+      ['h_football', 'h_guitar', 'h_chess'],
+      ['h_swimming', 'h_bike', 'h_running'],
+      ['h_photos', 'h_draw', 'h_yoga']
+    ],
+    transitions: [
+      { icon: '🎸', title: 'Harika!', subtitle: 'Play ile oyunları ve müziği söyleyebiliyorsun.', next: 'Go ile Sporlar' },
+      { icon: '🚴', title: 'Süper!', subtitle: 'Go ile sporları öğrendin.', next: 'Diğer Hobiler' }
+    ],
+    wordPrompts: ['What is his hobby?', 'Choose the right one', 'What do you see?'],
+    speakPrompts: ['Say the sentence', 'Say it clearly']
+  },
+  82: {
+    // Doktorda: rahatsızlıklar (kelime = rahatsızlık, cümle = I have a ...)
+    // Bölüm sonu paragrafları (js/game/paragraf.js): 'dinle' = yalnız dinlenir, 'oku' = program okur, sonra kullanıcı okur
+    sonParagraflar: [{"tur": "dinle", "gorsel": "images/custom/ch82_sp1.webp", "cumleler": ["Mark is at the doctor.", "He has a headache and a fever.", "He feels sick.", "The doctor says, \"Go to bed and drink water.\""], "sorular": [{"soru": "Where is Mark?", "siklar": ["At the doctor", "At school", "At home"], "dogru": 0}, {"soru": "What does Mark have?", "siklar": ["A headache and a fever", "A toothache", "A cough"], "dogru": 0}]}, {"tur": "oku", "gorsel": "images/custom/ch82_sp2.webp", "cumleler": ["I have a cold.", "I have a cough and a sore throat.", "My head hurts.", "I go to the doctor."], "sorular": [{"soru": "What do I have?", "siklar": ["A cold", "A fever", "A toothache"], "dogru": 0}, {"soru": "What hurts?", "siklar": ["My head", "My arm", "My tooth"], "dogru": 0}]}],
+    items: {
+      dr_headache: { word: 'Headache', sentence: 'I have a headache.', image: 'images/custom/ch82_headache.webp' },
+      dr_stomach: { word: 'Stomachache', sentence: 'I have a stomachache.', image: 'images/custom/ch82_stomach.webp' },
+      dr_tooth: { word: 'Toothache', sentence: 'I have a toothache.', image: 'images/custom/ch82_tooth.webp' },
+      dr_fever: { word: 'Fever', sentence: 'I have a fever.', image: 'images/custom/ch82_fever.webp' },
+      dr_cold: { word: 'A cold', sentence: 'I have a cold.', image: 'images/custom/ch82_cold.webp' },
+      dr_cough: { word: 'Cough', sentence: 'I have a cough.', image: 'images/custom/ch82_cough.webp' },
+      dr_throat: { word: 'Sore throat', sentence: 'I have a sore throat.', image: 'images/custom/ch82_throat.webp' },
+      dr_sick: { word: 'Feel sick', sentence: 'I feel sick.', image: 'images/custom/ch82_sick.webp' },
+      dr_hurts: { word: 'It hurts', sentence: 'My arm hurts.', image: 'images/custom/ch82_hurts.webp' }
+    },
+    batches: [
+      ['dr_headache', 'dr_stomach', 'dr_tooth'],
+      ['dr_fever', 'dr_cold', 'dr_cough'],
+      ['dr_throat', 'dr_sick', 'dr_hurts']
+    ],
+    transitions: [
+      { icon: '🤕', title: 'Geçmiş olsun!', subtitle: 'Ağrılarını anlatabiliyorsun.', next: 'Ateş ve Soğuk Algınlığı' },
+      { icon: '🤧', title: 'Süper!', subtitle: 'Hastalığını doktora söyleyebiliyorsun.', next: 'Nasıl Hissediyorsun?' }
+    ],
+    wordPrompts: ['What is wrong?', 'Choose the right one', 'What do you see?'],
+    speakPrompts: ['Say it to the doctor', 'Say it clearly']
+  },
+  83: {
+    // Eczane ve acil durum: ilaç, yardım istemek (kelime = kısa ifade, cümle = en basit cümle)
+    // Bölüm sonu paragrafları (js/game/paragraf.js): 'dinle' = yalnız dinlenir, 'oku' = program okur, sonra kullanıcı okur
+    sonParagraflar: [{"tur": "dinle", "gorsel": "images/custom/ch83_sp1.webp", "cumleler": ["A man is hurt in the street.", "A woman says, \"Help! Call an ambulance!\"", "The ambulance comes fast.", "It goes to the hospital."], "sorular": [{"soru": "What does the woman say?", "siklar": ["Call an ambulance!", "Call the police!", "I need medicine."], "dogru": 0}, {"soru": "Where does the ambulance go?", "siklar": ["To the hospital", "To the pharmacy", "To the hotel"], "dogru": 0}]}, {"tur": "oku", "gorsel": "images/custom/ch83_sp2.webp", "cumleler": ["I am at the pharmacy.", "I have a cough.", "I need medicine.", "I take two pills a day."], "sorular": [{"soru": "Where am I?", "siklar": ["At the pharmacy", "At the hospital", "At the doctor"], "dogru": 0}, {"soru": "How many pills do I take?", "siklar": ["Two pills a day", "One pill a day", "Three pills a day"], "dogru": 0}]}],
+    items: {
+      e_medicine: { word: 'Medicine', sentence: 'I need medicine.', image: 'images/custom/ch83_medicine.webp' },
+      e_pills: { word: 'Pills', sentence: 'Take two pills a day.', image: 'images/custom/ch83_pills.webp' },
+      e_bandage: { word: 'Bandage', sentence: 'I need a bandage.', image: 'images/custom/ch83_bandage.webp' },
+      e_allergic: { word: 'Allergic', sentence: 'I am allergic to nuts.', image: 'images/custom/ch83_allergic.webp' },
+      e_hospital: { word: 'Hospital', sentence: 'Where is the hospital?', image: 'images/custom/ch83_hospital.webp' },
+      e_ambulance: { word: 'Ambulance', sentence: 'Call an ambulance!', image: 'images/custom/ch83_ambulance.webp' },
+      e_help: { word: 'Help!', sentence: 'Help me, please!', image: 'images/custom/ch83_help.webp' },
+      e_police: { word: 'Police', sentence: 'Call the police!', image: 'images/custom/ch83_police.webp' },
+      e_emergency: { word: 'Emergency', sentence: 'It is an emergency.', image: 'images/custom/ch83_emergency.webp' }
+    },
+    batches: [
+      ['e_medicine', 'e_pills', 'e_bandage'],
+      ['e_allergic', 'e_hospital', 'e_emergency'],
+      ['e_ambulance', 'e_help', 'e_police']
+    ],
+    transitions: [
+      { icon: '💊', title: 'Harika!', subtitle: 'Eczanede ne istediğini söyleyebiliyorsun.', next: 'Hastane' },
+      { icon: '🏥', title: 'Süper!', subtitle: 'Hastaneyi sorabiliyorsun.', next: 'Yardım Çağırmak' }
+    ],
+    wordPrompts: ['What do you need?', 'Choose the right one', 'What do you see?'],
+    speakPrompts: ['Say it clearly', 'Say the sentence']
+  },
+  84: {
+    // Tekrar: 78-83 kelimeleri ve cümle yapıları (her 7'nin katında son 6 bölüm, js/game/questions.js)
+    // Bölüm sonu paragrafları (js/game/paragraf.js): tekrar bölümünde hafıza oyunu yerine en başta
+    sonParagraflar: [{"tur": "dinle", "gorsel": "images/custom/ch84_sp1.webp", "cumleler": ["Kate usually gets up early.", "She does yoga every morning.", "She doesn't like running.", "Today she has a headache.", "She goes to the pharmacy."], "sorular": [{"soru": "What does Kate do every morning?", "siklar": ["Yoga", "Running", "Swimming"], "dogru": 0}, {"soru": "Where does Kate go today?", "siklar": ["To the pharmacy", "To the hospital", "To the park"], "dogru": 0}]}, {"tur": "oku", "gorsel": "images/custom/ch84_sp2.webp", "cumleler": ["Do you like sports? Yes, I do.", "I play football on Saturdays.", "I sometimes go swimming.", "I never play chess."], "sorular": [{"soru": "When do I play football?", "siklar": ["On Saturdays", "On Sundays", "Every day"], "dogru": 0}, {"soru": "What do I never play?", "siklar": ["Chess", "Football", "The guitar"], "dogru": 0}]}],
+    isReview: true,
+    sonAltiTekrar: [78, 83],
+    title: 'Tekrar (78-83)',
+    get allReviewItems() { return window.sonAltiTekrarOgeleri(78, 83); },
+    get items() { return this.allReviewItems; },
+    wordPrompts: ['What do you see?', 'Choose the right one', 'What do you say?'],
+    speakPrompts: ['Say the sentence', 'Say it clearly']
+  },
+  85: {
+    // Anlamadığında: tekrar ettirme, yavaş konuşma, anlam sorma
+    // Bölüm sonu paragrafları (js/game/paragraf.js): 'dinle' = yalnız dinlenir, 'oku' = program okur, sonra kullanıcı okur
+    sonParagraflar: [{"tur": "dinle", "gorsel": "images/custom/ch85_sp1.webp", "cumleler": ["Mia is in London.", "A man says, \"Hello, can I help you?\"", "Mia says, \"Sorry? I don't understand.\"", "The man speaks slowly.", "Now Mia understands."], "sorular": [{"soru": "Where is Mia?", "siklar": ["In London", "In Paris", "In Rome"], "dogru": 0}, {"soru": "How does the man speak?", "siklar": ["Slowly", "Fast", "Loudly"], "dogru": 0}]}, {"tur": "oku", "gorsel": "images/custom/ch85_sp2.webp", "cumleler": ["I speak a little English.", "I don't know every word.", "I say, \"Can you say it again, please?\"", "I learn new words every day."], "sorular": [{"soru": "How much English do I speak?", "siklar": ["A little English", "No English", "Very good English"], "dogru": 0}, {"soru": "What do I learn every day?", "siklar": ["New words", "New songs", "New games"], "dogru": 0}]}, {"tur": "dinle", "gorsel": "images/custom/ch85_sp3.webp", "cumleler": ["Leo is at school.", "The teacher says a new word.", "Leo asks, \"What does it mean?\"", "The teacher writes it on the board."], "sorular": [{"soru": "What does Leo ask?", "siklar": ["What does it mean?", "Where is the board?", "Can I go home?"], "dogru": 0}, {"soru": "Where does the teacher write the word?", "siklar": ["On the board", "In a book", "On the door"], "dogru": 0}]}, {"tur": "oku", "gorsel": "images/custom/ch85_sp4.webp", "cumleler": ["Anna has a new friend.", "His name is Jan.", "Anna doesn't understand his name.", "She asks, \"Can you write it, please?\"", "Jan writes his name."], "sorular": [{"soru": "What is the friend's name?", "siklar": ["Jan", "Ali", "Tom"], "dogru": 0}, {"soru": "What does Jan do?", "siklar": ["He writes his name.", "He sings a song.", "He goes home."], "dogru": 0}]}],
+    items: {
+      a_sorry: { word: 'Sorry?', sentence: 'Sorry? I don\'t understand.', image: 'images/custom/ch85_sorry.webp' },
+      a_again: { word: 'Again, please', sentence: 'Can you say it again, please?', image: 'images/custom/ch85_again.webp' },
+      a_slowly: { word: 'Slowly, please', sentence: 'Please speak slowly.', image: 'images/custom/ch85_slowly.webp' },
+      a_dontknow: { word: 'Don\'t know', sentence: 'I don\'t know.', image: 'images/custom/ch85_dontknow.webp' },
+      a_spell: { word: 'Spell it', sentence: 'How do you spell it?', image: 'images/custom/ch85_spell.webp' },
+      a_mean: { word: 'Meaning', sentence: 'What does it mean?', image: 'images/custom/ch85_mean.webp' },
+      a_little: { word: 'A little English', sentence: 'I speak a little English.', image: 'images/custom/ch85_little.webp' },
+      a_understand: { word: 'I understand', sentence: 'Yes, I understand.', image: 'images/custom/ch85_understand.webp' },
+      a_write: { word: 'Write it', sentence: 'Can you write it, please?', image: 'images/custom/ch85_write.webp' }
+    },
+    batches: [
+      ['a_sorry', 'a_again', 'a_slowly'],
+      ['a_dontknow', 'a_understand', 'a_little'],
+      ['a_spell', 'a_mean', 'a_write']
+    ],
+    transitions: [
+      { icon: '🔁', title: 'Harika!', subtitle: 'Tekrar etmesini isteyebiliyorsun.', next: 'Anlıyorum, Anlamıyorum' },
+      { icon: '👍', title: 'Süper!', subtitle: 'Ne kadar anladığını söyleyebiliyorsun.', next: 'Anlamını Sormak' }
+    ],
+    wordPrompts: ['What do you say?', 'Choose the right one', 'What do you see?'],
+    speakPrompts: ['Say it clearly', 'Say the sentence']
+  },
+  86: {
+    // Telefonda konuşma: tanıtma, birini isteme, mesaj bırakma
+    // Bölüm sonu paragrafları (js/game/paragraf.js): 'dinle' = yalnız dinlenir, 'oku' = program okur, sonra kullanıcı okur
+    sonParagraflar: [{"tur": "dinle", "gorsel": "images/custom/ch86_sp1.webp", "cumleler": ["The phone rings.", "Tom says, \"Hello, this is Tom.\"", "A woman says, \"Can I speak to Sara?\"", "Tom says, \"Hold on, please.\""], "sorular": [{"soru": "Who answers the phone?", "siklar": ["Tom", "Sara", "A woman"], "dogru": 0}, {"soru": "Who does the woman want to speak to?", "siklar": ["Sara", "Tom", "Anna"], "dogru": 0}]}, {"tur": "oku", "gorsel": "images/custom/ch86_sp2.webp", "cumleler": ["I call my friend Ben.", "His mom answers the phone.", "She says, \"Ben is busy now.\"", "I leave a message."], "sorular": [{"soru": "Who answers the phone?", "siklar": ["Ben's mom", "Ben", "My mom"], "dogru": 0}, {"soru": "What do I leave?", "siklar": ["A message", "A book", "A phone"], "dogru": 0}]}, {"tur": "dinle", "gorsel": "images/custom/ch86_sp3.webp", "cumleler": ["A man calls Anna.", "He asks, \"Is this the bank?\"", "Anna says, \"Sorry, wrong number.\"", "The man says, \"Oh, sorry. Goodbye.\""], "sorular": [{"soru": "What does the man ask?", "siklar": ["Is this the bank?", "Is this the hotel?", "Is this Anna?"], "dogru": 0}, {"soru": "Is it the right number?", "siklar": ["No, it's a wrong number.", "Yes, it is.", "Yes, it's the bank."], "dogru": 0}]}, {"tur": "oku", "gorsel": "images/custom/ch86_sp4.webp", "cumleler": ["Lisa wants to call her friend.", "She asks, \"What is your phone number?\"", "Her friend says the number.", "Lisa writes it down.", "Now she can call her friend."], "sorular": [{"soru": "What does Lisa ask?", "siklar": ["What is your phone number?", "Where do you live?", "How are you?"], "dogru": 0}, {"soru": "What does Lisa do with the number?", "siklar": ["She writes it down.", "She forgets it.", "She sings it."], "dogru": 0}]}],
+    items: {
+      t_thisis: { word: 'This is Ali', sentence: 'Hello, this is Ali.', image: 'images/custom/ch86_thisis.webp' },
+      t_speakto: { word: 'Speak to Anna', sentence: 'Can I speak to Anna?', image: 'images/custom/ch86_speakto.webp' },
+      t_hold: { word: 'Hold on', sentence: 'Hold on, please.', image: 'images/custom/ch86_hold.webp' },
+      t_callback: { word: 'Call me back', sentence: 'Can you call me back?', image: 'images/custom/ch86_callback.webp' },
+      t_wrong: { word: 'Wrong number', sentence: 'Sorry, wrong number.', image: 'images/custom/ch86_wrong.webp' },
+      t_number: { word: 'Phone number', sentence: 'What is your phone number?', image: 'images/custom/ch86_number.webp' },
+      t_message: { word: 'Leave a message', sentence: 'Can I leave a message?', image: 'images/custom/ch86_message.webp' },
+      t_busy: { word: 'Busy', sentence: 'She is busy now.', image: 'images/custom/ch86_busy.webp' },
+      t_talksoon: { word: 'Talk soon', sentence: 'Bye, talk soon!', image: 'images/custom/ch86_talksoon.webp' }
+    },
+    batches: [
+      ['t_thisis', 't_speakto', 't_hold'],
+      ['t_busy', 't_message', 't_callback'],
+      ['t_wrong', 't_number', 't_talksoon']
+    ],
+    transitions: [
+      { icon: '☎️', title: 'Harika!', subtitle: 'Telefonda kendini tanıtıp birini isteyebiliyorsun.', next: 'Mesaj Bırakmak' },
+      { icon: '📝', title: 'Süper!', subtitle: 'Mesaj bırakmayı öğrendin.', next: 'Numara' }
+    ],
+    wordPrompts: ['What do you say?', 'Choose the right one', 'What do you see?'],
+    speakPrompts: ['Say it on the phone', 'Say it clearly']
+  },
+  87: {
+    // Kibar istekler: would like, could you, can I borrow
+    // Bölüm sonu paragrafları (js/game/paragraf.js): 'dinle' = yalnız dinlenir, 'oku' = program okur, sonra kullanıcı okur
+    sonParagraflar: [{"tur": "dinle", "gorsel": "images/custom/ch87_sp1.webp", "cumleler": ["Ali is at a cafe.", "The waiter asks, \"Would you like some tea?\"", "Ali says, \"No, thank you. I would like a coffee, please.\"", "The waiter brings a coffee."], "sorular": [{"soru": "Where is Ali?", "siklar": ["At a cafe", "At school", "At home"], "dogru": 0}, {"soru": "What would Ali like?", "siklar": ["A coffee", "Some tea", "Some water"], "dogru": 0}]}, {"tur": "oku", "gorsel": "images/custom/ch87_sp2.webp", "cumleler": ["It is hot in the room.", "I say, \"Could you open the window, please?\"", "My friend says, \"Sure, no problem.\"", "Now the room is nice."], "sorular": [{"soru": "What do I want?", "siklar": ["Open the window", "Close the door", "Turn on the TV"], "dogru": 0}, {"soru": "What does my friend say?", "siklar": ["Sure, no problem.", "No, thank you.", "I don't know."], "dogru": 0}]}, {"tur": "dinle", "gorsel": "images/custom/ch87_sp3.webp", "cumleler": ["We are at dinner.", "Dad says, \"Could you pass the salt, please?\"", "I pass the salt.", "Dad says, \"Thank you!\""], "sorular": [{"soru": "What does Dad want?", "siklar": ["The salt", "The water", "The bread"], "dogru": 0}, {"soru": "What does Dad say?", "siklar": ["Thank you!", "Goodbye!", "Sorry!"], "dogru": 0}]}, {"tur": "oku", "gorsel": "images/custom/ch87_sp4.webp", "cumleler": ["I am at school.", "I don't have a pen.", "I ask my friend, \"Can I borrow your pen?\"", "She says, \"Yes, of course.\"", "I say, \"Thank you!\""], "sorular": [{"soru": "What don't I have?", "siklar": ["A pen", "A book", "A bag"], "dogru": 0}, {"soru": "Who helps me?", "siklar": ["My friend", "My teacher", "My mom"], "dogru": 0}]}],
+    items: {
+      p_wouldlike: { word: 'I would like', sentence: 'I would like a coffee, please.', image: 'images/custom/ch87_wouldlike.webp' },
+      p_wouldyou: { word: 'Would you like', sentence: 'Would you like some tea?', image: 'images/custom/ch87_wouldyou.webp' },
+      p_yesplease: { word: 'Yes, please.', sentence: 'Yes, please. Thank you.', image: 'images/custom/ch87_yesplease.webp' },
+      p_nothanks: { word: 'No, thank you.', sentence: 'No, thank you. I\'m fine.', image: 'images/custom/ch87_nothanks.webp' },
+      p_help: { word: 'Could you help?', sentence: 'Could you help me, please?', image: 'images/custom/ch87_help.webp' },
+      p_window: { word: 'Open the window', sentence: 'Could you open the window, please?', image: 'images/custom/ch87_window.webp' },
+      p_salt: { word: 'Pass the salt', sentence: 'Could you pass the salt, please?', image: 'images/custom/ch87_salt.webp' },
+      p_borrow: { word: 'Borrow a pen', sentence: 'Can I borrow your pen?', image: 'images/custom/ch87_borrow.webp' },
+      p_sure: { word: 'Sure!', sentence: 'Sure, no problem.', image: 'images/custom/ch87_sure.webp' }
+    },
+    batches: [
+      ['p_wouldlike', 'p_wouldyou', 'p_yesplease'],
+      ['p_nothanks', 'p_help', 'p_window'],
+      ['p_salt', 'p_borrow', 'p_sure']
+    ],
+    transitions: [
+      { icon: '☕', title: 'Harika!', subtitle: 'Kibarca bir şey isteyebiliyorsun.', next: 'Yardım İstemek' },
+      { icon: '🪟', title: 'Süper!', subtitle: 'Could you ile rica etmeyi öğrendin.', next: 'Ödünç Almak' }
+    ],
+    wordPrompts: ['What do you say?', 'Choose the right one', 'What do you see?'],
+    speakPrompts: ['Say it politely', 'Say it clearly']
+  },
+  88: {
+    // Şimdiki zaman: am/is/are + -ing (kelime = eylem, cümle = ... is ...ing)
+    // Bölüm sonu paragrafları (js/game/paragraf.js): 'dinle' = yalnız dinlenir, 'oku' = program okur, sonra kullanıcı okur
+    sonParagraflar: [{"tur": "dinle", "gorsel": "images/custom/ch88_sp1.webp", "cumleler": ["It is Sunday.", "It is raining.", "Mom is cooking dinner.", "Dad is reading a book.", "The baby is sleeping."], "sorular": [{"soru": "What is the weather like?", "siklar": ["It is raining.", "It is sunny.", "It is snowing."], "dogru": 0}, {"soru": "What is Mom doing?", "siklar": ["She is cooking dinner.", "She is sleeping.", "She is reading a book."], "dogru": 0}]}, {"tur": "oku", "gorsel": "images/custom/ch88_sp2.webp", "cumleler": ["I am at home now.", "I am studying English.", "My brother is watching TV.", "My cat is sleeping on the sofa."], "sorular": [{"soru": "What am I doing?", "siklar": ["I am studying English.", "I am watching TV.", "I am sleeping."], "dogru": 0}, {"soru": "Where is the cat sleeping?", "siklar": ["On the sofa", "On the bed", "In the garden"], "dogru": 0}]}, {"tur": "dinle", "gorsel": "images/custom/ch88_sp3.webp", "cumleler": ["Anna calls her friend.", "Her friend asks, \"What are you doing?\"", "Anna says, \"I am waiting for the bus.\"", "The bus is late."], "sorular": [{"soru": "What is Anna doing?", "siklar": ["She is waiting for the bus.", "She is eating.", "She is studying."], "dogru": 0}, {"soru": "What is late?", "siklar": ["The bus", "The train", "Her friend"], "dogru": 0}]}, {"tur": "oku", "gorsel": "images/custom/ch88_sp4.webp", "cumleler": ["We are in the park.", "The children are playing.", "Some people are walking.", "We are eating ice cream."], "sorular": [{"soru": "Where are we?", "siklar": ["In the park", "At school", "At home"], "dogru": 0}, {"soru": "What are we eating?", "siklar": ["Ice cream", "Pizza", "Salad"], "dogru": 0}]}],
+    items: {
+      c_eating: { word: 'Eating', sentence: 'I am eating.', image: 'images/custom/ch88_eating.webp' },
+      c_sleeping: { word: 'Sleeping', sentence: 'The baby is sleeping.', image: 'images/custom/ch88_sleeping.webp' },
+      c_raining: { word: 'Raining', sentence: 'It is raining.', image: 'images/custom/ch88_raining.webp' },
+      c_cooking: { word: 'Cooking dinner', sentence: 'Mom is cooking dinner.', image: 'images/custom/ch88_cooking.webp' },
+      c_watching: { word: 'Watching TV', sentence: 'We are watching TV.', image: 'images/custom/ch88_watching.webp' },
+      c_playing: { word: 'Playing', sentence: 'The children are playing.', image: 'images/custom/ch88_playing.webp' },
+      c_waiting: { word: 'Waiting for the bus', sentence: 'She is waiting for the bus.', image: 'images/custom/ch88_waiting.webp' },
+      c_whatdoing: { word: 'What are you doing?', sentence: 'What are you doing now?', image: 'images/custom/ch88_whatdoing.webp' },
+      c_studying: { word: 'Studying', sentence: 'I am studying English.', image: 'images/custom/ch88_studying.webp' }
+    },
+    batches: [
+      ['c_eating', 'c_sleeping', 'c_raining'],
+      ['c_cooking', 'c_watching', 'c_playing'],
+      ['c_waiting', 'c_studying', 'c_whatdoing']
+    ],
+    transitions: [
+      { icon: '🍽️', title: 'Harika!', subtitle: 'Şu an olanları söyleyebiliyorsun.', next: 'Evde Şu An' },
+      { icon: '📺', title: 'Süper!', subtitle: 'Biz ve onlar için de söyledin.', next: 'Ne Yapıyorsun?' }
+    ],
+    wordPrompts: ['What is happening?', 'Choose the right one', 'What do you see?'],
+    speakPrompts: ['Say the sentence', 'Say it clearly']
+  },
+  89: {
+    // Geçmiş zaman was/were: olumlu, olumsuz, soru
+    // Bölüm sonu paragrafları (js/game/paragraf.js): 'dinle' = yalnız dinlenir, 'oku' = program okur, sonra kullanıcı okur
+    sonParagraflar: [{"tur": "dinle", "gorsel": "images/custom/ch89_sp1.webp", "cumleler": ["Yesterday was Saturday.", "It was cold.", "I was at home.", "I was very tired."], "sorular": [{"soru": "What day was yesterday?", "siklar": ["Saturday", "Monday", "Sunday"], "dogru": 0}, {"soru": "Where was I?", "siklar": ["At home", "At school", "At work"], "dogru": 0}]}, {"tur": "oku", "gorsel": "images/custom/ch89_sp2.webp", "cumleler": ["Last week we were on holiday.", "The weather was sunny.", "We were very happy.", "The hotel was nice."], "sorular": [{"soru": "How was the weather?", "siklar": ["It was sunny.", "It was cold.", "It was rainy."], "dogru": 0}, {"soru": "How was the hotel?", "siklar": ["It was nice.", "It was bad.", "It was small."], "dogru": 0}]}, {"tur": "dinle", "gorsel": "images/custom/ch89_sp3.webp", "cumleler": ["Tom wasn't at work yesterday.", "He was sick.", "His friends were at the office.", "They weren't happy without Tom."], "sorular": [{"soru": "Why wasn't Tom at work?", "siklar": ["He was sick.", "He was on holiday.", "He was at school."], "dogru": 0}, {"soru": "Where were his friends?", "siklar": ["At the office", "At the park", "At home"], "dogru": 0}]}, {"tur": "oku", "gorsel": "images/custom/ch89_sp4.webp", "cumleler": ["Mom asks, \"Where were you yesterday?\"", "I say, \"I was at school.\"", "Then I was at the park.", "My friends were there too."], "sorular": [{"soru": "Where was I first?", "siklar": ["At school", "At the park", "At home"], "dogru": 0}, {"soru": "Who was at the park too?", "siklar": ["My friends", "My mom", "My teacher"], "dogru": 0}]}],
+    items: {
+      w_tired: { word: 'Was tired', sentence: 'I was tired yesterday.', image: 'images/custom/ch89_tired.webp' },
+      w_home: { word: 'Was at home', sentence: 'She was at home.', image: 'images/custom/ch89_home.webp' },
+      w_happy: { word: 'Were happy', sentence: 'We were happy.', image: 'images/custom/ch89_happy.webp' },
+      w_cold: { word: 'Was cold', sentence: 'It was cold yesterday.', image: 'images/custom/ch89_cold.webp' },
+      w_school: { word: 'Were at school', sentence: 'They were at school.', image: 'images/custom/ch89_school.webp' },
+      w_where: { word: 'Where were you?', sentence: 'Where were you yesterday?', image: 'images/custom/ch89_where.webp' },
+      w_wasnt: { word: 'Wasn\'t at work', sentence: 'He wasn\'t at work.', image: 'images/custom/ch89_wasnt.webp' },
+      w_werent: { word: 'Weren\'t hungry', sentence: 'They weren\'t hungry.', image: 'images/custom/ch89_werent.webp' },
+      w_sunny: { word: 'Was sunny', sentence: 'The weather was sunny.', image: 'images/custom/ch89_sunny.webp' }
+    },
+    batches: [
+      ['w_tired', 'w_home', 'w_happy'],
+      ['w_cold', 'w_sunny', 'w_school'],
+      ['w_wasnt', 'w_werent', 'w_where']
+    ],
+    transitions: [
+      { icon: '😴', title: 'Harika!', subtitle: 'Dün nasıl olduğunu söyleyebiliyorsun.', next: 'Hava ve Yerler' },
+      { icon: '☀️', title: 'Süper!', subtitle: 'Dünkü havayı anlattın.', next: 'Değildi ve Neredeydin?' }
+    ],
+    wordPrompts: ['What was it like?', 'Choose the right one', 'What do you see?'],
+    speakPrompts: ['Say the sentence', 'Say it clearly']
+  },
+  90: {
+    // Geçmiş zaman düzenli fiiller: -ed (kelime = fiil, cümle = I ...ed ...)
+    // Bölüm sonu paragrafları (js/game/paragraf.js): 'dinle' = yalnız dinlenir, 'oku' = program okur, sonra kullanıcı okur
+    sonParagraflar: [{"tur": "dinle", "gorsel": "images/custom/ch90_sp1.webp", "cumleler": ["Yesterday I cleaned my room.", "Then I called my mom.", "In the evening I watched a film.", "I liked it very much."], "sorular": [{"soru": "Who did I call?", "siklar": ["My mom", "My friend", "My teacher"], "dogru": 0}, {"soru": "What did I watch?", "siklar": ["A film", "A football match", "The news"], "dogru": 0}]}, {"tur": "oku", "gorsel": "images/custom/ch90_sp2.webp", "cumleler": ["Last Sunday we visited our grandma.", "She cooked dinner for us.", "We played games.", "We walked in the garden."], "sorular": [{"soru": "Who did we visit?", "siklar": ["Our grandma", "Our teacher", "Our friend"], "dogru": 0}, {"soru": "Where did we walk?", "siklar": ["In the garden", "In the city", "At school"], "dogru": 0}]}, {"tur": "dinle", "gorsel": "images/custom/ch90_sp3.webp", "cumleler": ["Sara worked all day yesterday.", "She walked home in the evening.", "She listened to music.", "Then she cooked pasta."], "sorular": [{"soru": "How did Sara go home?", "siklar": ["She walked.", "By bus.", "By car."], "dogru": 0}, {"soru": "What did Sara cook?", "siklar": ["Pasta", "Soup", "Pizza"], "dogru": 0}]}, {"tur": "oku", "gorsel": "images/custom/ch90_sp4.webp", "cumleler": ["Last summer I visited London.", "I walked a lot.", "I visited many places.", "I liked the city."], "sorular": [{"soru": "What city did I visit?", "siklar": ["London", "Paris", "Rome"], "dogru": 0}, {"soru": "Did I like the city?", "siklar": ["Yes, I did.", "No, I didn't.", "I don't know."], "dogru": 0}]}],
+    items: {
+      e_watched: { word: 'Watched', sentence: 'I watched a film.', image: 'images/custom/ch90_watched.webp' },
+      e_played: { word: 'Played', sentence: 'We played football.', image: 'images/custom/ch90_played.webp' },
+      e_cooked: { word: 'Cooked', sentence: 'She cooked dinner.', image: 'images/custom/ch90_cooked.webp' },
+      e_walked: { word: 'Walked', sentence: 'They walked to the park.', image: 'images/custom/ch90_walked.webp' },
+      e_called: { word: 'Called', sentence: 'I called my mom.', image: 'images/custom/ch90_called.webp' },
+      e_cleaned: { word: 'Cleaned', sentence: 'He cleaned his room.', image: 'images/custom/ch90_cleaned.webp' },
+      e_visited: { word: 'Visited', sentence: 'We visited our grandma.', image: 'images/custom/ch90_visited.webp' },
+      e_listened: { word: 'Listened', sentence: 'I listened to music.', image: 'images/custom/ch90_listened.webp' },
+      e_worked: { word: 'Worked', sentence: 'I worked yesterday.', image: 'images/custom/ch90_worked.webp' }
+    },
+    batches: [
+      ['e_watched', 'e_played', 'e_cooked'],
+      ['e_walked', 'e_called', 'e_cleaned'],
+      ['e_visited', 'e_listened', 'e_worked']
+    ],
+    transitions: [
+      { icon: '🎬', title: 'Harika!', subtitle: 'Dün yaptıklarını söyleyebiliyorsun.', next: 'Daha Fazla Geçmiş' },
+      { icon: '📞', title: 'Süper!', subtitle: '-ed ile geçmişi anlatıyorsun.', next: 'Ziyaret ve İş' }
+    ],
+    wordPrompts: ['What did he do?', 'Choose the right one', 'What do you see?'],
+    speakPrompts: ['Say the sentence', 'Say it clearly']
+  },
+  91: {
+    // Tekrar: 85-90 kelimeleri ve cümle yapıları (her 7'nin katında son 6 bölüm, js/game/questions.js)
+    // Bölüm sonu paragrafları (js/game/paragraf.js): 'dinle' = yalnız dinlenir, 'oku' = program okur, sonra kullanıcı okur
+    sonParagraflar: [{"tur": "dinle", "gorsel": "images/custom/ch91_sp1.webp", "cumleler": ["Yesterday I was at work.", "My friend Ben called me.", "He asked, \"Could you help me, please?\"", "I helped him after work."], "sorular": [{"soru": "Who called me?", "siklar": ["Ben", "Tom", "Anna"], "dogru": 0}, {"soru": "When did I help Ben?", "siklar": ["After work", "In the morning", "On Sunday"], "dogru": 0}]}, {"tur": "oku", "gorsel": "images/custom/ch91_sp2.webp", "cumleler": ["Now I am at a cafe.", "I am waiting for my sister.", "I would like a cup of tea.", "The waiter is very kind."], "sorular": [{"soru": "Who am I waiting for?", "siklar": ["My sister", "My brother", "My mom"], "dogru": 0}, {"soru": "What would I like?", "siklar": ["A cup of tea", "A coffee", "Some water"], "dogru": 0}]}, {"tur": "dinle", "gorsel": "images/custom/ch91_sp3.webp", "cumleler": ["A tourist asks me something.", "I don't understand.", "I say, \"Sorry? Please speak slowly.\"", "He speaks slowly.", "Now I understand him."], "sorular": [{"soru": "What do I say?", "siklar": ["Please speak slowly.", "Hold on, please.", "Wrong number."], "dogru": 0}, {"soru": "Do I understand him now?", "siklar": ["Yes, I do.", "No, I don't.", "I don't know."], "dogru": 0}]}, {"tur": "oku", "gorsel": "images/custom/ch91_sp4.webp", "cumleler": ["Last night it was cold.", "We were at home.", "We watched TV and played games.", "It was a nice evening."], "sorular": [{"soru": "How was the weather last night?", "siklar": ["It was cold.", "It was hot.", "It was sunny."], "dogru": 0}, {"soru": "What did we watch?", "siklar": ["TV", "A film at the cinema", "A football match"], "dogru": 0}]}],
+    isReview: true,
+    sonAltiTekrar: [85, 90],
+    title: 'Tekrar (85-90)',
+    get allReviewItems() { return window.sonAltiTekrarOgeleri(85, 90); },
+    get items() { return this.allReviewItems; },
+    wordPrompts: ['What do you see?', 'Choose the right one', 'What do you say?'],
+    speakPrompts: ['Say the sentence', 'Say it clearly']
   }
 };
 
@@ -2106,7 +2454,21 @@ window.CHAPTERS = [
   { id: 74, emoji: '📖', name: 'Okuma 4: Markette', words: 'Dinle, oku ve soruları cevapla', locked: false },
   { id: 75, emoji: '🎤', name: 'Okuma 5: Benim Günüm', words: 'Sen oku, sonra soruları cevapla', locked: false },
   { id: 76, emoji: '🎤', name: 'Okuma 6: Şehirde', words: 'Sen oku, sonra soruları cevapla', locked: false },
-  { id: 77, emoji: '🎤', name: 'Okuma 7: Tatilde', words: 'Sen oku, sonra soruları cevapla', locked: false }
+  { id: 77, emoji: '🎤', name: 'Okuma 7: Tatilde', words: 'Sen oku, sonra soruları cevapla', locked: false },
+  { id: 78, emoji: '🔁', name: 'Ne Sıklıkla?', words: 'Always, usually, sometimes, never...', locked: false },
+  { id: 79, emoji: '❓', name: 'Soru ve Olumsuz (do/does)', words: 'Do you...? Yes, I do. I don\'t...', locked: false },
+  { id: 80, emoji: '❤️', name: 'Sevdiklerim', words: 'I like reading, I love cooking...', locked: false },
+  { id: 81, emoji: '⚽', name: 'Hobiler ve Spor', words: 'Play football, go swimming, do yoga...', locked: false },
+  { id: 82, emoji: '🩺', name: 'Doktorda', words: 'I have a headache, I feel sick...', locked: false },
+  { id: 83, emoji: '🚑', name: 'Eczane ve Acil Durum', words: 'Medicine, call an ambulance, help!...', locked: false },
+  { id: 84, emoji: '🏆', name: 'Tekrar (78-83)', words: 'Sıklık, do/does, like+-ing, hobiler, doktor, eczane', locked: false },
+  { id: 85, emoji: '🤔', name: 'Anlamadım!', words: 'Sorry? Can you say it again? Slowly, please...', locked: false },
+  { id: 86, emoji: '📞', name: 'Telefonda', words: 'Hello, this is Ali. Hold on, please...', locked: false },
+  { id: 87, emoji: '🙏', name: 'Kibar İstekler', words: 'I would like..., Could you...?', locked: false },
+  { id: 88, emoji: '⏳', name: 'Şu An Ne Yapıyor?', words: 'I am eating, it is raining...', locked: false },
+  { id: 89, emoji: '🕰️', name: 'Dün Neredeydin? (was/were)', words: 'I was tired, we were happy...', locked: false },
+  { id: 90, emoji: '📅', name: 'Dün Ne Yaptın? (-ed)', words: 'I watched a film, we played football...', locked: false },
+  { id: 91, emoji: '🏆', name: 'Tekrar (85-90)', words: 'Anlamadım, telefon, kibar istekler, şimdiki zaman, was/were, -ed', locked: false }
 ];
 
 window.REWARDS = [

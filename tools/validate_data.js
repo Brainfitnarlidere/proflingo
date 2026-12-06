@@ -10,7 +10,20 @@ let errors = [];
 
 for (const [chId, ch] of Object.entries(chapters)) {
   const id = parseInt(chId);
-  
+
+  // Bölüm sonu paragrafları (78+, tekrarlar): 'dinle' / 'oku', 2-5 cümle, 3 şıklı sorular
+  (ch.sonParagraflar || []).forEach((p, pi) => {
+    const yer = `Chapter ${id}: end paragraph ${pi + 1}`;
+    if (!['dinle', 'oku'].includes(p.tur)) errors.push(`${yer} tur must be 'dinle' or 'oku'.`);
+    if (!p.gorsel) errors.push(`${yer} has no image.`);
+    if (!Array.isArray(p.cumleler) || p.cumleler.length < 2 || p.cumleler.length > 5) errors.push(`${yer} must have 2-5 sentences.`);
+    if (!Array.isArray(p.sorular) || !p.sorular.length) errors.push(`${yer} has no questions.`);
+    (p.sorular || []).forEach((q, qi) => {
+      if (!q.soru || !Array.isArray(q.siklar) || q.siklar.length !== 3 || new Set(q.siklar).size !== 3 || !(q.dogru >= 0 && q.dogru < 3))
+        errors.push(`${yer} question ${qi + 1} needs 3 unique options and a correct answer.`);
+    });
+  });
+
   if (ch.isReview) {
     // Review chapters have items as a getter that refers to allReviewItems
     try {

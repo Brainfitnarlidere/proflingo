@@ -4343,3 +4343,6 @@ button, .quiz-option-word, .choice-image, .match-dropzone, .word-btn, .word-slot
   .paragraf-gorsel { width: 140px; height: 140px; }
   .paragraf-metin { font-size: 1.15rem; }
 }
+
+/* Bölüm sonu yalnız-dinleme paragrafı (js/game/paragraf.js) */
+.paragraf-dinle-notu { font-size: 1.15rem; font-weight: 700; color: var(--primary, #6c5ce7); text-align: center; padding: 18px 8px; }

@@ -36,7 +36,9 @@ window.generateQuestions = function(keys) {
       // 1. Kelimeler: hafıza oyunu + görsel → kelime
       const hafiza = {};
       kelime.slice(0, 9).forEach(k => { hafiza[k] = allItems[k]; });
-      if (Object.keys(hafiza).length >= 3) qs.push({ type: 'memory-match', prompt: 'Match the pairs!', items: hafiza });
+      // Paragrafı olan tekrar bölümünde ilk bölüm (hafıza oyunu) yerine paragraflar gelir (js/game/paragraf.js)
+      if (ch.sonParagraflar) qs.push(...window.sonParagrafSorulari(ch));
+      else if (Object.keys(hafiza).length >= 3) qs.push({ type: 'memory-match', prompt: 'Match the pairs!', items: hafiza });
       kelime.slice(9, 15).forEach(k => qs.push(soru(k, 'word-choice', kelime)));
       // 2. Cümleler: görseli bul, dinle-seç, sıraya diz, söyle
       cumle.slice(0, 5).forEach(k => qs.push(soru(k, 'image-choice', cumle)));
