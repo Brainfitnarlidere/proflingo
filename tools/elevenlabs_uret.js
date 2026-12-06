@@ -88,7 +88,9 @@ function bolumMetinleri(id) {
 
 function dosyaAdi(rol, hiz, metin) {
   const ses = SESLER[rol];
-  const iz = [AYAR.model, ses.id, AYAR.hiz[hiz], JSON.stringify(AYAR.ayar), window.sesMetniTemizle(metin)].join('|');
+  const dz = duzeltme(metin);
+  const iz = [AYAR.model, ses.id, AYAR.hiz[hiz], JSON.stringify(AYAR.ayar), window.sesMetniTemizle(metin)]
+    .concat(dz ? [JSON.stringify(dz)] : []).join('|');
   return crypto.createHash('sha1').update(iz).digest('hex').slice(0, 16) + '.mp3';
 }
 
@@ -115,14 +117,21 @@ function anahtariBul() {
   return null;
 }
 
+// Yanlış okunan metinler için API'ye farklı metin/model/dil (tools/ses-ayarlari.json okunus_duzelt, yalnız İngilizce)
+function duzeltme(metin) {
+  if (DIL !== 'en') return null;
+  return (AYAR.okunus_duzelt || {})[window.sesMetniTemizle(metin)] || null;
+}
+
 async function uret(anahtar, rol, hiz, metin, hedef) {
   const url = `https://api.elevenlabs.io/v1/text-to-speech/${SESLER[rol].id}?output_format=${AYAR.format}`;
+  const dz = duzeltme(metin);
   for (let deneme = 1; deneme <= 4; deneme++) {
     const r = await fetch(url, {
       method: 'POST',
       headers: { 'xi-api-key': anahtar, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
-      body: JSON.stringify({ text: window.sesMetniTemizle(metin), model_id: AYAR.model,
-        ...(DIL !== 'en' ? { language_code: DIL } : {}),
+      body: JSON.stringify({ text: dz ? dz.metin : window.sesMetniTemizle(metin), model_id: (dz && dz.model) || AYAR.model,
+        ...(DIL !== 'en' ? { language_code: DIL } : (dz && dz.dil ? { language_code: dz.dil } : {})),
         voice_settings: { ...AYAR.ayar, speed: AYAR.hiz[hiz] } })
     });
     if (r.ok) { fs.writeFileSync(hedef, Buffer.from(await r.arrayBuffer())); return; }

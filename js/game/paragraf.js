@@ -10,6 +10,8 @@
  *                    asıl kelimelerin %70'i doğruysa cümle kabul edilir; mikrofon ara sonuçlarıyla kelimeler canlı yeşillenir.
  *                    Cümle bitince yanlış/eksik kelime kırmızı olur, doğrusu okunur ve o kelime tekrar
  *                    söyletilir; doğru söyleyince sonraki kelimeye/cümleye geçilir.
+ *                    Mikrofona bir kez basılır; paragraf bitene kadar dinleme kendiliğinden sürer
+ *                    (Berker). Ses duyulmazsa ya da mikrofon hata verirse durur, tekrar basılır.
  *   paragraf-soru  : paragraf ve görsel ekranda kalır, soru + 3 şık. Doğruysa doğru cevap okunur ve
  *                    geçilir; yanlışsa doğru şık gösterilir, okunur ve yine sonraki soruya geçilir.
  */
@@ -262,6 +264,12 @@ window.renderParagrafSesli = function(q) {
   let ci = 0;                 // okunan cümle
   let duzeltilecek = [];      // bu cümlede tekrar söylenecek kelime sıraları
   let hataSayisi = 0, durdur = null, dinliyor = false;
+  let otomatik = false;       // bir kez basıldıktan sonra paragraf boyunca kendiliğinden dinler
+  // Okuma (program sesi) bitince yeniden dinlemeye başla; mikrofon program sesini duymasın
+  const sonraDinle = () => {
+    if (!otomatik) return;
+    setTimeout(() => window.okumaBitince(() => { if (otomatik && window.gameState.qIndex === no) dinlemeyiBaslat(); }, 350, 6000), 300);
+  };
   const kelimeEl = (c, w) => document.querySelector(`#paragraf-metin .paragraf-cumle[data-c="${c}"] .paragraf-kelime[data-w="${w}"]`);
   const yaz = (m, renk) => { durum.textContent = m; durum.style.color = renk || 'var(--text2)'; };
 
@@ -273,6 +281,7 @@ window.renderParagrafSesli = function(q) {
     if (el) { el.classList.remove('okunuyor'); el.classList.add('okundu'); }
     ci++; duzeltilecek = []; hataSayisi = 0; window.hide(gecBtn);
     if (ci >= p.cumleler.length) {
+      otomatik = false;
       window.hide(mik);
       yaz('Harika okudun! 👏', 'var(--success)');
       window.puanEkle(25);
@@ -284,7 +293,8 @@ window.renderParagrafSesli = function(q) {
       return;
     }
     cumleyiIsaretle();
-    yaz('Sıradaki cümleyi oku 🎤');
+    yaz(otomatik ? 'Sıradaki cümleyi oku, dinliyorum 🎤' : 'Sıradaki cümleyi oku 🎤');
+    sonraDinle();
   };
   const kelimeIste = () => {
     const w = duzeltilecek[0];
@@ -293,11 +303,13 @@ window.renderParagrafSesli = function(q) {
     if (el) { el.classList.remove('dogru'); el.classList.add('yanlis'); }
     yaz(`"${kel.replace(/[.,!?'"]+$/g, '').replace(/^['"]+/, '')}" kelimesini dinle ve tekrar söyle 🎤`, 'var(--wrong)');
     window.playNativeTTS(kel.replace(/[.,!?"]/g, ''), { gender: 'male' });
+    sonraDinle();
   };
   const gecGoster = () => {
     window.show(gecBtn);
     gecBtn.onclick = () => {
       if (durdur) durdur(); dinliyor = false; mik.classList.remove('listening');
+      otomatik = true; // program okuduktan sonra sıradaki cümle kendiliğinden dinlenir
       // Atlanan cümle program tarafından okunur
       window.playNativeTTS(p.cumleler[ci], { gender: 'female' });
       cumleBitti();
@@ -321,7 +333,8 @@ window.renderParagrafSesli = function(q) {
         dinliyor = false; mik.classList.remove('listening');
         if (window.gameState.qIndex !== no) return;
         if (!tahminler.length || !tahminler[0]) {
-          yaz('Seni duyamadım. Mikrofona yakın konuşup tekrar dene.', 'var(--warning, #d97706)');
+          otomatik = false; // ses yoksa dinleme durur, kullanıcı tekrar basar
+          yaz('Seni duyamadım. Mikrofona basıp tekrar dene.', 'var(--warning, #d97706)');
           if (++hataSayisi >= A.GEC_HATA) gecGoster();
           return;
         }
@@ -336,7 +349,7 @@ window.renderParagrafSesli = function(q) {
             yaz('Doğru! ✅', 'var(--success)');
             setTimeout(cumleBitti, 700);
           } else {
-            if (++hataSayisi >= A.GEC_HATA) gecGoster();
+            if (++hataSayisi >= A.GEC_HATA) { otomatik = false; gecGoster(); }
             kelimeIste();
           }
           return;
@@ -355,14 +368,15 @@ window.renderParagrafSesli = function(q) {
         if (eksik.length > A.EN_FAZLA_DUZELTME) {
           yaz('Tekrar dene: cümleyi yavaşça baştan oku 🎤', 'var(--warning, #d97706)');
           window.playNativeTTS(p.cumleler[ci], { gender: 'female' });
-          if (++hataSayisi >= A.GEC_HATA) gecGoster();
+          if (++hataSayisi >= A.GEC_HATA) { otomatik = false; gecGoster(); return; }
+          sonraDinle();
           return;
         }
         duzeltilecek = eksik; hataSayisi = 0;
         kelimeIste();
       },
       hata: (e) => {
-        dinliyor = false; mik.classList.remove('listening');
+        dinliyor = false; mik.classList.remove('listening'); otomatik = false;
         yaz(e === 'not-allowed' ? 'Mikrofon izni yok. "Geç" ile devam edebilirsin.'
           : e === 'destek-yok' ? 'Bu tarayıcı sesli okumayı takip edemiyor. "Geç" ile devam et.'
           : 'Mikrofon şu an çalışmadı. Tekrar dene.', 'var(--warning, #d97706)');
@@ -370,9 +384,9 @@ window.renderParagrafSesli = function(q) {
       }
     });
   };
-  mik.onclick = dinlemeyiBaslat;
+  mik.onclick = () => { otomatik = true; dinlemeyiBaslat(); };
   window.gameState.paragrafBastanOku = () => window.playNativeTTS(p.cumleler[ci] || p.cumleler[0], { gender: 'female' });
   cumleyiIsaretle();
-  yaz('Mikrofona bas ve vurgulu cümleyi sesli oku 🎤');
+  yaz('Mikrofona bir kez bas ve paragrafı sesli oku 🎤');
   if (!(window.SpeechRecognition || window.webkitSpeechRecognition)) { yaz('Bu tarayıcı sesli okumayı takip edemiyor. Cümleyi sesli oku, sonra "Geç"e bas.'); gecGoster(); }
 };

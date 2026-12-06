@@ -39,5 +39,13 @@
       "ad": "Susi",
       "id": "v3V1d2rk6528UrLKRuy8"
     }
+  },
+  "okunus_duzelt_aciklama": "Yanlış okunan kısa metinler: anahtar ekrandaki metin, değer API'ye giden metin/model/dil. Kısa ifadelerde çok dilli model dili karıştırabiliyor; turbo v2.5 + language_code 'en' dili sabitler.",
+  "okunus_duzelt": {
+    "On sale": {
+      "metin": "On sale.",
+      "model": "eleven_turbo_v2_5",
+      "dil": "en"
+    }
   }
 }

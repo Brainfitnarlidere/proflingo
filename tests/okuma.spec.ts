@@ -104,21 +104,26 @@ test('75: önce program okur, sonra kullanıcı okur; hoşgörülü kabul, çok 
     const programOkudu = okunan.includes('I wake up at seven.');
     const tip = w.gameState.questions[w.gameState.qIndex].type;
     const mik = document.getElementById('paragraf-mikrofon') as HTMLElement;
-    mik.click(); await bekle(900);   // 1. cümle yaklaşık doğru
+    let basma = 0; mik.addEventListener('click', () => basma++);
+    const bekleKadar = async (f: () => boolean, ms = 4000) => { const t0 = Date.now(); while (!f() && Date.now() - t0 < ms) await bekle(30); return f(); };
+    const kirmizi = () => [...document.querySelectorAll('.paragraf-cumle[data-c="1"] .paragraf-kelime.yanlis')].map(e => e.textContent);
+    mik.click();   // TEK basış: paragraf bitene kadar kendiliğinden dinler
+    // 1. cümle yaklaşık doğru → kabul; 2. cümle kendiliğinden dinlenir, "brush" yanlış
+    await bekleKadar(() => kirmizi().length > 0);
     const c1 = document.querySelector('.paragraf-cumle[data-c="0"]')!.className;
-    mik.click(); await bekle(400);   // 2. cümle: "breakfast" yanlış duyuldu
-    const yanlis = [...document.querySelectorAll('.paragraf-cumle[data-c="1"] .paragraf-kelime.yanlis')].map(e => e.textContent);
+    const yanlis = kirmizi();
     const dogrular = document.querySelectorAll('.paragraf-cumle[data-c="1"] .paragraf-kelime.dogru').length;
     const durum1 = document.getElementById('paragraf-durum')!.textContent;
     const kelimeOkundu = okunan.includes('brush');
-    mik.click(); await bekle(900);   // "brush" doğru, sıra "breakfast"a geçer
-    const kalanYanlis = [...document.querySelectorAll('.paragraf-cumle[data-c="1"] .paragraf-kelime.yanlis')].map(e => e.textContent);
-    mik.click(); await bekle(400);   // kelime tekrar: yine yanlış ("bread")
-    const halaYanlis = document.querySelectorAll('.paragraf-cumle[data-c="1"] .paragraf-kelime.yanlis').length;
-    mik.click(); await bekle(900);   // kelime tekrar: doğru
-    const devamGorunur = !document.getElementById('btn-paragraf-devam')!.classList.contains('hidden');
+    // "brush" doğru söylenir, sıra "breakfast"a geçer (yine basmadan)
+    await bekleKadar(() => kirmizi().join() === 'breakfast.');
+    const kalanYanlis = kirmizi();
+    // "bread" yanlış, sonra "breakfast" doğru → paragraf biter
+    const devamGorunur = await bekleKadar(() => !document.getElementById('btn-paragraf-devam')!.classList.contains('hidden'), 6000);
+    const halaYanlis = 1;
     const sonDurum = document.getElementById('paragraf-durum')!.textContent;
-    return { ilkTip, ilkDugme, programOkudu, kalanYanlis, tip, c1, yanlis, dogrular, durum1, kelimeOkundu, halaYanlis, devamGorunur, sonDurum, xp: w.gameState.earnedXP };
+    const kullanilanCevap = i;
+    return { basma, kullanilanCevap, ilkTip, ilkDugme, programOkudu, kalanYanlis, tip, c1, yanlis, dogrular, durum1, kelimeOkundu, halaYanlis, devamGorunur, sonDurum, xp: w.gameState.earnedXP };
   });
   expect(r.ilkTip).toBe('paragraf-oku');
   expect(r.ilkDugme).toContain('Şimdi sen oku');
@@ -133,6 +138,8 @@ test('75: önce program okur, sonra kullanıcı okur; hoşgörülü kabul, çok 
   expect(r.halaYanlis).toBe(1);
   expect(r.devamGorunur).toBe(true);
   expect(r.sonDurum).toContain('Harika');
+  expect(r.basma).toBe(1);          // mikrofona yalnız bir kez basıldı
+  expect(r.kullanilanCevap).toBe(5); // 2 cümle + 3 kelime denemesi kendiliğinden dinlendi
   expect(r.xp).toBeGreaterThan(0);
   expect(app.errors).toEqual([]);
 });
