@@ -46,6 +46,34 @@
       "metin": "On sale.",
       "model": "eleven_turbo_v2_5",
       "dil": "en"
+    },
+    "She often reads books.": {
+      "metin": "She often reads books.",
+      "not": "Higgsfield kopya ses (often doğru okunuşu)"
+    },
+    "Find Often": {
+      "metin": "Find Often",
+      "not": "Higgsfield kopya ses (often doğru okunuşu)"
+    },
+    "Find She often reads books.": {
+      "metin": "Find She often reads books.",
+      "not": "Higgsfield kopya ses (often doğru okunuşu)"
+    },
+    "How often does Tom swim?": {
+      "metin": "How often does Tom swim?",
+      "not": "Higgsfield kopya ses (often doğru okunuşu)"
+    },
+    "How often?": {
+      "metin": "How often?",
+      "not": "Higgsfield kopya ses (often doğru okunuşu)"
+    },
+    "often": {
+      "metin": "often",
+      "not": "Higgsfield kopya ses (often doğru okunuşu)"
+    },
+    "Often": {
+      "metin": "Often.",
+      "not": "Higgsfield kopya ses (often doğru okunuşu)"
     }
   }
 }

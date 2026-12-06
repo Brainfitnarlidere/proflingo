@@ -185,6 +185,8 @@ async function uret(anahtar, rol, hiz, metin, hedef) {
     listeyiYaz(liste);
     console.log(`Temizlik: ${silinen} kullanılmayan kayıt/dosya çıkarıldı.`);
   }
+  // --disari dosya.json: eksik kayıtların listesini yaz (başka bir servisle üretmek için)
+  if (arg.includes('--disari')) fs.writeFileSync(arg[arg.indexOf('--disari') + 1], JSON.stringify(isler, null, 1));
   if (kuru || !isler.length) return;
 
   const anahtar = anahtariBul();
