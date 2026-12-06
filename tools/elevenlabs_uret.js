@@ -55,6 +55,18 @@ function bolumMetinleri(id) {
     if (!window.sesMetniTemizle(metin)) return;
     out.push([rol || (window.cumleSesiMi(metin) ? 'f' : 'm'), hiz, metin]);
   };
+  // Okuma bölümleri (js/game/paragraf.js): cümleler ve cevaplar kadın, sorular erkek sesle;
+  // kullanıcının okuduğu bölümlerde tekrar söyletilen tek kelimeler erkek sesle
+  if (ch.paragrafMode) {
+    ch.paragraflar.forEach(p => {
+      p.cumleler.forEach(c => {
+        ekle('f', 'n', c);
+        if (ch.okuyan === 'kullanici') c.split(/\s+/).forEach(w => ekle('m', 'n', w.replace(/[.,!?"]/g, '')));
+      });
+      p.sorular.forEach(q => { ekle('m', 'n', q.soru); q.siklar.forEach(x => ekle('f', 'n', x)); });
+    });
+    return out;
+  }
   for (const d of Object.values(ch.items || {})) {
     const { word, sentence } = d;
     ekle(null, 'n', word);

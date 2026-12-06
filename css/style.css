@@ -4315,3 +4315,31 @@ button, .quiz-option-word, .choice-image, .match-dropzone, .word-btn, .word-slot
     -webkit-touch-callout: none;
   }
 }
+
+/* ══ Okuma bölümleri (71-77): js/game/paragraf.js ══ */
+.paragraf-ust { display: flex; flex-direction: column; align-items: center; gap: 0.8rem; width: 100%; max-width: 640px; margin: 0 auto; }
+.paragraf-gorsel { width: 190px; height: 190px; border-radius: 18px; flex-shrink: 0; }
+.paragraf-metin { font-size: 1.35rem; line-height: 1.7; font-weight: 600; color: var(--text); background: var(--surface2, #f6f6fb);
+  border-radius: 16px; padding: 0.9rem 1.1rem; margin: 0; text-align: left; width: 100%; box-sizing: border-box; }
+.paragraf-cumle { border-radius: 8px; padding: 1px 2px; transition: background 0.25s; cursor: pointer; }
+.paragraf-cumle.okunuyor { background: #fff3c4; box-shadow: 0 0 0 2px #ffd54f; }
+.paragraf-cumle.okundu { color: var(--text2); }
+.paragraf-kelime { border-radius: 6px; padding: 0 2px; transition: background 0.2s, color 0.2s; }
+.paragraf-kelime.dogru { color: var(--success, #2e7d32); }
+.paragraf-kelime.yanlis { color: #fff; background: var(--wrong, #e53935); }
+.paragraf-soru { font-size: 1.3rem; font-weight: 800; color: var(--primary); text-align: center; margin: 1rem 0 0.6rem; }
+.paragraf-siklar { display: flex; flex-direction: column; gap: 0.6rem; width: 100%; max-width: 520px; margin: 0 auto; }
+.paragraf-siklar .quiz-option-word { width: 100%; font-size: 1.15rem; }
+.paragraf-alt { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; margin-top: 0.9rem; }
+.paragraf-mikrofon { font-size: 2.6rem; background: var(--surface2); padding: 20px; border-radius: 50%; border: 4px solid var(--border); box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
+.paragraf-mikrofon.listening { border-color: var(--success, #2e7d32); animation: pulse-border 1.2s infinite; }
+.paragraf-durum { font-size: 1.05rem; font-weight: 700; text-align: center; min-height: 1.4em; margin: 0; }
+.paragraf-dugmeler { display: flex; gap: 0.6rem; flex-wrap: wrap; justify-content: center; }
+@media (min-width: 760px) {
+  .paragraf-ust { flex-direction: row; align-items: flex-start; max-width: 860px; }
+  .paragraf-gorsel { width: 230px; height: 230px; }
+}
+@media (max-width: 420px) {
+  .paragraf-gorsel { width: 140px; height: 140px; }
+  .paragraf-metin { font-size: 1.15rem; }
+}

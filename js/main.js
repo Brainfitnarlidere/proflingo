@@ -419,6 +419,12 @@ window.init = function() {
 window.anaEkranaGec = function(user) {
   let sonra = false;
   try { sonra = sessionStorage.getItem('lv_sifre_sonra') === '1'; } catch (e) {}
+  // Eski kurallı şifre: değiştirmeden devam edilemez ("Daha sonra" yok)
+  if (user && user.sifreZorunlu) {
+    window.showScreen('auth');
+    window.showResetForm(false, true, true);
+    return;
+  }
   if (user && user.sifreYenile && !sonra) {
     window.showScreen('auth');
     window.showResetForm(false, true);

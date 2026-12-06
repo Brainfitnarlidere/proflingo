@@ -76,8 +76,12 @@
       return (onbellek[id] = out);
     }
 
+    // 61 ve sonrası şimdilik yalnızca İngilizce: çevirisi (METIN) eklenmeyen yeni bölüm bu dilde hiç gösterilmez.
+    const cevrili = id => id <= 60 || !!t.METIN[id];
+
     for (const [idStr, enCh] of Object.entries(EN)) {
       const id = Number(idStr);
+      if (!cevrili(id)) continue;
       const ch = {};
       for (const [ad, d] of Object.entries(Object.getOwnPropertyDescriptors(enCh))) {
         if (d.get) continue;                // tekrar bölümlerinin getter'ları aşağıda
@@ -107,7 +111,7 @@
     }
 
     window['CHAPTER_DATA_' + B] = VERI;
-    window['CHAPTERS_' + B] = EN_LISTE.map(c => {
+    window['CHAPTERS_' + B] = EN_LISTE.filter(c => cevrili(c.id)).map(c => {
       const [ad, kelimeler] = t.LISTE[c.id] || [];
       return { ...c, name: ad || c.name, words: kelimeler || c.words };
     });

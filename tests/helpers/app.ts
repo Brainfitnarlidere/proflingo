@@ -41,7 +41,7 @@ export async function boot(page: Page) {
   await page.waitForTimeout(1600);
 }
 
-export async function register(page: Page, email = 'test@example.com', password = 'secret1') {
+export async function register(page: Page, email = 'test@example.com', password = 'Secret1!') {
   await page.click('#go-register');
   await page.fill('#reg-name', 'Test Kişi');
   await page.fill('#reg-email', email);

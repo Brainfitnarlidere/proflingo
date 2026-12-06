@@ -21,6 +21,17 @@ window.HOMOPHONES = {
   'three': ['tree', '3', 'free'],
   'four': ['four', '4', 'far'],
   'ten': ['10'],
+  // Saat (68): tanıyıcı "It's 7:00" / "8:30" diye yazabilir
+  'five': ['5'],
+  'six': ['6', 'sex', 'sicks'],
+  'seven': ['7'],
+  'eight': ['8', 'ate'],
+  'nine': ['9'],
+  'eleven': ['11'],
+  'twelve': ['12'],
+  'fifteen': ['15'],
+  'oclock': ['00', 'clock', 'oclok'],
+  'quarter': ['15', '45', 'quater', 'corter'],
   'twenty': ['20', 'twentey', 'twany', 'tweny'],
   'thirty': ['30', 'thirtey', 'thurty', 'therty'],
   'forty': ['40', 'fourtey', 'forty', 'fourty'],
@@ -1517,7 +1528,482 @@ window.CHAPTER_DATA = {
     ],
     wordPrompts: ['What do you say?', 'Choose the sentence', 'What do you see?'],
     speakPrompts: ['Say the sentence', 'Say it clearly']
+    },
+  61: {
+    // Mahallede: semtteki yerler + "There is / There are" (kelime = yer, cümle = there is)
+    items: {
+      n_pharmacy: { word: 'Pharmacy', sentence: 'There is a pharmacy.', image: 'images/custom/ch61_pharmacy.webp' },
+      n_bakery: { word: 'Bakery', sentence: 'There is a bakery.', image: 'images/custom/ch61_bakery.webp' },
+      n_supermarket: { word: 'Supermarket', sentence: 'There is a supermarket.', image: 'images/custom/ch61_supermarket.webp' },
+      n_post_office: { word: 'Post office', sentence: 'Is there a post office?', image: 'images/custom/ch61_post_office.webp' },
+      n_bus_stop: { word: 'Bus stop', sentence: 'There is a bus stop.', image: 'images/vehicles/bus_stop.webp' },
+      n_station: { word: 'Train station', sentence: 'Is there a train station?', image: 'images/custom/ch61_station.webp' },
+      n_cinema: { word: 'Cinema', sentence: 'There is a cinema.', image: 'images/custom/ch61_cinema.webp' },
+      n_mosque: { word: 'Mosque', sentence: 'There is a mosque.', image: 'images/custom/ch61_mosque.webp' },
+      n_shops: { word: 'Shops', sentence: 'There are many shops.', image: 'images/custom/ch61_shops.webp' }
+    },
+    batches: [
+      ['n_pharmacy', 'n_bakery', 'n_supermarket'],
+      ['n_post_office', 'n_bus_stop', 'n_station'],
+      ['n_cinema', 'n_mosque', 'n_shops']
+    ],
+    transitions: [
+      { icon: '💊', title: 'Harika!', subtitle: 'Eczane, fırın ve marketi öğrendin.', next: 'Postane ve Ulaşım' },
+      { icon: '🚉', title: 'Süper!', subtitle: '"Is there…?" diye sormayı öğrendin.', next: 'Şehir Merkezi' }
+    ],
+    wordPrompts: ['What is this place?', 'Choose the place', 'What do you see?'],
+    speakPrompts: ['Say the place', 'Say it clearly']
+    },
+  62: {
+    // Yol Sorma: yer sorma ve en basit yol tarifi (kelime = cümle)
+    items: {
+      y_where: { word: 'Where is the pharmacy?', sentence: 'Where is the pharmacy?', image: 'images/custom/ch62_where.webp' },
+      y_straight: { word: 'Go straight.', sentence: 'Go straight.', image: 'images/custom/ch62_straight.webp' },
+      y_left: { word: 'Turn left.', sentence: 'Turn left.', image: 'images/custom/ch62_left.webp' },
+      y_right: { word: 'Turn right.', sentence: 'Turn right.', image: 'images/custom/ch62_right.webp' },
+      y_on_left: { word: 'It is on the left.', sentence: 'It is on the left.', image: 'images/custom/ch62_on_left.webp' },
+      y_on_right: { word: 'It is on the right.', sentence: 'It is on the right.', image: 'images/custom/ch62_on_right.webp' },
+      y_near: { word: 'It is near.', sentence: 'It is near.', image: 'images/custom/ch62_near.webp' },
+      y_far: { word: 'It is far.', sentence: 'It is far.', image: 'images/custom/ch62_far.webp' },
+      y_next_to: { word: 'It is next to the bakery.', sentence: 'It is next to the bakery.', image: 'images/custom/ch62_next_to.webp' }
+    },
+    batches: [
+      ['y_where', 'y_straight', 'y_left'],
+      ['y_right', 'y_on_left', 'y_on_right'],
+      ['y_near', 'y_far', 'y_next_to']
+    ],
+    transitions: [
+      { icon: '⬆️', title: 'Harika!', subtitle: 'Yer sormayı ve düz gitmeyi öğrendin.', next: 'Sağ ve Sol' },
+      { icon: '↔️', title: 'Süper!', subtitle: 'Sağı ve solu söyleyebiliyorsun.', next: 'Yakın ve Uzak' }
+    ],
+    wordPrompts: ['What do you say?', 'Choose the sentence', 'Which way?'],
+    speakPrompts: ['Say the sentence', 'Say it clearly']
+    },
+  63: {
+    // Tekrar: 57-62 kelimeleri ve cümle yapıları (her 7'nin katında son 6 bölüm, js/game/questions.js)
+    isReview: true,
+    sonAltiTekrar: [57, 62],
+    title: 'Tekrar (57-62)',
+    get allReviewItems() { return window.sonAltiTekrarOgeleri(57, 62); },
+    get items() { return this.allReviewItems; },
+    wordPrompts: ['What do you see?', 'Choose the right one', 'What do you say?'],
+    speakPrompts: ['Say the sentence', 'Say it clearly']
+  },
+  64: {
+    // Markette: miktar isteme ve ödeme (kelime = kısa ifade, cümle = en basit istek)
+    items: {
+      m_water: { word: 'A bottle of water', sentence: 'A bottle of water, please.', image: 'images/custom/ch64_water.webp' },
+      m_apples: { word: 'A kilo of apples', sentence: 'A kilo of apples, please.', image: 'images/custom/ch64_apples.webp' },
+      m_eggs: { word: 'A box of eggs', sentence: 'A box of eggs, please.', image: 'images/custom/ch64_eggs.webp' },
+      m_tomatoes: { word: 'Tomatoes', sentence: 'How much are the tomatoes?', image: 'images/custom/ch64_tomatoes.webp' },
+      m_basket: { word: 'Basket', sentence: 'I need a basket.', image: 'images/custom/ch64_basket.webp' },
+      m_bag: { word: 'Bag', sentence: 'Can I have a bag?', image: 'images/custom/ch64_bag.webp' },
+      m_cash: { word: 'Cash', sentence: 'I pay in cash.', image: 'images/custom/ch64_cash.webp' },
+      m_card: { word: 'Card', sentence: 'Can I pay by card?', image: 'images/custom/ch64_card.webp' },
+      m_receipt: { word: 'Receipt', sentence: 'Here is your receipt.', image: 'images/custom/ch64_receipt.webp' }
+    },
+    batches: [
+      ['m_water', 'm_apples', 'm_eggs'],
+      ['m_tomatoes', 'm_basket', 'm_bag'],
+      ['m_cash', 'm_card', 'm_receipt']
+    ],
+    transitions: [
+      { icon: '🍎', title: 'Harika!', subtitle: 'Su, elma ve yumurta istemeyi öğrendin.', next: 'Alışveriş' },
+      { icon: '🧺', title: 'Süper!', subtitle: 'Fiyat sormayı ve poşet istemeyi öğrendin.', next: 'Ödeme' }
+    ],
+    wordPrompts: ['What do you say?', 'Choose the right one', 'What do you see?'],
+    speakPrompts: ['Say it at the market', 'Say it clearly']
+  },
+  65: {
+    // Kıyafet alışverişi: deneme, beden, renk (kelime = kısa ifade, cümle = en basit cümle)
+    items: {
+      k_try: { word: 'Try it on', sentence: 'Can I try it on?', image: 'images/custom/ch65_try.webp' },
+      k_fitting: { word: 'Fitting room', sentence: 'Where is the fitting room?', image: 'images/custom/ch65_fitting.webp' },
+      k_big: { word: 'Too big', sentence: 'It is too big.', image: 'images/custom/ch65_big.webp' },
+      k_small: { word: 'Too small', sentence: 'It is too small.', image: 'images/custom/ch65_small.webp' },
+      k_fits: { word: 'It fits!', sentence: 'It fits me.', image: 'images/custom/ch65_fits.webp' },
+      k_color: { word: 'In blue', sentence: 'Do you have it in blue?', image: 'images/custom/ch65_color.webp' },
+      k_size: { word: 'Bigger size', sentence: 'Do you have a bigger size?', image: 'images/custom/ch65_size.webp' },
+      k_take: { word: 'I\'ll take it.', sentence: 'I\'ll take it, thank you.', image: 'images/custom/ch65_take.webp' },
+      k_sale: { word: 'On sale', sentence: 'This jacket is on sale.', image: 'images/custom/ch65_sale.webp' }
+    },
+    batches: [
+      ['k_try', 'k_fitting', 'k_fits'],
+      ['k_big', 'k_small', 'k_size'],
+      ['k_color', 'k_sale', 'k_take']
+    ],
+    transitions: [
+      { icon: '👕', title: 'Harika!', subtitle: 'Kıyafet denemeyi öğrendin.', next: 'Beden' },
+      { icon: '📏', title: 'Süper!', subtitle: 'Büyük ve küçük bedeni söyleyebiliyorsun.', next: 'Renk ve Satın Alma' }
+    ],
+    wordPrompts: ['What do you say?', 'Choose the right one', 'What do you see?'],
+    speakPrompts: ['Say it in the shop', 'Say it clearly']
+  },
+  66: {
+    // Bilet ve ulaşım: bilet alma, kalkış, taksi (kelime = kısa ifade, cümle = en basit cümle)
+    items: {
+      b_ticket: { word: 'A ticket, please.', sentence: 'A ticket to London, please.', image: 'images/custom/ch66_ticket.webp' },
+      b_return: { word: 'Return ticket', sentence: 'A return ticket, please.', image: 'images/custom/ch66_return.webp' },
+      b_leave: { word: 'When does it leave?', sentence: 'When does the bus leave?', image: 'images/custom/ch66_leave.webp' },
+      b_platform: { word: 'Platform two', sentence: 'The train is on platform two.', image: 'images/custom/ch66_platform.webp' },
+      b_late: { word: 'Late', sentence: 'The train is late.', image: 'images/custom/ch66_late.webp' },
+      b_taxi: { word: 'Taxi!', sentence: 'I need a taxi.', image: 'images/custom/ch66_taxi.webp' },
+      b_airport: { word: 'Airport', sentence: 'To the airport, please.', image: 'images/custom/ch66_airport.webp' },
+      b_get_off: { word: 'Get off', sentence: 'I get off here.', image: 'images/custom/ch66_get_off.webp' },
+      b_seat: { word: 'Seat', sentence: 'Is this seat free?', image: 'images/custom/ch66_seat.webp' }
+    },
+    batches: [
+      ['b_ticket', 'b_return', 'b_leave'],
+      ['b_platform', 'b_late', 'b_seat'],
+      ['b_get_off', 'b_taxi', 'b_airport']
+    ],
+    transitions: [
+      { icon: '🎫', title: 'Harika!', subtitle: 'Bilet almayı öğrendin.', next: 'Trende ve Otobüste' },
+      { icon: '🚆', title: 'Süper!', subtitle: 'Peron ve koltuk sormayı öğrendin.', next: 'Taksi ve Havalimanı' }
+    ],
+    wordPrompts: ['What do you say?', 'Choose the right one', 'What do you see?'],
+    speakPrompts: ['Say it at the station', 'Say it clearly']
+  },
+  67: {
+    // Otelde: giriş, oda, kahvaltı, sorun bildirme (kelime = kısa ifade, cümle = en basit cümle)
+    items: {
+      o_reservation: { word: 'Reservation', sentence: 'I have a reservation.', image: 'images/custom/ch67_reservation.webp' },
+      o_room: { word: 'A room', sentence: 'A room for two nights, please.', image: 'images/custom/ch67_room.webp' },
+      o_key: { word: 'Key', sentence: 'Here is your key.', image: 'images/custom/ch67_key.webp' },
+      o_breakfast: { word: 'Breakfast', sentence: 'What time is breakfast?', image: 'images/custom/ch67_breakfast.webp' },
+      o_wifi: { word: 'Password', sentence: 'What is the password?', image: 'images/custom/ch67_wifi.webp' },
+      o_lift: { word: 'Lift', sentence: 'Where is the lift?', image: 'images/custom/ch67_lift.webp' },
+      o_shower: { word: 'The shower', sentence: 'The shower doesn\'t work.', image: 'images/custom/ch67_shower.webp' },
+      o_towels: { word: 'Towels', sentence: 'Can I have more towels?', image: 'images/custom/ch67_towels.webp' },
+      o_check_out: { word: 'Check out', sentence: 'I want to check out.', image: 'images/custom/ch67_check_out.webp' }
+    },
+    batches: [
+      ['o_reservation', 'o_room', 'o_key'],
+      ['o_breakfast', 'o_wifi', 'o_lift'],
+      ['o_shower', 'o_towels', 'o_check_out']
+    ],
+    transitions: [
+      { icon: '🛎️', title: 'Harika!', subtitle: 'Otele giriş yapmayı öğrendin.', next: 'Otelde Sorular' },
+      { icon: '🍳', title: 'Süper!', subtitle: 'Kahvaltı ve internet şifresini sormayı öğrendin.', next: 'Sorun ve Çıkış' }
+    ],
+    wordPrompts: ['What do you say?', 'Choose the right one', 'What do you see?'],
+    speakPrompts: ['Say it at the hotel', 'Say it clearly']
+  },
+  68: {
+    // Saat Kaç: saati sorma ve söyleme (kelime = saat, cümle = It is ...)
+    items: {
+      s_what_time: { word: 'What time is it?', sentence: 'What time is it?', image: 'images/custom/ch68_what_time.webp' },
+      s_seven: { word: 'Seven o\'clock', sentence: 'It is seven o\'clock.', image: 'images/custom/ch68_seven.webp' },
+      s_three: { word: 'Three o\'clock', sentence: 'It is three o\'clock.', image: 'images/custom/ch68_three.webp' },
+      s_twelve: { word: 'Twelve o\'clock', sentence: 'It is twelve o\'clock.', image: 'images/custom/ch68_twelve.webp' },
+      s_half: { word: 'Half past eight', sentence: 'It is half past eight.', image: 'images/custom/ch68_half.webp' },
+      s_ten_thirty: { word: 'Ten thirty', sentence: 'It is ten thirty.', image: 'images/custom/ch68_ten_thirty.webp' },
+      s_quarter_past: { word: 'Quarter past nine', sentence: 'It is quarter past nine.', image: 'images/custom/ch68_quarter_past.webp' },
+      s_quarter_to: { word: 'Quarter to ten', sentence: 'It is quarter to ten.', image: 'images/custom/ch68_quarter_to.webp' },
+      s_late: { word: 'I am late!', sentence: 'Sorry, I am late.', image: 'images/custom/ch68_late.webp' }
+    },
+    batches: [
+      ['s_what_time', 's_seven', 's_three'],
+      ['s_twelve', 's_half', 's_ten_thirty'],
+      ['s_quarter_past', 's_quarter_to', 's_late']
+    ],
+    transitions: [
+      { icon: '⏰', title: 'Harika!', subtitle: 'Saati sormayı ve tam saatleri öğrendin.', next: 'Buçuklar' },
+      { icon: '🕣', title: 'Süper!', subtitle: 'Buçukları söyleyebiliyorsun.', next: 'Çeyrekler' }
+    ],
+    wordPrompts: ['What time is it?', 'Choose the right time', 'What do you see?'],
+    speakPrompts: ['Say the time', 'Say it clearly']
+  },
+  69: {
+    // Günlük rutin: sabahtan akşama (kelime = eylem, cümle = I ... at ...)
+    items: {
+      r_wake: { word: 'Wake up', sentence: 'I wake up at seven.', image: 'images/custom/ch69_wake.webp' },
+      r_teeth: { word: 'Brush my teeth', sentence: 'I brush my teeth.', image: 'images/custom/ch69_teeth.webp' },
+      r_dressed: { word: 'Get dressed', sentence: 'I get dressed.', image: 'images/custom/ch69_dressed.webp' },
+      r_breakfast: { word: 'Have breakfast', sentence: 'I have breakfast at eight.', image: 'images/custom/ch69_breakfast.webp' },
+      r_go_work: { word: 'Go to work', sentence: 'I go to work.', image: 'images/custom/ch69_go_work.webp' },
+      r_office: { word: 'In an office', sentence: 'I work in an office.', image: 'images/custom/ch69_office.webp' },
+      r_home: { word: 'Come home', sentence: 'I come home at six.', image: 'images/custom/ch69_home.webp' },
+      r_dinner: { word: 'Have dinner', sentence: 'We have dinner at seven.', image: 'images/custom/ch69_dinner.webp' },
+      r_bed: { word: 'Go to bed', sentence: 'I go to bed at eleven.', image: 'images/custom/ch69_bed.webp' }
+    },
+    batches: [
+      ['r_wake', 'r_teeth', 'r_dressed'],
+      ['r_breakfast', 'r_go_work', 'r_office'],
+      ['r_home', 'r_dinner', 'r_bed']
+    ],
+    transitions: [
+      { icon: '🪥', title: 'Günaydın!', subtitle: 'Sabah rutinini anlatabiliyorsun.', next: 'Kahvaltı ve İş' },
+      { icon: '💼', title: 'Süper!', subtitle: 'İşe gitmeyi anlattın.', next: 'Akşam' }
+    ],
+    wordPrompts: ['What does he do?', 'Choose the right one', 'What do you see?'],
+    speakPrompts: ['Say the sentence', 'Say it clearly']
+  },
+  70: {
+    // Tekrar: 64-69 kelimeleri ve cümle yapıları (her 7'nin katında son 6 bölüm, js/game/questions.js)
+    isReview: true,
+    sonAltiTekrar: [64, 69],
+    title: 'Tekrar (64-69)',
+    get allReviewItems() { return window.sonAltiTekrarOgeleri(64, 69); },
+    get items() { return this.allReviewItems; },
+    wordPrompts: ['What do you see?', 'Choose the right one', 'What do you say?'],
+    speakPrompts: ['Say the sentence', 'Say it clearly']
+  },
+  71: {
+    // Okuma 1: program okur, sonra 3 şıklı sorular (doğru şık listede ilk, ekranda karışık)
+    paragrafMode: true,
+    okuyan: 'program',
+    paragraflar: [
+      {
+        gorsel: 'images/custom/ch71_p1.webp',
+        cumleler: ['This is Ali.', 'He is from Turkey.', 'He is twenty years old.'],
+        sorular: [
+          { soru: 'Where is Ali from?', siklar: ['Turkey', 'Italy', 'Spain'], dogru: 0 },
+          { soru: 'How old is Ali?', siklar: ['Twenty', 'Ten', 'Thirty'], dogru: 0 }
+        ]
+      },
+      {
+        gorsel: 'images/custom/ch71_p2.webp',
+        cumleler: ['Ali is a student.', 'He goes to school by bus.', 'His school is big.'],
+        sorular: [
+          { soru: 'What is Ali?', siklar: ['A student', 'A doctor', 'A teacher'], dogru: 0 },
+          { soru: 'How does Ali go to school?', siklar: ['By bus', 'By car', 'By train'], dogru: 0 }
+        ]
+      },
+      {
+        gorsel: 'images/custom/ch71_p3.webp',
+        cumleler: ['Ali has a sister.', 'Her name is Elif.', 'She is a doctor.'],
+        sorular: [
+          { soru: 'What is his sister\'s name?', siklar: ['Elif', 'Mia', 'Leo'], dogru: 0 },
+          { soru: 'What is Elif?', siklar: ['A doctor', 'A student', 'A cook'], dogru: 0 }
+        ]
+      }
+    ],
+    get items() { return window.paragrafOgeleri(this); }
+  },
+  72: {
+    // Okuma 2: program okur, sonra 3 şıklı sorular (doğru şık listede ilk, ekranda karışık)
+    paragrafMode: true,
+    okuyan: 'program',
+    paragraflar: [
+      {
+        gorsel: 'images/custom/ch72_p1.webp',
+        cumleler: ['It is Sunday.', 'The family is at home.', 'Mother is in the kitchen.'],
+        sorular: [
+          { soru: 'What day is it?', siklar: ['Sunday', 'Monday', 'Friday'], dogru: 0 },
+          { soru: 'Where is Mother?', siklar: ['In the kitchen', 'In the garden', 'In the bedroom'], dogru: 0 }
+        ]
+      },
+      {
+        gorsel: 'images/custom/ch72_p2.webp',
+        cumleler: ['Father reads a book in the living room.', 'The cat sleeps on the sofa.'],
+        sorular: [
+          { soru: 'What does Father do?', siklar: ['He reads a book', 'He cooks dinner', 'He watches TV'], dogru: 0 },
+          { soru: 'Where is the cat?', siklar: ['On the sofa', 'Under the table', 'In the garden'], dogru: 0 }
+        ]
+      },
+      {
+        gorsel: 'images/custom/ch72_p3.webp',
+        cumleler: ['The children play in the garden.', 'It is sunny and hot.'],
+        sorular: [
+          { soru: 'Where do the children play?', siklar: ['In the garden', 'In the park', 'At school'], dogru: 0 },
+          { soru: 'How is the weather?', siklar: ['Sunny and hot', 'Rainy', 'Snowy and cold'], dogru: 0 }
+        ]
+      }
+    ],
+    get items() { return window.paragrafOgeleri(this); }
+  },
+  73: {
+    // Okuma 3: program okur, sonra 3 şıklı sorular (doğru şık listede ilk, ekranda karışık)
+    paragrafMode: true,
+    okuyan: 'program',
+    paragraflar: [
+      {
+        gorsel: 'images/custom/ch73_p1.webp',
+        cumleler: ['Elif goes to a café.', 'She is hungry.', 'She sits at a table.'],
+        sorular: [
+          { soru: 'Where does Elif go?', siklar: ['To a café', 'To a hospital', 'To a bank'], dogru: 0 },
+          { soru: 'How is Elif?', siklar: ['Hungry', 'Sad', 'Angry'], dogru: 0 }
+        ]
+      },
+      {
+        gorsel: 'images/custom/ch73_p2.webp',
+        cumleler: ['The waiter comes to the table.', 'Elif says, "A tea and a cake, please."'],
+        sorular: [
+          { soru: 'Who comes to the table?', siklar: ['The waiter', 'The doctor', 'Her brother'], dogru: 0 },
+          { soru: 'What does Elif want?', siklar: ['A tea and a cake', 'A coffee and a cookie', 'Water and soup'], dogru: 0 }
+        ]
+      },
+      {
+        gorsel: 'images/custom/ch73_p3.webp',
+        cumleler: ['The cake is very tasty.', 'Elif pays by card.', 'She is happy.'],
+        sorular: [
+          { soru: 'How is the cake?', siklar: ['Very tasty', 'Very bad', 'Very cold'], dogru: 0 },
+          { soru: 'How does Elif pay?', siklar: ['By card', 'In cash', 'She does not pay'], dogru: 0 }
+        ]
+      }
+    ],
+    get items() { return window.paragrafOgeleri(this); }
+  },
+  74: {
+    // Okuma 4: program okur, sonra 3 şıklı sorular (doğru şık listede ilk, ekranda karışık)
+    paragrafMode: true,
+    okuyan: 'program',
+    paragraflar: [
+      {
+        gorsel: 'images/custom/ch74_p1.webp',
+        cumleler: ['Today Ali goes to the supermarket.', 'He takes a basket.'],
+        sorular: [
+          { soru: 'Where does Ali go?', siklar: ['To the supermarket', 'To the cinema', 'To the station'], dogru: 0 },
+          { soru: 'What does Ali take?', siklar: ['A basket', 'A bag', 'A box'], dogru: 0 }
+        ]
+      },
+      {
+        gorsel: 'images/custom/ch74_p2.webp',
+        cumleler: ['He buys a kilo of apples.', 'He also buys milk and bread.'],
+        sorular: [
+          { soru: 'What fruit does Ali buy?', siklar: ['Apples', 'Bananas', 'Grapes'], dogru: 0 },
+          { soru: 'What else does Ali buy?', siklar: ['Milk and bread', 'Eggs and cheese', 'Tea and sugar'], dogru: 0 }
+        ]
+      },
+      {
+        gorsel: 'images/custom/ch74_p3.webp',
+        cumleler: ['The apples are cheap.', 'Ali pays in cash.', 'Then he goes home.'],
+        sorular: [
+          { soru: 'Are the apples expensive?', siklar: ['No, they are cheap', 'Yes, they are expensive', 'Yes, very expensive'], dogru: 0 },
+          { soru: 'How does Ali pay?', siklar: ['In cash', 'By card', 'He does not pay'], dogru: 0 }
+        ]
+      }
+    ],
+    get items() { return window.paragrafOgeleri(this); }
+  },
+  75: {
+    // Okuma 5: kullanıcı okur (mikrofonla takip), sonra 3 şıklı sorular (doğru şık listede ilk, ekranda karışık)
+    paragrafMode: true,
+    okuyan: 'kullanici',
+    paragraflar: [
+      {
+        gorsel: 'images/custom/ch75_p1.webp',
+        cumleler: ['I wake up at seven.', 'I brush my teeth and I have breakfast.'],
+        sorular: [
+          { soru: 'When do I wake up?', siklar: ['At seven', 'At eight', 'At eleven'], dogru: 0 },
+          { soru: 'What do I have in the morning?', siklar: ['Breakfast', 'Dinner', 'A shower'], dogru: 0 }
+        ]
+      },
+      {
+        gorsel: 'images/custom/ch75_p2.webp',
+        cumleler: ['I go to work by bus.', 'I work in an office.'],
+        sorular: [
+          { soru: 'How do I go to work?', siklar: ['By bus', 'By bicycle', 'By taxi'], dogru: 0 },
+          { soru: 'Where do I work?', siklar: ['In an office', 'In a hospital', 'In a school'], dogru: 0 }
+        ]
+      },
+      {
+        gorsel: 'images/custom/ch75_p3.webp',
+        cumleler: ['I come home at six.', 'We have dinner and I go to bed at eleven.'],
+        sorular: [
+          { soru: 'When do I come home?', siklar: ['At six', 'At seven', 'At twelve'], dogru: 0 },
+          { soru: 'When do I go to bed?', siklar: ['At eleven', 'At nine', 'At ten'], dogru: 0 }
+        ]
+      }
+    ],
+    get items() { return window.paragrafOgeleri(this); }
+  },
+  76: {
+    // Okuma 6: kullanıcı okur (mikrofonla takip), sonra 3 şıklı sorular (doğru şık listede ilk, ekranda karışık)
+    paragrafMode: true,
+    okuyan: 'kullanici',
+    paragraflar: [
+      {
+        gorsel: 'images/custom/ch76_p1.webp',
+        cumleler: ['Mia is in the city.', 'She wants to go to the pharmacy.'],
+        sorular: [
+          { soru: 'Where is Mia?', siklar: ['In the city', 'At home', 'At the beach'], dogru: 0 },
+          { soru: 'Where does Mia want to go?', siklar: ['To the pharmacy', 'To the bank', 'To the museum'], dogru: 0 }
+        ]
+      },
+      {
+        gorsel: 'images/custom/ch76_p2.webp',
+        cumleler: ['She asks a man, "Where is the pharmacy?"', 'The man says, "Go straight and turn left."'],
+        sorular: [
+          { soru: 'Who does Mia ask?', siklar: ['A man', 'A girl', 'A doctor'], dogru: 0 },
+          { soru: 'Where does Mia turn?', siklar: ['Left', 'Right', 'She does not turn'], dogru: 0 }
+        ]
+      },
+      {
+        gorsel: 'images/custom/ch76_p3.webp',
+        cumleler: ['The pharmacy is next to the bakery.', 'It is very near.', 'Mia says, "Thank you!"'],
+        sorular: [
+          { soru: 'Where is the pharmacy?', siklar: ['Next to the bakery', 'Next to the bank', 'Behind the school'], dogru: 0 },
+          { soru: 'Is the pharmacy far?', siklar: ['No, it is very near', 'Yes, it is very far', 'Yes, it is far'], dogru: 0 }
+        ]
+      }
+    ],
+    get items() { return window.paragrafOgeleri(this); }
+  },
+  77: {
+    // Okuma 7: kullanıcı okur (mikrofonla takip), sonra 3 şıklı sorular (doğru şık listede ilk, ekranda karışık)
+    paragrafMode: true,
+    okuyan: 'kullanici',
+    paragraflar: [
+      {
+        gorsel: 'images/custom/ch77_p1.webp',
+        cumleler: ['Leo and his family go to the sea.', 'They go by plane.'],
+        sorular: [
+          { soru: 'Where do they go?', siklar: ['To the sea', 'To the mountain', 'To the forest'], dogru: 0 },
+          { soru: 'How do they go?', siklar: ['By plane', 'By train', 'By bus'], dogru: 0 }
+        ]
+      },
+      {
+        gorsel: 'images/custom/ch77_p2.webp',
+        cumleler: ['They have a reservation at a hotel.', 'Their room is big and it has a balcony.'],
+        sorular: [
+          { soru: 'Where do they stay?', siklar: ['At a hotel', 'At home', 'In a car'], dogru: 0 },
+          { soru: 'How is their room?', siklar: ['Big, with a balcony', 'Small and dark', 'Big, with a garden'], dogru: 0 }
+        ]
+      },
+      {
+        gorsel: 'images/custom/ch77_p3.webp',
+        cumleler: ['In the morning they have breakfast.', 'Then they swim in the sea.', 'Leo is very happy.'],
+        sorular: [
+          { soru: 'What do they do after breakfast?', siklar: ['They swim in the sea', 'They go to bed', 'They go to the cinema'], dogru: 0 },
+          { soru: 'How is Leo?', siklar: ['Very happy', 'Very sad', 'Very tired'], dogru: 0 }
+        ]
+      }
+    ],
+    get items() { return window.paragrafOgeleri(this); }
   }
+};
+
+// 7'nin katı tekrar bölümleri (63, 70, 77...): son 6 bölümün kelimeleri ve cümleleri.
+// Kelime öğesi "k_ch61_n_pharmacy" (Pharmacy), cümle öğesi "c_ch61_n_pharmacy" (There is a pharmacy.).
+// Kelime öğelerine sentence konmaz: 3+ kelimelik istekler ("Green beans, please.") kadın sese geçmesin.
+const sonAltiHavuz = {};
+window.sonAltiTekrarOgeleri = function(bas, son) {
+  const anahtar = bas + '-' + son;
+  if (sonAltiHavuz[anahtar]) return sonAltiHavuz[anahtar];
+  const items = {};
+  for (let n = bas; n <= son; n++) {
+    const ch = window.CHAPTER_DATA[n];
+    if (!ch || ch.isReview || ch.paragrafMode || !ch.items) continue;
+    Object.entries(ch.items).forEach(([k, v]) => {
+      if (!v.image) return;
+      const ortak = { image: v.image, sourceChapter: n, originalKey: k };
+      if (v.word !== v.sentence) items[`k_ch${n}_${k}`] = { ...ortak, word: v.word, tur: 'kelime' };
+      if (v.sentence) items[`c_ch${n}_${k}`] = { ...ortak, word: v.sentence, sentence: v.sentence, tur: 'cumle' };
+    });
+  }
+  return (sonAltiHavuz[anahtar] = items);
+};
+
+// Okuma bölümleri (71-77, js/game/paragraf.js): paragraf cümleleri öğe olarak da durur
+// (ses önyükleme, kadın ses kuralı ve ses üretimi için). Okuma bölümleri tekrar havuzlarına girmez.
+window.paragrafOgeleri = function(ch) {
+  const items = {};
+  ch.paragraflar.forEach((p, pi) => p.cumleler.forEach((c, ci) => {
+    items[`p${pi + 1}_c${ci + 1}`] = { word: c, sentence: c, image: p.gorsel };
+  }));
+  return items;
 };
 
 // Karışık tekrar (53-56) öğeleri: 1-52'deki bütün kelime/ifadeler tek havuzda.
@@ -1603,7 +2089,24 @@ window.CHAPTERS = [
   { id: 57, emoji: '🍽️', name: 'Restoranda', words: 'Soup, rice, pasta, please + menü ve hesap', locked: false },
   { id: 58, emoji: '☕', name: 'Kafede', words: 'Coffee, tea, cookie, cake, water...', locked: false },
   { id: 59, emoji: '🏠', name: 'Evin Bölümleri', words: 'Kitchen, Bathroom, Bedroom + 6 more', locked: false },
-  { id: 60, emoji: '🛋️', name: 'Evde', words: 'I sleep in my room, We eat in the kitchen...', locked: false }
+  { id: 60, emoji: '🛋️', name: 'Evde', words: 'I sleep in my room, We eat in the kitchen...', locked: false },
+  { id: 61, emoji: '🏘️', name: 'Mahallede', words: 'Pharmacy, Bakery, Bus stop + "There is…"', locked: false },
+  { id: 62, emoji: '🧭', name: 'Yol Sorma', words: 'Turn left, Turn right, Go straight...', locked: false },
+  { id: 63, emoji: '🏆', name: 'Tekrar (57-62)', words: 'Restoran, kafe, ev, mahalle ve yol tarifi', locked: false },
+  { id: 64, emoji: '🛒', name: 'Markette', words: 'A bottle of water, a kilo of apples, cash, card...', locked: false },
+  { id: 65, emoji: '👗', name: 'Kıyafet Alışverişi', words: 'Can I try it on? Too big, too small...', locked: false },
+  { id: 66, emoji: '🎫', name: 'Bilet ve Ulaşım', words: 'A ticket, please. When does the bus leave?', locked: false },
+  { id: 67, emoji: '🏨', name: 'Otelde', words: 'I have a reservation, room, key, breakfast...', locked: false },
+  { id: 68, emoji: '⏰', name: 'Saat Kaç?', words: 'What time is it? Seven o\'clock, half past eight...', locked: false },
+  { id: 69, emoji: '🌅', name: 'Günlük Rutin', words: 'I wake up at seven, I go to work...', locked: false },
+  { id: 70, emoji: '🏆', name: 'Tekrar (64-69)', words: 'Market, kıyafet, bilet, otel, saat ve günlük rutin', locked: false },
+  { id: 71, emoji: '📖', name: 'Okuma 1: Ali', words: 'Dinle, oku ve soruları cevapla', locked: false },
+  { id: 72, emoji: '📖', name: 'Okuma 2: Evde', words: 'Dinle, oku ve soruları cevapla', locked: false },
+  { id: 73, emoji: '📖', name: 'Okuma 3: Kafede', words: 'Dinle, oku ve soruları cevapla', locked: false },
+  { id: 74, emoji: '📖', name: 'Okuma 4: Markette', words: 'Dinle, oku ve soruları cevapla', locked: false },
+  { id: 75, emoji: '🎤', name: 'Okuma 5: Benim Günüm', words: 'Sen oku, sonra soruları cevapla', locked: false },
+  { id: 76, emoji: '🎤', name: 'Okuma 6: Şehirde', words: 'Sen oku, sonra soruları cevapla', locked: false },
+  { id: 77, emoji: '🎤', name: 'Okuma 7: Tatilde', words: 'Sen oku, sonra soruları cevapla', locked: false }
 ];
 
 window.REWARDS = [

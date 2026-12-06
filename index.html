@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=1a190ae9">
-  <script src="js/ceviri-kur.js?v=27742a67" defer></script>
+  <link rel="stylesheet" href="css/style.css?v=6e165b12">
+  <script src="js/ceviri-kur.js?v=d77525c4" defer></script>
   <script src="js/content_it.js?v=a2ca6728" defer></script>
   <script src="js/content_de.js?v=8ed1707a" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -458,6 +458,24 @@
         </div>
       </section>
 
+      <!-- Okuma bölümleri (71-77): js/game/paragraf.js -->
+      <section id="quiz-paragraf" class="quiz-section hidden">
+        <div class="paragraf-ust">
+          <div id="paragraf-gorsel" class="paragraf-gorsel"></div>
+          <p id="paragraf-metin" class="paragraf-metin"></p>
+        </div>
+        <p id="paragraf-soru" class="paragraf-soru hidden"></p>
+        <div id="paragraf-siklar" class="paragraf-siklar hidden"></div>
+        <div class="paragraf-alt">
+          <button id="paragraf-mikrofon" class="btn-icon speak-btn paragraf-mikrofon hidden" type="button" aria-label="Oku">🎤</button>
+          <p id="paragraf-durum" class="paragraf-durum hidden"></p>
+          <div class="paragraf-dugmeler">
+            <button id="btn-paragraf-gec" class="btn btn-secondary hidden" type="button">Geç →</button>
+            <button id="btn-paragraf-devam" class="btn btn-primary hidden" type="button">Sorulara geç →</button>
+          </div>
+        </div>
+      </section>
+
       <div id="correct-hint" class="correct-hint hidden"></div>
     </main>
 
@@ -709,22 +727,23 @@
   </div><!-- /app -->
 
   <!-- Core Scripts -->
-  <script src="js/content.js?v=0f369eb9"></script>
+  <script src="js/content.js?v=98eed868"></script>
   <script src="js/usage.js?v=79263316"></script>
   <script src="js/store.js?v=9271d4fa"></script>
   <script src="js/ses-anahtar.js?v=440947a0"></script>
-  <script src="js/ses-kayitlari.js?v=9723ebdf"></script>
+  <script src="js/ses-kayitlari.js?v=01c8a8c9"></script>
   <script src="js/speech.js?v=3ad26e27"></script>
   <script src="js/oturum.js?v=4b043f3e"></script>
   <script src="js/auth.js?v=0065ad36"></script>
-  <script src="js/ui.js?v=6d472f0e"></script>
-  <script src="js/game/core.js?v=32f14515"></script>
-  <script src="js/game/questions.js?v=9cfd6380"></script>
-  <script src="js/game/quiz.js?v=42fbe3c7"></script>
+  <script src="js/ui.js?v=2e12d4d5"></script>
+  <script src="js/game/core.js?v=adb88124"></script>
+  <script src="js/game/questions.js?v=ef842b64"></script>
+  <script src="js/game/quiz.js?v=6dcd4764"></script>
   <script src="js/game/question-types.js?v=bc47f4bb"></script>
   <script src="js/game/memory-match.js?v=b3034b71"></script>
   <script src="js/game/falling-visuals.js?v=01832010"></script>
   <script src="js/game/drag-drop-scene.js?v=74f4d71e"></script>
+  <script src="js/game/paragraf.js?v=1a996851"></script>
   <script src="js/game/karisik-tekrar.js?v=2221949f"></script>
   <script src="js/game/winner-mode.js?v=fe290f1b"></script>
   <script src="js/dokunmatik-surukle.js?v=cdd8ad84"></script>

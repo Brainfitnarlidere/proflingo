@@ -42,7 +42,8 @@ window.hideAllQuizSections = function() {
     'quiz-memory-match',
     'quiz-falling-visuals',
     'quiz-drag-drop-scene',
-    'quiz-matching-list'
+    'quiz-matching-list',
+    'quiz-paragraf'
   ];
   ids.forEach(id => {
     const el = window.$(id);
@@ -98,23 +99,27 @@ window.showForgotForm = function() { showAuthForm('form-forgot'); };
 
 // kodla: e-postadaki kod + yeni şifre; kodsuz: e-postadaki linkle gelindi, sadece yeni şifre
 // sureDoldu: giriş yapmış kullanıcının şifresi 6 aydan eski, yenilemesi isteniyor ("Daha sonra" seçilebilir)
-window.showResetForm = function(kodla, sureDoldu) {
+// zorunlu: şifresi yeni kurallara (8+ karakter, büyük/küçük harf, rakam, işaret) uymuyor, değiştirmeden devam edemez
+window.showResetForm = function(kodla, sureDoldu, zorunlu) {
   sureDoldu = !!sureDoldu && !kodla;
+  zorunlu = !!zorunlu && sureDoldu;
   if (window.authSifreSuresiModu) window.authSifreSuresiModu(sureDoldu);
   showAuthForm('form-reset');
   const alan = window.$('reset-code-field');
   if (alan) alan.classList.toggle('hidden', !kodla);
   const bilgi = window.$('reset-info');
-  if (bilgi) bilgi.textContent = sureDoldu
+  if (bilgi) bilgi.textContent = zorunlu
+    ? 'Şifre kurallarımız güncellendi. Devam etmek için en az 8 karakterli; en az bir büyük harf, bir küçük harf, bir rakam ve bir noktalama işareti içeren yeni bir şifre belirleyin.'
+    : sureDoldu
     ? 'Hesabınızın güvenliği için 6 ayda bir şifrenizi yenilemenizi istiyoruz. Son 3 şifrenizden farklı yeni bir şifre belirleyin.'
     : kodla
       ? 'E-postanıza gelen kodu ve yeni şifrenizi girin.'
       : 'Yeni şifrenizi belirleyin.';
   const baslik = document.querySelector('#form-reset .form-heading');
-  if (baslik) baslik.textContent = sureDoldu ? 'Şifre Yenileme Zamanı' : 'Yeni Şifre Belirle';
+  if (baslik) baslik.textContent = zorunlu ? 'Şifrenizi Güncelleyin' : sureDoldu ? 'Şifre Yenileme Zamanı' : 'Yeni Şifre Belirle';
   const btn = window.$('btn-reset-confirm');
   if (btn) btn.textContent = sureDoldu ? 'Şifremi Değiştir' : 'Şifreyi Kaydet ve Giriş Yap';
-  [['reset-resend-wrap', kodla], ['reset-back-wrap', !sureDoldu], ['reset-later-wrap', sureDoldu]].forEach(([id, goster]) => {
+  [['reset-resend-wrap', kodla], ['reset-back-wrap', !sureDoldu], ['reset-later-wrap', sureDoldu && !zorunlu]].forEach(([id, goster]) => {
     const el = window.$(id);
     if (el) el.classList.toggle('hidden', !goster);
   });

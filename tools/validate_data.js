@@ -25,6 +25,23 @@ for (const [chId, ch] of Object.entries(chapters)) {
   }
 
   // Normal chapters
+  // Okuma bölümleri (71-77): paragraf + 3 şıklı sorular (js/game/paragraf.js)
+  if (ch.paragrafMode) {
+    if (!['program', 'kullanici'].includes(ch.okuyan)) errors.push(`Chapter ${id}: okuyan must be 'program' or 'kullanici'.`);
+    (ch.paragraflar || []).forEach((p, pi) => {
+      if (!p.gorsel) errors.push(`Chapter ${id}: paragraph ${pi + 1} has no image.`);
+      if (!Array.isArray(p.cumleler) || p.cumleler.length < 2 || p.cumleler.length > 3) errors.push(`Chapter ${id}: paragraph ${pi + 1} must have 2-3 sentences.`);
+      if (!Array.isArray(p.sorular) || !p.sorular.length) errors.push(`Chapter ${id}: paragraph ${pi + 1} has no questions.`);
+      (p.sorular || []).forEach((q, qi) => {
+        if (!q.soru || !Array.isArray(q.siklar) || q.siklar.length !== 3) errors.push(`Chapter ${id}: paragraph ${pi + 1} question ${qi + 1} needs 3 options.`);
+        else if (!(q.dogru >= 0 && q.dogru < 3)) errors.push(`Chapter ${id}: paragraph ${pi + 1} question ${qi + 1} has no correct answer.`);
+        else if (new Set(q.siklar).size !== 3) errors.push(`Chapter ${id}: paragraph ${pi + 1} question ${qi + 1} has duplicate options.`);
+      });
+    });
+    if (!(ch.paragraflar || []).length) errors.push(`Chapter ${id}: no paragraphs.`);
+    continue;
+  }
+
   if (!ch.items) {
     errors.push(`Chapter ${id}: Missing 'items'.`);
     continue;

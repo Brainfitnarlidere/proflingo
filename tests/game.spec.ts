@@ -98,7 +98,7 @@ test.describe('Oyun ve XP', () => {
           log.length = 0; w.gameState.qIndex = i; w.renderQuestion();
           await new Promise(r => setTimeout(r, 60));   // düşen görseller bir kare sonra okur
           const where = `bölüm ${c.id} soru ${i} (${qs[i].type})`;
-          if (!log.length) miss.push(where + ': açılınca okunmadı');
+          if (!log.length && qs[i].type !== 'paragraf-sesli') miss.push(where + ': açılınca okunmadı'); // paragraf-sesli: metni kullanıcı okur
           const chd = w.CHAPTER_DATA[c.id];
           if (qs[i].type === 'word-choice' && !chd.isQAMode && log.includes(chd.items[qs[i].key].word)) miss.push(where + ': cevabı sesli söyledi');
           // Her soruda TEK tekrar düğmesi (dinleme: büyük hoparlör, konuşma: kendi Tekrar et düğmesi)

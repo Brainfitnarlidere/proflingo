@@ -54,14 +54,16 @@ function normEmail(email) {
   return String(email || '').trim().toLowerCase();
 }
 
-// Şifre kuralı: en az 6 karakter. Büyük harf, küçük harf, rakam ve diğer sitelerin
-// de kabul ettiği standart (ASCII) noktalama işaretleri serbest, hiçbiri zorunlu değil.
-// Türkçe harfler, boşluk ve emoji kabul edilmez (başka klavyede giriş yaparken sorun çıkarmasın).
-// Supabase (bcrypt) en fazla 72 karakter alır.
+// Şifre kuralı (2026-12-02): en az 8 karakter; en az bir küçük harf, bir büyük harf, bir rakam
+// ve bir standart (ASCII) noktalama işareti ZORUNLU. Türkçe harfler, boşluk ve emoji kabul edilmez
+// (başka klavyede giriş yaparken sorun çıkarmasın). Supabase (bcrypt) en fazla 72 karakter alır.
+// Bu kurala uyan şifre konunca kullanıcının bilgisine sifre_kurali: 2 yazılır; eski kurallı şifresi
+// olanlar girişte şifrelerini değiştirmeye yönlendirilir (bkz. finishLogin, anaEkranaGec).
 const SIFRE_ISARETLER = "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~";
+const SIFRE_KURAL_SURUMU = 2;
 function sifreKontrol(password) {
   const p = String(password || '');
-  if (p.length < 6) return 'Şifre en az 6 karakter olmalı.';
+  if (p.length < 8) return 'Şifre en az 8 karakter olmalı.';
   if (p.length > 72) return 'Şifre en fazla 72 karakter olabilir.';
   if (/\s/.test(p)) return 'Şifrede boşluk kullanılamaz.';
   if (/[çğıöşüÇĞİÖŞÜ]/.test(p)) return 'Şifrede Türkçe harf (ç, ğ, ı, ö, ş, ü) kullanılamaz.';
@@ -70,6 +72,12 @@ function sifreKontrol(password) {
       return 'Şifrede "' + ch + '" kullanılamaz. Harf, rakam ve ! @ # $ % gibi işaretler kullanabilirsiniz.';
     }
   }
+  const eksik = [];
+  if (!/[a-z]/.test(p)) eksik.push('bir küçük harf');
+  if (!/[A-Z]/.test(p)) eksik.push('bir büyük harf');
+  if (!/[0-9]/.test(p)) eksik.push('bir rakam');
+  if (![...p].some(ch => SIFRE_ISARETLER.includes(ch))) eksik.push('bir noktalama işareti (! @ # $ % . - _ gibi)');
+  if (eksik.length) return 'Şifrede en az ' + eksik.join(', ') + ' olmalı.';
   return null;
 }
 window.sifreKontrol = sifreKontrol;
@@ -82,7 +90,7 @@ function trError(err) {
   if (/token has expired|invalid.*token|otp/i.test(msg)) return 'Kod hatalı veya süresi dolmuş. Yeni kod isteyebilirsiniz.';
   if (/rate limit|too many/i.test(msg)) return 'Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar deneyin.';
   if (/password/i.test(msg) && /at least one character of each|weak/i.test(msg)) return 'Şifre yeterince güçlü değil. Büyük harf, küçük harf, rakam ve işaret eklemeyi deneyin.';
-  if (/password/i.test(msg) && /characters|short/i.test(msg)) return 'Şifre en az 6 karakter olmalı.';
+  if (/password/i.test(msg) && /characters|short/i.test(msg)) return 'Şifre en az 8 karakter olmalı.';
   return msg || 'Bir hata oluştu. Lütfen tekrar deneyin.';
 }
 
@@ -151,12 +159,26 @@ window.profileToUser = function(profile, authUser) {
   };
 };
 
-async function finishLogin(authUser, tur) {
+// Şifresi yeni kurala (sifre_kurali: 2) uyuyor mu? Girişte yazılan şifre biliniyorsa ona bakılır;
+// kurala uyuyorsa işaret konur ve kullanıcı rahatsız edilmez. Bilinmiyorsa (açılışta oturumla
+// gelindi) ve işaret yoksa kullanıcı şifresini değiştirmeye yönlendirilir.
+async function sifreKuralaUygunMu(authUser, girilenSifre) {
+  const meta = (authUser && authUser.user_metadata) || {};
+  if (Number(meta.sifre_kurali) >= SIFRE_KURAL_SURUMU) return true;
+  if (girilenSifre && !sifreKontrol(girilenSifre)) {
+    try { await window.supabase.auth.updateUser({ data: { sifre_kurali: SIFRE_KURAL_SURUMU } }); } catch (e) {}
+    return true;
+  }
+  return false;
+}
+
+async function finishLogin(authUser, tur, girilenSifre) {
   const user = await loadOrCreateProfile(authUser);
   clearPending();
   window.saveCurrentUser(user);
   if (window.Oturum) window.Oturum.baslat(tur || 'giris'); // giriş zamanı ve aktif süre
-  user.sifreYenile = await sifreYenilemeGerekli();
+  user.sifreZorunlu = !(await sifreKuralaUygunMu(authUser, girilenSifre));
+  user.sifreYenile = user.sifreZorunlu || await sifreYenilemeGerekli();
   return user;
 }
 
@@ -176,7 +198,7 @@ window.authLogin = async function(email, password) {
   }
 
   try {
-    return { user: await finishLogin(data.user) };
+    return { user: await finishLogin(data.user, 'giris', password) };
   } catch (e) {
     return { error: e.message };
   }
@@ -201,7 +223,8 @@ window.authRegister = async function(name, email, phone, password, kvkk) {
       data: {
         full_name: name.trim(),
         phone: (telefon && telefon !== '05') ? telefon : null,
-        kvkk_accepted_at: new Date().toISOString()
+        kvkk_accepted_at: new Date().toISOString(),
+        sifre_kurali: SIFRE_KURAL_SURUMU
       }
     }
   });
@@ -318,7 +341,7 @@ window.authConfirmReset = async function(inputCode, newPassword) {
   const ESKI_SIFRE = 'Bu şifreyi son 3 şifrenizden birinde kullandınız. Lütfen farklı bir şifre seçin.';
   if (await sifreDahaOnceKullanildi(newPassword)) return { error: ESKI_SIFRE };
 
-  const { data, error } = await window.supabase.auth.updateUser({ password: newPassword });
+  const { data, error } = await window.supabase.auth.updateUser({ password: newPassword, data: { sifre_kurali: SIFRE_KURAL_SURUMU } });
   if (error) {
     if (/different from the old|same.*password/i.test(error.message || '')) {
       return { error: ESKI_SIFRE };

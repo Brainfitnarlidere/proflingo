@@ -68,7 +68,7 @@ test('üst menüden dil değişir: İngilizce → İtalyanca → Almanca, oturum
   await page.click('#btn-lang-switch');
   await page.click('.lang-menu-item[data-lang="en"]');
   r = await page.evaluate(() => { const w = window as any; return { ilk: w.CHAPTER_DATA[1].items.red.word, n: w.CHAPTERS.length, ev: !document.getElementById('screen-home')!.classList.contains('hidden'), dil: localStorage.getItem('lv_target_lang') }; });
-  expect(r).toEqual({ ilk: 'Red', n: 60, ev: true, dil: 'en' });
+  expect({ ...r, n: r.n > 60 }).toEqual({ ilk: 'Red', n: true, ev: true, dil: 'en' }); // İngilizcede 61+ yeni bölümler de var
   expect(app.errors).toEqual([]);
 });
 

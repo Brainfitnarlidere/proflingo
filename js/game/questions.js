@@ -17,12 +17,34 @@ window.generateQuestions = function(keys) {
   let qs = [];
   const ch = window.CHAPTER_DATA[window.gameState.chapterId];
 
+  // Okuma (paragraf) bölümleri: js/game/paragraf.js
+  if (ch.paragrafMode) return window.paragrafSorulari(ch);
+
   // REVIEW CHAPTERS: generate only review-specific questions and return immediately
   if (ch.isReview) {
     const allItems = ch.allReviewItems || {};
     const reviewKeys = Object.keys(allItems);
     if (reviewKeys.length === 0) return qs;
     const shuffledKeys = window.shuffle([...reviewKeys]);
+
+    // --- 7'nin katı tekrarlar (63, 70...): son 6 bölümün kelimeleri + cümle yapıları ---
+    if (ch.sonAltiTekrar) {
+      const kelime = window.shuffle(reviewKeys.filter(k => allItems[k].tur === 'kelime'));
+      const cumle = window.shuffle(reviewKeys.filter(k => allItems[k].tur === 'cumle'));
+      const kisa = cumle.filter(k => { const n = allItems[k].word.split(' ').length; return n >= 3 && n <= 7; });
+      const soru = (k, type, havuz) => ({ ...window.makeQuestion(k, type, havuz), kaynakBolum: allItems[k].sourceChapter });
+      // 1. Kelimeler: hafıza oyunu + görsel → kelime
+      const hafiza = {};
+      kelime.slice(0, 9).forEach(k => { hafiza[k] = allItems[k]; });
+      if (Object.keys(hafiza).length >= 3) qs.push({ type: 'memory-match', prompt: 'Match the pairs!', items: hafiza });
+      kelime.slice(9, 15).forEach(k => qs.push(soru(k, 'word-choice', kelime)));
+      // 2. Cümleler: görseli bul, dinle-seç, sıraya diz, söyle
+      cumle.slice(0, 5).forEach(k => qs.push(soru(k, 'image-choice', cumle)));
+      cumle.slice(5, 9).forEach(k => qs.push(soru(k, 'listen-choice', cumle)));
+      kisa.slice(0, 4).forEach(k => qs.push({ key: k, type: 'word-ordering', prompt: 'Sıraya diz!' }));
+      kisa.slice(4, 8).forEach(k => qs.push({ key: k, type: 'speak', prompt: window.rand(ch.speakPrompts) }));
+      return qs;
+    }
     
     // --- Phase 5 Review (Chapter 35) & Phase 6 Review (Chapter 42) Specialization ---
     // User requested FOUR phases of 6x6 matching list for these review chapters.

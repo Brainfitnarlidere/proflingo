@@ -44,7 +44,7 @@ test.describe('Giriş ve kayıt', () => {
     await page.click('#btn-login');
     await expect(page.locator('#login-error')).toContainText('E-posta veya şifre hatalı');
 
-    await page.fill('#login-password', 'secret1');
+    await page.fill('#login-password', 'Secret1!');
     await page.click('#btn-login');
     await expect(page.locator('#screen-home')).toBeVisible();
 
@@ -74,7 +74,7 @@ test.describe('Giriş ve kayıt', () => {
     expect(await page.evaluate(() => (window as any).__FAKE.calls.find((c: any) => c.reset)?.reset)).toBe('test@example.com');
 
     await page.fill('#reset-code', '000000');
-    await page.fill('#reset-password', 'yeni123');
+    await page.fill('#reset-password', 'Yeni123!');
     await page.click('#btn-reset-confirm');
     await expect(page.locator('#reset-error')).toContainText('hatalı');
 
@@ -86,10 +86,10 @@ test.describe('Giriş ve kayıt', () => {
     await page.waitForTimeout(300);
     await boot(page);
     await page.fill('#login-email', 'test@example.com');
-    await page.fill('#login-password', 'secret1');
+    await page.fill('#login-password', 'Secret1!');
     await page.click('#btn-login');
     await expect(page.locator('#login-error')).toContainText('E-posta veya şifre hatalı');
-    await page.fill('#login-password', 'yeni123');
+    await page.fill('#login-password', 'Yeni123!');
     await page.click('#btn-login');
     await expect(page.locator('#screen-home')).toBeVisible();
     expect(app.errors).toEqual([]);
@@ -104,10 +104,10 @@ test.describe('Giriş ve kayıt', () => {
     await expect(page.locator('#form-reset')).toBeVisible();
     await expect(page.locator('#reset-code-field')).toBeHidden();
     await expect(page.locator('#screen-home')).toBeHidden();
-    await page.fill('#reset-password', 'linkle99');
+    await page.fill('#reset-password', 'Linkle99!');
     await page.click('#btn-reset-confirm');
     await expect(page.locator('#screen-home')).toBeVisible();
-    expect(await page.evaluate(() => (window as any).__FAKE.users['test@example.com'].password)).toBe('linkle99');
+    expect(await page.evaluate(() => (window as any).__FAKE.users['test@example.com'].password)).toBe('Linkle99!');
     expect(app.errors).toEqual([]);
   });
 
@@ -126,7 +126,7 @@ test.describe('Giriş ve kayıt', () => {
   test('telefon isteğe bağlı: boş bırakılınca kayıt geçer, eksik yazılırsa uyarı verir', async ({ page }) => {
     await setupApp(page, { confirm: false });
     await page.click('#go-register');
-    await page.fill('#reg-name', 'Test Kişi'); await page.fill('#reg-email', 'tel@example.com'); await page.fill('#reg-password', 'secret1');
+    await page.fill('#reg-name', 'Test Kişi'); await page.fill('#reg-email', 'tel@example.com'); await page.fill('#reg-password', 'Secret1!');
     await page.check('#reg-kvkk');
     await page.click('#reg-phone'); await page.keyboard.type('5551');
     await page.click('#btn-register'); await page.waitForTimeout(300);
@@ -137,15 +137,24 @@ test.describe('Giriş ve kayıt', () => {
     expect(await page.evaluate(() => Object.values((window as any).__FAKE.users)[0].user_metadata.phone)).toBeNull();
   });
 
-  test('şifre: büyük/küçük harf, rakam ve standart işaretler kabul, Türkçe harf/boşluk/emoji ret', async ({ page }) => {
+  test('şifre: en az 8 karakter, büyük + küçük harf + rakam + işaret zorunlu; Türkçe harf/boşluk/emoji ret', async ({ page }) => {
     await setupApp(page, { confirm: false });
     await page.click('#go-register');
-    await expect(page.locator('#form-register .sifre-ipucu')).toContainText('rakam');
-    const ret = ['abc12', 'şifre123', 'abc 1234', 'abc123😀', 'abc€123'];
-    for (const pw of ret) {
-      expect(await page.evaluate(p => (window as any).sifreKontrol(p), pw), pw).not.toBeNull();
+    await expect(page.locator('#form-register .sifre-ipucu')).toContainText('En az 8 karakter');
+    await expect(page.locator('#reg-password')).toHaveAttribute('placeholder', 'En az 8 karakter');
+    const ret: [string, string][] = [
+      ['Ab1!xyz', '8 karakter'],                 // 7 karakter
+      ['abcdef1!', 'bir büyük harf'],
+      ['ABCDEF1!', 'bir küçük harf'],
+      ['Abcdefg!', 'bir rakam'],
+      ['Abcdefg1', 'noktalama'],
+      ['secret12', 'bir büyük harf, bir noktalama'],
+      ['Şifre123!', 'Türkçe'], ['Abc 1234!', 'boşluk'], ['Abc1234!😀', 'kullanılamaz'], ['Abc€1234!', 'kullanılamaz'],
+    ];
+    for (const [pw, mesaj] of ret) {
+      expect(await page.evaluate(p => (window as any).sifreKontrol(p), pw), pw).toContain(mesaj);
     }
-    const kabul = ['secret1', 'Abc123', "Ab1!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~"];
+    const kabul = ['Secret1!', 'Abcdef1.', 'xY9_aaaa', "Ab1!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~"];
     for (const pw of kabul) {
       expect(await page.evaluate(p => (window as any).sifreKontrol(p), pw), pw).toBeNull();
     }
@@ -154,18 +163,84 @@ test.describe('Giriş ve kayıt', () => {
     await page.fill('#reg-password', 'gizli şifre');
     await page.click('#btn-register'); await page.waitForTimeout(300);
     await expect(page.locator('#reg-error')).toContainText('boşluk');
+    await page.fill('#reg-password', 'Prolingo2026');
+    await page.click('#btn-register'); await page.waitForTimeout(300);
+    await expect(page.locator('#reg-error')).toContainText('noktalama');
     await page.fill('#reg-password', 'Prof.Lingo#2026!');
     await page.click('#btn-register'); await page.waitForTimeout(500);
     await expect(page.locator('#screen-home')).toBeVisible();
-    expect(await page.evaluate(() => (window as any).__FAKE.users['sifre@example.com'].password)).toBe('Prof.Lingo#2026!');
+    const u = await page.evaluate(() => (window as any).__FAKE.users['sifre@example.com']);
+    expect(u.password).toBe('Prof.Lingo#2026!');
+    expect(u.user_metadata.sifre_kurali).toBe(2);         // yeni kurallı şifre işaretlendi
+  });
+
+  // Eski kurallarla (ör. "secret1") açılmış hesap: sunucuda sifre_kurali işareti yok
+  async function eskiHesapKur(page: any, email: string, sifre: string) {
+    await page.evaluate(([e, s]: string[]) => {
+      const db = JSON.parse(localStorage.getItem('__fake_db') || '{}');
+      db.users = db.users || {}; db.profiles = db.profiles || {};
+      const id = 'uid-eski';
+      db.users[e] = { id, email: e, password: s, sifreKondu: Date.now(), gecmis: [], confirmed: true,
+        user_metadata: { full_name: 'Eski Kullanıcı' }, identities: [{}] };
+      db.profiles[id] = { id, email: e, name: 'Eski Kullanıcı', xp: 120, streak: 3, completed_chapters: [1, 2], rewards: [] };
+      db.session = null;
+      localStorage.setItem('__fake_db', JSON.stringify(db));
+    }, [email, sifre]);
+  }
+
+  test('eski kurallı şifreyle giriş: yeni şifre belirlemeden devam edilemez, "Daha sonra" yok, ilerleme korunur', async ({ page }) => {
+    const app = await setupApp(page, { confirm: false });
+    await eskiHesapKur(page, 'eski@example.com', 'secret1');
+    await boot(page);
+    await page.fill('#login-email', 'eski@example.com'); await page.fill('#login-password', 'secret1');
+    await page.click('#btn-login');
+    await expect(page.locator('#form-reset')).toBeVisible();
+    await expect(page.locator('#form-reset .form-heading')).toHaveText('Şifrenizi Güncelleyin');
+    await expect(page.locator('#reset-info')).toContainText('Şifre kurallarımız güncellendi');
+    await expect(page.locator('#reset-code-field')).toBeHidden();
+    await expect(page.locator('#btn-reset-later')).toBeHidden();
+    await expect(page.locator('#screen-home')).toBeHidden();
+
+    // "Daha sonra" bir önceki oturumdan kalmış olsa da atlanamaz; yeniden açılışta yine sorar
+    await page.evaluate(() => sessionStorage.setItem('lv_sifre_sonra', '1'));
+    await boot(page);
+    await expect(page.locator('#form-reset')).toBeVisible();
+    await expect(page.locator('#form-reset .form-heading')).toHaveText('Şifrenizi Güncelleyin');
+    await expect(page.locator('#screen-home')).toBeHidden();
+
+    await page.fill('#reset-password', 'secret12');                       // kurala uymayan yeni şifre
+    await page.click('#btn-reset-confirm'); await page.waitForTimeout(300);
+    await expect(page.locator('#reset-error')).toContainText('bir büyük harf');
+    await page.fill('#reset-password', 'Yeni.Sifre9');
+    await page.click('#btn-reset-confirm'); await page.waitForTimeout(500);
+    await expect(page.locator('#screen-home')).toBeVisible();
+    const u = await page.evaluate(() => (window as any).__FAKE.users['eski@example.com']);
+    expect(u.password).toBe('Yeni.Sifre9');
+    expect(u.user_metadata.sifre_kurali).toBe(2);
+    expect(await page.evaluate(() => (window as any).getCurrentUser().xp)).toBe(120);   // ilerleme kaybolmadı
+    await boot(page);                                                       // artık sormaz
+    await expect(page.locator('#screen-home')).toBeVisible();
+    expect(app.errors).toEqual([]);
+  });
+
+  test('eski hesap ama şifresi zaten yeni kurallara uyuyor: sorulmaz, işaretlenir', async ({ page }) => {
+    await setupApp(page, { confirm: false });
+    await eskiHesapKur(page, 'guclu@example.com', 'Guclu.Sifre1');
+    await boot(page);
+    await page.fill('#login-email', 'guclu@example.com'); await page.fill('#login-password', 'Guclu.Sifre1');
+    await page.click('#btn-login');
+    await expect(page.locator('#screen-home')).toBeVisible();
+    expect(await page.evaluate(() => (window as any).__FAKE.users['guclu@example.com'].user_metadata.sifre_kurali)).toBe(2);
+    await boot(page);
+    await expect(page.locator('#screen-home')).toBeVisible();
   });
 
   test('6 aydan eski şifre: girişte yenileme ekranı, son 3 şifre kabul edilmez, "Daha sonra" ana ekrana geçer', async ({ page }) => {
     await setupApp(page, { confirm: false });
-    await register(page, 'yas@example.com', 'ilkSifre1');
+    await register(page, 'yas@example.com', 'IlkSifre1!');
     await expect(page.locator('#screen-home')).toBeVisible();          // yeni hesapta sorulmaz
-    // iki kez değiştir: geçmiş = ilkSifre1, ikinciSifre2; şimdiki = ucuncuSifre3
-    for (const pw of ['ikinciSifre2', 'ucuncuSifre3']) {
+    // iki kez değiştir: geçmiş = IlkSifre1!, IkinciSifre2!; şimdiki = UcuncuSifre3!
+    for (const pw of ['IkinciSifre2!', 'UcuncuSifre3!']) {
       await page.evaluate(p => (window as any).supabase.auth.updateUser({ password: p }), pw);
     }
     await page.evaluate(() => {                                            // şifre 200 gün önce konmuş gibi
@@ -175,14 +250,14 @@ test.describe('Giriş ve kayıt', () => {
       localStorage.setItem('__fake_db', JSON.stringify(db));
     });
     await boot(page);
-    await page.fill('#login-email', 'yas@example.com'); await page.fill('#login-password', 'ucuncuSifre3');
+    await page.fill('#login-email', 'yas@example.com'); await page.fill('#login-password', 'UcuncuSifre3!');
     await page.click('#btn-login');
     await expect(page.locator('#form-reset')).toBeVisible();
     await expect(page.locator('#form-reset .form-heading')).toHaveText('Şifre Yenileme Zamanı');
     await expect(page.locator('#reset-code-field')).toBeHidden();
     await expect(page.locator('#btn-reset-later')).toBeVisible();
 
-    for (const eski of ['ucuncuSifre3', 'ikinciSifre2', 'ilkSifre1']) {
+    for (const eski of ['UcuncuSifre3!', 'IkinciSifre2!', 'IlkSifre1!']) {
       await page.fill('#reset-password', eski);
       await page.click('#btn-reset-confirm'); await page.waitForTimeout(300);
       await expect(page.locator('#reset-error')).toContainText('son 3 şifre');
@@ -203,15 +278,15 @@ test.describe('Giriş ve kayıt', () => {
 
   test('şifremi unuttum: son 3 şifreden biri seçilirse reddedilir, kod tekrar istenmez', async ({ page }) => {
     await setupApp(page, { confirm: false });
-    await register(page, 'unut@example.com', 'ilkSifre1');
-    await page.evaluate(() => (window as any).supabase.auth.updateUser({ password: 'ikinciSifre2' }));
+    await register(page, 'unut@example.com', 'IlkSifre1!');
+    await page.evaluate(() => (window as any).supabase.auth.updateUser({ password: 'IkinciSifre2!' }));
     await page.evaluate(() => { const db = JSON.parse(localStorage.getItem('__fake_db')!); db.session = null; localStorage.setItem('__fake_db', JSON.stringify(db)); });
     await boot(page);
     await page.click('#go-forgot');
     await page.fill('#forgot-email', 'unut@example.com');
     await page.click('#btn-forgot-send'); await page.waitForTimeout(300);
     await page.fill('#reset-code', '123456');
-    await page.fill('#reset-password', 'ilkSifre1');
+    await page.fill('#reset-password', 'IlkSifre1!');
     await page.click('#btn-reset-confirm'); await page.waitForTimeout(300);
     await expect(page.locator('#reset-error')).toContainText('son 3 şifre');
     await page.fill('#reset-code', '');                                     // kod bir kez kullanıldı
@@ -307,7 +382,7 @@ test.describe('Giriş ve kayıt', () => {
     expect(await page.evaluate(() => (window as any).CHAPTERS === (window as any).CHAPTERS_IT)).toBe(true);
 
     await page.fill('#login-email', 'test@example.com');              // Enter ile giriş
-    await page.fill('#login-password', 'secret1');
+    await page.fill('#login-password', 'Secret1!');
     await page.press('#login-password', 'Enter');
     await expect(page.locator('#screen-home')).toBeVisible();
     expect(app.errors).toEqual([]);

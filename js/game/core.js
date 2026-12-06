@@ -61,7 +61,7 @@ window.startChapter = function(id) {
   window.showHeader();
 
   const ch = window.CHAPTER_DATA[id];
-  if (ch.isReview) {
+  if (ch.isReview || ch.paragrafMode) { // okuma bölümü de doğrudan alıştırmayla açılır
     window.gameState.learnedKeys = Object.keys(ch.allReviewItems || {});
     window.startQuizPhase();
   } else {

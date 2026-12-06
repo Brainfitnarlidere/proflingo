@@ -113,7 +113,9 @@ window.renderQuestion = function() {
   window.gameState.questionSpeech = null; // bu soruda ne okunduysa "Tekrar dinle" onu okur
   if (window.stopSpeech) window.stopSpeech(); // önceki sorunun sesi bu soruya taşmasın
   
-  if (window.gameState.isSpeedMode) {
+  const paragrafMi = q && typeof q.type === 'string' && q.type.startsWith('paragraf-');
+  window.gameState.paragrafBastanOku = null;
+  if (window.gameState.isSpeedMode && !paragrafMi) { // okuma bölümlerinde süre yok
     window.startTimer(10); // 10 seconds per question in speed mode
   }
   window.setProgress(window.gameState.qIndex + 1, window.gameState.questions.length);
@@ -137,6 +139,9 @@ window.renderQuestion = function() {
   else if (q.type === 'falling-visuals') window.renderFallingVisuals(q);
   else if (q.type === 'drag-drop-scene') window.renderDragDropScene(q);
   else if (q.type === 'matching-list-10') window.renderMatchingList10(q);
+  else if (q.type === 'paragraf-oku') window.renderParagrafOku(q);
+  else if (q.type === 'paragraf-sesli') window.renderParagrafSesli(q);
+  else if (q.type === 'paragraf-soru') window.renderParagrafSoru(q);
   } catch (e) {
     console.error('[Soru] çizilemedi, atlanıyor:', q && q.type, e);
     window.gameState.qIndex++;
@@ -171,6 +176,7 @@ window.renderQuestion = function() {
   if (!speech && MULTI_ITEM_TYPES.includes(q.type) && q.prompt) {
     speech = { text: q.prompt, native: true };
   }
+  if (q.type === 'paragraf-soru') speech = null, window.gameState.questionSpeech = { text: q.prompt }; // soruyu paragraf.js okur
   if (speech) {
     window.gameState.questionSpeech = speech;
     window.replayQuestion();
@@ -184,6 +190,7 @@ window.renderQuestion = function() {
 
 // Bu soruda okunan metni tekrar okur (düğme ve ilk okuma bunu kullanır).
 window.replayQuestion = function() {
+  if (window.gameState.paragrafBastanOku) { window.gameState.paragrafBastanOku(); return; } // okuma bölümü: paragrafı oku
   const s = window.gameState.questionSpeech;
   if (!s || !s.text) return;
   if (s.slow && window.playSlow) window.playSlow(s.text);
@@ -202,7 +209,8 @@ window.XP_PUANLARI = {
   'memory-match': 15,      // hafıza oyunu (bitirince) + her eşleşme
   'matching-list-10': 15,  // 10'lu liste (bitirince) + her eşleşme
   'drag-drop-scene': 20,   // sahneye yerleştir (bitirince) + her eşleşme
-  'falling-visuals': 20    // düşen görseller (bitirince) + her yakalama XP_YAKALAMA
+  'falling-visuals': 20,   // düşen görseller (bitirince) + her yakalama XP_YAKALAMA
+  'paragraf-soru': 15      // okuma bölümü sorusu (sesli okuma bitince ayrıca 25)
 };
 window.XP_ESLESME = 5;
 window.XP_YAKALAMA = 3;
