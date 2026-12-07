@@ -504,6 +504,9 @@ window.openDrawer = function() {
   if (d) {
     d.classList.add('open');
     d.classList.remove('hidden');
+    const not = window.$('drawer-kampanya-not');
+    if (not) window.hide(not);
+    if (window.kampanyaAnahtariniYenile) window.kampanyaAnahtariniYenile();
   }
 };
 window.closeDrawer = function() {

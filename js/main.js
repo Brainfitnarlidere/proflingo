@@ -126,6 +126,7 @@ window.initEvents = function() {
     const phone = window.$('reg-phone').value;
     const pass = window.$('reg-password').value;
     const kvkk = window.$('reg-kvkk').checked;
+    const kampanya = !!(window.$('reg-kampanya') && window.$('reg-kampanya').checked); // isteğe bağlı
     
     const cleanPhone = phone.replace(/\s/g, '');
     if (!name || !email || !pass) {
@@ -142,7 +143,7 @@ window.initEvents = function() {
     window.$('btn-register').disabled = true;
 
     try {
-      const res = await window.authRegister(name, email, phone, pass, kvkk);
+      const res = await window.authRegister(name, email, phone, pass, kvkk, kampanya);
       if (res.error) {
         window.showError('reg-error', res.error);
       } else if (res.pending) {
@@ -238,6 +239,21 @@ window.initEvents = function() {
 
   on('btn-back', 'click', () => window.renderHome(window.getCurrentUser(), window.gameState, window.startChapter));
   on('btn-avatar', 'click', window.openDrawer);
+  on('drawer-kampanya', 'change', async (e) => {
+    const kutu = e.target;
+    const istenen = kutu.checked;
+    kutu.disabled = true;
+    const res = await window.kampanyaIzniAyarla(istenen);
+    kutu.disabled = false;
+    const not = window.$('drawer-kampanya-not');
+    if (res.error) {
+      kutu.checked = !istenen;
+      if (not) { not.textContent = 'Kaydedilemedi, lütfen tekrar deneyin.'; window.show(not); }
+    } else if (not) {
+      not.textContent = istenen ? 'Kampanya e-postalarına izin verdiniz.' : 'Kampanya e-postaları kapatıldı.';
+      window.show(not);
+    }
+  });
   on('btn-close-drawer', 'click', window.closeDrawer);
   on('drawer-overlay', 'click', window.closeDrawer);
   

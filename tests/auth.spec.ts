@@ -387,4 +387,55 @@ test.describe('Giriş ve kayıt', () => {
     await expect(page.locator('#screen-home')).toBeVisible();
     expect(app.errors).toEqual([]);
   });
+
+  test('kampanya e-postası izni: isteğe bağlı kutu ve profil anahtarı', async ({ page }) => {
+    const app = await setupApp(page, { confirm: false });
+    const md = () => page.evaluate(() => Object.values((window as any).__FAKE.users)[0].user_metadata);
+
+    // Kutu önceden işaretsiz; işaretlemeden kayıt geçer ve izin false kaydedilir
+    await page.click('#go-register');
+    expect(await page.isChecked('#reg-kampanya')).toBe(false);
+    expect(await page.getAttribute('label[for=reg-kampanya] a', 'href')).toBe('acik-riza.html');
+    await page.click('#go-login');
+    await register(page);
+    await expect(page.locator('#screen-home')).toBeVisible();
+    let m = await md();
+    expect(m.kampanya_eposta).toBe(false);
+    expect(m.kampanya_onay_tarihi).toBeNull();
+    expect(m.kampanya_onay_kaynagi).toBe('kayit_formu');
+    expect(m.kampanya_metin_surumu).toBe('2026-11-29');
+
+    // Ana sayfada izin isteyen bir şey çıkmaz; profil çekmecesindeki anahtar kapalı görünür
+    await page.evaluate(() => (window as any).openDrawer());
+    const anahtar = page.locator('#drawer-kampanya');
+    await expect(anahtar).toBeVisible();
+    await expect(anahtar).not.toBeChecked();
+
+    await anahtar.click();                                            // aç: izin + yeni tarih
+    await expect(page.locator('#drawer-kampanya-not')).toContainText('izin verdiniz');
+    m = await md();
+    expect(m.kampanya_eposta).toBe(true);
+    expect(Date.parse(m.kampanya_onay_tarihi)).toBeGreaterThan(Date.now() - 60000);
+    expect(m.kampanya_onay_kaynagi).toBe('profil');
+
+    await anahtar.click();                                            // kapat: ret tarihi
+    await expect(page.locator('#drawer-kampanya-not')).toContainText('kapatıldı');
+    m = await md();
+    expect(m.kampanya_eposta).toBe(false);
+    expect(Date.parse(m.kampanya_ret_tarihi)).toBeGreaterThan(Date.now() - 60000);
+    expect(app.errors).toEqual([]);
+  });
+
+  test('kampanya kutusu işaretliyse izin ve tarih kaydedilir', async ({ page }) => {
+    await setupApp(page, { confirm: false });
+    await page.click('#go-register');
+    await page.check('#reg-kampanya');
+    await page.click('#go-login');
+    await register(page);
+    const m = await page.evaluate(() => Object.values((window as any).__FAKE.users)[0].user_metadata);
+    expect(m.kampanya_eposta).toBe(true);
+    expect(Date.parse(m.kampanya_onay_tarihi)).toBeGreaterThan(Date.now() - 60000);
+    await page.evaluate(() => (window as any).openDrawer());
+    await expect(page.locator('#drawer-kampanya')).toBeChecked();
+  });
 });

@@ -37,7 +37,7 @@ for (const [dil, bolum] of [['it', 1], ['it', 2], ['it', 8], ['it', 15], ['de', 
     return { gorulen, gruplar: Array.from(gruplar), gecis, sonuc, toplamGrup: w.CHAPTER_DATA[bolum].batches.length, bolumSayisi: w.CHAPTERS.length, tamam, user: Object.keys(w.getCurrentUser()||{}) };
   }, bolum);
   console.log(dil, bolum, JSON.stringify(r));
-  expect(r.bolumSayisi).toBe(60);
+  expect(r.bolumSayisi).toBe(91);
   expect(r.gruplar.length).toBe(r.toplamGrup);
   expect(r.gecis).toBe(r.toplamGrup - 1);
   expect(r.sonuc).toBe(true);
@@ -53,22 +53,22 @@ test('üst menüden dil değişir: İngilizce → İtalyanca → Almanca, oturum
   await expect(page.locator('#btn-lang-switch')).toHaveText('🇮🇹');
   await expect(page.locator('#lang-menu')).toBeHidden();
   let r = await page.evaluate(() => { const w = window as any; return { ilk: w.CHAPTER_DATA[1].items.red.word, n: w.CHAPTERS.length, ev: !document.getElementById('screen-home')!.classList.contains('hidden'), dil: localStorage.getItem('lv_target_lang') }; });
-  expect(r).toEqual({ ilk: 'Rosso', n: 60, ev: true, dil: 'it' });
+  expect(r).toEqual({ ilk: 'Rosso', n: 91, ev: true, dil: 'it' });
   await page.screenshot({ path: 'test-results/dil-menusu-it.png' });
   await page.click('#btn-lang-switch');
   await page.screenshot({ path: 'test-results/dil-menusu-acik.png' });
   await page.click('.lang-menu-item[data-lang="de"]');
   r = await page.evaluate(() => { const w = window as any; return { ilk: w.CHAPTER_DATA[1].items.red.word, n: w.CHAPTERS.length, ev: !document.getElementById('screen-home')!.classList.contains('hidden'), dil: localStorage.getItem('lv_target_lang') }; });
-  expect(r).toEqual({ ilk: 'Rot', n: 60, ev: true, dil: 'de' });
+  expect(r).toEqual({ ilk: 'Rot', n: 91, ev: true, dil: 'de' });
   // yenileyince Almanca kalır
   await page.goto('http://app/index.html'); await page.waitForTimeout(1600);
   r = await page.evaluate(() => { const w = window as any; return { ilk: w.CHAPTER_DATA[1].items.red.word, n: w.CHAPTERS.length, ev: !document.getElementById('screen-home')!.classList.contains('hidden'), dil: localStorage.getItem('lv_target_lang') }; });
-  expect(r).toEqual({ ilk: 'Rot', n: 60, ev: true, dil: 'de' });
+  expect(r).toEqual({ ilk: 'Rot', n: 91, ev: true, dil: 'de' });
   await expect(page.locator('#btn-lang-switch')).toHaveText('🇩🇪');
   await page.click('#btn-lang-switch');
   await page.click('.lang-menu-item[data-lang="en"]');
   r = await page.evaluate(() => { const w = window as any; return { ilk: w.CHAPTER_DATA[1].items.red.word, n: w.CHAPTERS.length, ev: !document.getElementById('screen-home')!.classList.contains('hidden'), dil: localStorage.getItem('lv_target_lang') }; });
-  expect({ ...r, n: r.n > 60 }).toEqual({ ilk: 'Red', n: true, ev: true, dil: 'en' }); // İngilizcede 61+ yeni bölümler de var
+  expect(r).toEqual({ ilk: 'Red', n: 91, ev: true, dil: 'en' });
   expect(app.errors).toEqual([]);
 });
 

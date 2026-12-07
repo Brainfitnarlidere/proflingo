@@ -23,6 +23,20 @@ window.PARAGRAF_AYAR = { CUMLE_ARASI_MS: 450, SESSIZLIK_MS: 1300, KONUSMA_YOK_MS
 // Okurken atlansa/yanlış anlaşılsa da sorun sayılmayan kısa dolgu kelimeler
 window.PARAGRAF_DOLGU = new Set(['i', 'a', 'an', 'the', 'is', 'am', 'are', 'to', 'at', 'in', 'on', 'and', 'my', 'of', 'by',
   'it', 'its', 'we', 'he', 'she', 'they', 'his', 'her', 'their', 'very', 'then', 'says', 'there', 'this', 'that', 'with', 'for']);
+// İtalyanca ve Almanca bölümler için aynı türden dolgu kelimeler (yazılışları js/speech.js normalizePhrase ile)
+window.PARAGRAF_DOLGU_DIL = {
+  it: new Set(['io', 'il', 'lo', 'la', 'i', 'gli', 'le', 'un', 'uno', 'una', 'e', 'a', 'al', 'alla', 'di', 'del', 'della', 'in', 'nel',
+    'nella', 'con', 'per', 'mi', 'ti', 'si', 'ci', 'lui', 'lei', 'noi', 'loro', 'mio', 'mia', 'suo', 'sua', 'molto', 'poi', 'dice', 'che']),
+  de: new Set(['ich', 'du', 'er', 'sie', 'es', 'wir', 'der', 'die', 'das', 'den', 'dem', 'ein', 'eine', 'einen', 'einem', 'und', 'zu', 'zur',
+    'zum', 'im', 'in', 'am', 'an', 'auf', 'mit', 'mein', 'meine', 'sein', 'seine', 'ihr', 'ihre', 'ist', 'sehr', 'dann', 'sagt', 'mir'])
+};
+function dolguKelimeler() {
+  const dil = window.hedefDil ? window.hedefDil() : 'en';
+  return window.PARAGRAF_DOLGU_DIL[dil] || window.PARAGRAF_DOLGU;
+}
+
+// Talimatlar seçili dilde (İtalyanca/Almanca: content_it.js / content_de.js TALIMAT)
+const T = m => (window.talimat ? window.talimat(m) : m);
 
 // Bölümün sorularını üretir (js/game/questions.js çağırır)
 window.paragrafSorulari = function(ch) {
@@ -30,8 +44,8 @@ window.paragrafSorulari = function(ch) {
   const tur = ch.okuyan === 'kullanici' ? 'paragraf-sesli' : 'paragraf-oku';
   ch.paragraflar.forEach((p, pi) => {
     // Kullanıcı okuyacaksa önce program okur (Berker: önce program, sonra kullanıcı)
-    if (tur === 'paragraf-sesli') qs.push({ type: 'paragraf-oku', p: pi, sonra: 'sesli', prompt: 'Listen first' });
-    qs.push({ type: tur, p: pi, prompt: tur === 'paragraf-sesli' ? 'Read the text aloud' : 'Listen and read' });
+    if (tur === 'paragraf-sesli') qs.push({ type: 'paragraf-oku', p: pi, sonra: 'sesli', prompt: T('Listen first') });
+    qs.push({ type: tur, p: pi, prompt: T(tur === 'paragraf-sesli' ? 'Read the text aloud' : 'Listen and read') });
     p.sorular.forEach((s, si) => qs.push({ type: 'paragraf-soru', p: pi, s: si, prompt: s.soru }));
   });
   return qs;
@@ -45,10 +59,10 @@ window.sonParagrafSorulari = function(ch) {
   const qs = [];
   (ch.sonParagraflar || []).forEach(pd => {
     const gizli = pd.tur === 'dinle';
-    if (gizli) qs.push({ type: 'paragraf-oku', pd, gizli: true, prompt: 'Listen' });
+    if (gizli) qs.push({ type: 'paragraf-oku', pd, gizli: true, prompt: T('Listen') });
     else {
-      qs.push({ type: 'paragraf-oku', pd, sonra: 'sesli', prompt: 'Listen first' });
-      qs.push({ type: 'paragraf-sesli', pd, prompt: 'Read the text aloud' });
+      qs.push({ type: 'paragraf-oku', pd, sonra: 'sesli', prompt: T('Listen first') });
+      qs.push({ type: 'paragraf-sesli', pd, prompt: T('Read the text aloud') });
     }
     pd.sorular.forEach((s, si) => qs.push({ type: 'paragraf-soru', pd, s: si, gizli, prompt: s.soru }));
   });
@@ -402,7 +416,8 @@ window.renderParagrafSesli = function(q) {
         tahminler.forEach(t => { const e = window.paragrafEsle(kelimeler, t); if (!enIyi || e.filter(Boolean).length > enIyi.filter(Boolean).length) enIyi = e; });
         enIyi.forEach((ok, w) => { const el = kelimeEl(ci, w); if (el) el.classList.toggle('dogru', ok); });
         // Hoşgörülü değerlendirme: dolgu kelimeler sayılmaz; asıl kelimelerin çoğu doğruysa kabul
-        const asil = kelimeler.map((k, w) => w).filter(w => !window.PARAGRAF_DOLGU.has(normal(kelimeler[w])));
+        const dolgu = dolguKelimeler();
+        const asil = kelimeler.map((k, w) => w).filter(w => !dolgu.has(normal(kelimeler[w])));
         const sayilan = asil.length ? asil : kelimeler.map((k, w) => w);
         const eksik = sayilan.filter(w => !enIyi[w]);
         const oran = 1 - eksik.length / sayilan.length;

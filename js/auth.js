@@ -204,7 +204,10 @@ window.authLogin = async function(email, password) {
   }
 };
 
-window.authRegister = async function(name, email, phone, password, kvkk) {
+// Kampanya e-postası izni (isteğe bağlı, açık rıza). Metin değişirse sürüm tarihi güncellenir.
+const KAMPANYA_METIN_SURUMU = '2026-11-29';
+
+window.authRegister = async function(name, email, phone, password, kvkk, kampanya = false) {
   email = normEmail(email);
   if (!name.trim()) return { error: 'Ad Soyad zorunludur.' };
   if (!email.includes('@')) return { error: 'Geçerli bir e-posta girin.' };
@@ -224,7 +227,11 @@ window.authRegister = async function(name, email, phone, password, kvkk) {
         full_name: name.trim(),
         phone: (telefon && telefon !== '05') ? telefon : null,
         kvkk_accepted_at: new Date().toISOString(),
-        sifre_kurali: SIFRE_KURAL_SURUMU
+        sifre_kurali: SIFRE_KURAL_SURUMU,
+        kampanya_eposta: !!kampanya,
+        kampanya_onay_tarihi: kampanya ? new Date().toISOString() : null,
+        kampanya_onay_kaynagi: 'kayit_formu',
+        kampanya_metin_surumu: KAMPANYA_METIN_SURUMU
       }
     }
   });
@@ -364,4 +371,29 @@ window.authConfirmReset = async function(inputCode, newPassword) {
 window.authHasPending = function() {
   const p = getPending();
   return !!(p && p.email);
+};
+
+// Profil çekmecesindeki "Kampanya e-postaları" anahtarı: izin verme / geri alma
+window.kampanyaIzniAyarla = async function(acik) {
+  const simdi = new Date().toISOString();
+  const data = acik
+    ? { kampanya_eposta: true, kampanya_onay_tarihi: simdi, kampanya_onay_kaynagi: 'profil', kampanya_metin_surumu: KAMPANYA_METIN_SURUMU }
+    : { kampanya_eposta: false, kampanya_ret_tarihi: simdi };
+  try {
+    const { error } = await window.supabase.auth.updateUser({ data });
+    return error ? { error: error.message || 'hata' } : { ok: true };
+  } catch (e) {
+    return { error: e.message || 'hata' };
+  }
+};
+
+// Anahtarın durumunu oturumdaki kullanıcı bilgisinden okur
+window.kampanyaAnahtariniYenile = async function() {
+  const kutu = document.getElementById('drawer-kampanya');
+  if (!kutu || !window.supabase) return;
+  try {
+    const { data } = await window.supabase.auth.getSession();
+    const md = (data && data.session && data.session.user && data.session.user.user_metadata) || {};
+    kutu.checked = md.kampanya_eposta === true;
+  } catch (e) {}
 };

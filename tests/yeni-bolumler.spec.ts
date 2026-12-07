@@ -41,20 +41,7 @@ test('57 ve sonraki bölümler haritada 56\'dan sonra sırayla gelir, görseller
   expect(app.errors).toEqual([]);
 });
 
-// 61 ve sonrası şimdilik yalnızca İngilizce: İtalyanca/Almanca listede ve veride görünmez
-test('61 ve sonrası İtalyanca ve Almancada gizli, çeviri eksiği yok', async ({ page }) => {
-  const app = await setupApp(page, { confirm: false });
-  const r = await page.evaluate(() => {
-    const w = window as any;
-    return ['IT', 'DE'].map(B => ({
-      son: w['CHAPTERS_' + B].map((c: any) => c.id).slice(-1)[0],
-      veri61: !!w['CHAPTER_DATA_' + B][61] || !!w['CHAPTER_DATA_' + B][63],
-      eksik: w[B + '_EKSIK_CEVIRI']
-    }));
-  });
-  for (const d of r) { expect(d.son).toBe(60); expect(d.veri61).toBe(false); expect(d.eksik).toEqual([]); }
-  expect(app.errors).toEqual([]);
-});
+// 61-91'in İtalyanca/Almancası: tests/ceviri-61-91.spec.ts
 
 // 63: 57-62'nin kelimeleri (hafıza, görsel→kelime) ve cümleleri (görsel bul, dinle, sırala, söyle)
 for (const [tid, bas] of [[63, 57], [70, 64]]) test(`${tid} tekrar bölümü ${bas}-${tid - 1} kelime ve cümle sorularını hatasız açar`, async ({ page }) => {

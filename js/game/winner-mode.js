@@ -32,7 +32,8 @@ window.startWinnerMode = function() {
   let timeLeft = window.WINNER_SURESI;
   
   // Reset Timer UI
-  timerText.textContent = window.WINNER_SURESI + 's';
+  timerText.textContent = String(window.WINNER_SURESI);
+  timerBar.parentElement.classList.remove('winner-son-saniyeler');
   timerBar.style.setProperty('--winner-sure', window.WINNER_SURESI + 's'); // çubuk süreyle aynı hızda azalsın
   
   // Önce 1,5 sn'lik "nasıl oynanır" gösterimi (el, ilk resmi doğru kelimeye taşır); süre ondan sonra başlar.
@@ -46,7 +47,10 @@ window.startWinnerMode = function() {
     feverInterval = setInterval(() => {
       if (window.oyunDuraklatildi) return; // geri tuşu sorusu açıkken süre durur
       timeLeft--;
-      timerText.textContent = `${timeLeft}s`;
+      timerText.textContent = String(timeLeft);
+      // son 3 saniye: sayaç büyür ve titrer
+      timerBar.parentElement.classList.toggle('winner-son-saniyeler', timeLeft <= 3);
+      timerText.classList.remove('winner-tik'); void timerText.offsetWidth; timerText.classList.add('winner-tik');
       if (timeLeft <= 0) {
         clearInterval(feverInterval);
         endWinnerMode(false);

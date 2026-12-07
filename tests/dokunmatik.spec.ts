@@ -144,5 +144,5 @@ test('Winner Mode eşleştirme olduğunu anlatır: talimat görünür, resme son
   expect(r.yanlisSallandi).toBe(true);
   expect(r.yanlisEslesmedi).toBe(true);
   expect(r.eslesen).toBe(r.toplam);
-  expect(r.sayac).toBe('10s'); // gösterim sırasında süre başlamaz
+  expect(r.sayac).toBe('10'); // gösterim sırasında süre başlamaz
 });

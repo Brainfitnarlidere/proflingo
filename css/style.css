@@ -4346,3 +4346,120 @@ button, .quiz-option-word, .choice-image, .match-dropzone, .word-btn, .word-slot
 
 /* Bölüm sonu yalnız-dinleme paragrafı (js/game/paragraf.js) */
 .paragraf-dinle-notu { font-size: 1.15rem; font-weight: 700; color: var(--primary, #6c5ce7); text-align: center; padding: 18px 8px; }
+
+/* Profil çekmecesi: kampanya e-postası aç/kapa anahtarı */
+.drawer-kampanya {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-top: 1rem;
+  padding: .75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  font-size: .9rem;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+}
+.drawer-kampanya input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex-shrink: 0;
+  width: 44px;
+  height: 26px;
+  border-radius: 999px;
+  background: #D1D5DB;
+  position: relative;
+  cursor: pointer;
+  transition: background .2s ease;
+  margin: 0;
+}
+.drawer-kampanya input[type="checkbox"]::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,.25);
+  transition: transform .2s ease;
+}
+.drawer-kampanya input[type="checkbox"]:checked { background: var(--primary); }
+.drawer-kampanya input[type="checkbox"]:checked::after { transform: translateX(18px); }
+.drawer-kampanya input[type="checkbox"]:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.drawer-kampanya-not {
+  margin-top: .4rem;
+  font-size: .8rem;
+  color: var(--text2);
+  text-align: center;
+}
+
+/* Winner Mode başlığı (2026-12-07): üstte "EK PUAN KAZAN!", altında kırmızı geri sayım */
+.screen-winner-mode .winner-header {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+}
+.screen-winner-mode .winner-title-wrap { display: flex; flex-direction: column; align-items: center; }
+body.winner-aktif .winner-title,
+.screen-winner-mode .winner-title {
+  font-size: 1.6rem;
+  letter-spacing: 0.5px;
+  color: #fff;
+  text-shadow: 0 2px 0 #e65100, 0 4px 10px rgba(0,0,0,0.25);
+  animation: winnerBaslikNabiz 1.2s ease-in-out infinite;
+}
+.winner-alt-baslik {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #5d3a00;
+  margin-top: 2px;
+}
+.screen-winner-mode .winner-timer-wrap,
+body.winner-aktif .winner-timer-wrap {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.winner-sayac {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 3px;
+  min-width: 84px;
+  padding: 2px 16px;
+  border-radius: 999px;
+  background: #e53935;
+  color: #fff;
+  box-shadow: 0 0 0 3px #fff, 0 4px 12px rgba(183,28,28,0.45);
+  margin-bottom: 6px;
+}
+.winner-sayac small { font-size: 0.85rem; font-weight: 800; opacity: 0.9; }
+.screen-winner-mode #winner-timer-text {
+  display: inline-block;
+  font-size: 1.9rem;
+  font-weight: 900;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+#winner-timer-text.winner-tik { animation: winnerTik 0.35s ease-out; }
+.screen-winner-mode .winner-timer-bar { width: 80%; background: rgba(255,255,255,0.45); }
+.screen-winner-mode .winner-timer-bar::after { background: #e53935; }
+.winner-son-saniyeler .winner-sayac {
+  background: #b71c1c;
+  animation: winnerSonSaniye 0.5s ease-in-out infinite;
+}
+@keyframes winnerTik { from { transform: scale(1.4); } to { transform: scale(1); } }
+@keyframes winnerBaslikNabiz { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+@keyframes winnerSonSaniye {
+  0%,100% { transform: scale(1) rotate(0); }
+  25% { transform: scale(1.12) rotate(-3deg); }
+  75% { transform: scale(1.12) rotate(3deg); }
+}
+body.winner-aktif .winner-header { margin-bottom: 0.5rem; }

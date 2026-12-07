@@ -1,6 +1,6 @@
 /* ============================================================
    Prof Lingo — çeviri dilleri (İtalyanca, Almanca) için bölüm kurucu
-   İngilizce 60 bölümü (js/content.js) kopyalar: aynı bölüm numaraları, anahtarlar, görseller
+   İngilizce bölümleri (js/content.js) kopyalar: aynı bölüm numaraları, anahtarlar, görseller
    ve oyun ayarları; sadece okunan/yazılan metinler o dilin çeviri tablosundan gelir.
    Tekrar bölümleri (7, 14, 21, 28, 35, 42, 49-56) İngilizcedeki gibi kaynak bölümlerden
    toplanır, metinleri o dilin kaynak bölümlerinden alınır.
@@ -64,7 +64,10 @@
         const src = kaynak && kaynak.items && kaynak.items[en.originalKey || k];
         if (!src) { out[k] = { ...en }; eksik.push(id + '.' + k); continue; }
         const d = { ...en, word: src.word };
-        if (karisik) {
+        if (en.tur === 'cumle') {
+          // 7'nin katı tekrar (63, 70, 84, 91...): cümle öğesi = kaynak cümle (js/content.js sonAltiTekrarOgeleri)
+          d.word = d.sentence = src.sentence !== undefined ? src.sentence : src.word;
+        } else if (karisik) {
           // Karışık tekrar: soru-cevap bölümlerinde cevap cümlesi, diğerlerinde kelime (content.js ile aynı kural)
           d.word = d.sentence = kaynak.isQAMode ? src.sentence : src.word;
         } else {
@@ -76,8 +79,20 @@
       return (onbellek[id] = out);
     }
 
-    // 61 ve sonrası şimdilik yalnızca İngilizce: çevirisi (METIN) eklenmeyen yeni bölüm bu dilde hiç gösterilmez.
-    const cevrili = id => id <= 60 || !!t.METIN[id];
+    // 61 ve sonrası: çevirisi (METIN ya da PARAGRAF) eklenmeyen yeni bölüm bu dilde hiç gösterilmez.
+    const PARAGRAF = t.PARAGRAF || {};
+    const cevrili = id => id <= 60 || !!t.METIN[id] || !!PARAGRAF[id];
+
+    // Paragraflar (okuma bölümleri 71-77 ve bölüm sonu paragrafları 78+): görsel, tür ve doğru şık İngilizceden;
+    // çeviri: PARAGRAF[bölüm] = [{ c: [cümleler], q: [[soru, şık1, şık2, şık3], ...] }] (şık sırası İngilizceyle aynı)
+    function paragraflariCevir(id, enListe) {
+      const tr = PARAGRAF[id] || [];
+      return enListe.map((p, pi) => {
+        const c = tr[pi];
+        if (!c || c.c.length !== p.cumleler.length || c.q.length !== p.sorular.length) { eksik.push(id + '.paragraf' + (pi + 1)); return p; }
+        return { ...p, cumleler: c.c, sorular: p.sorular.map((s, si) => ({ ...s, soru: c.q[si][0], siklar: c.q[si].slice(1) })) };
+      });
+    }
 
     for (const [idStr, enCh] of Object.entries(EN)) {
       const id = Number(idStr);
@@ -87,7 +102,11 @@
         if (d.get) continue;                // tekrar bölümlerinin getter'ları aşağıda
         ch[ad] = d.value;
       }
-      if (enCh.isReview) {
+      if (enCh.sonParagraflar) ch.sonParagraflar = paragraflariCevir(id, enCh.sonParagraflar);
+      if (enCh.paragrafMode) {
+        ch.paragraflar = paragraflariCevir(id, enCh.paragraflar);
+        Object.defineProperty(ch, 'items', { get() { return window.paragrafOgeleri(this); }, enumerable: true, configurable: true });
+      } else if (enCh.isReview) {
         Object.defineProperty(ch, 'allReviewItems', { get: () => tekrarOgeleri(id), enumerable: true, configurable: true });
         Object.defineProperty(ch, 'items', { get: () => tekrarOgeleri(id), enumerable: true, configurable: true });
       } else {
