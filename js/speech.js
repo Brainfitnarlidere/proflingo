@@ -542,9 +542,123 @@ window.mikrofonOlcerBaslat = async function() {
   }
 };
 
-window.normalizePhrase = function(str) {
+// ---------- Sayılar: tanıyıcı "dieci" yerine "10", "halb neun" yerine "8:30" yazabilir ----------
+// Rakamlar seçili dilin sayı kelimelerine çevrilir (en/it/de), iki taraf aynı biçimde karşılaştırılır.
+const SAYI_ADLARI = {
+  en: { bir: ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen',
+    'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'],
+    on: ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'] },
+  it: { bir: ['zero', 'uno', 'due', 'tre', 'quattro', 'cinque', 'sei', 'sette', 'otto', 'nove', 'dieci', 'undici', 'dodici', 'tredici',
+    'quattordici', 'quindici', 'sedici', 'diciassette', 'diciotto', 'diciannove'],
+    on: ['', '', 'venti', 'trenta', 'quaranta', 'cinquanta', 'sessanta', 'settanta', 'ottanta', 'novanta'] },
+  de: { bir: ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf', 'dreizehn',
+    'vierzehn', 'fünfzehn', 'sechzehn', 'siebzehn', 'achtzehn', 'neunzehn'],
+    on: ['', '', 'zwanzig', 'dreißig', 'vierzig', 'fünfzig', 'sechzig', 'siebzig', 'achtzig', 'neunzig'] }
+};
+// 0-999999 arası sayıyı seçili dilde yazar: 21 → "twenty one" / "ventuno" / "einundzwanzig"
+window.sayiYazi = function(n, dil) {
+  dil = SAYI_ADLARI[dil] ? dil : 'en';
+  const A = SAYI_ADLARI[dil];
+  n = Math.floor(Number(n));
+  if (!(n >= 0) || n > 999999) return String(n);
+  if (n < 20) return A.bir[n];
+  if (n < 100) {
+    const o = A.on[Math.floor(n / 10)], b = n % 10;
+    if (!b) return o;
+    if (dil === 'en') return o + ' ' + A.bir[b];
+    if (dil === 'it') return ((b === 1 || b === 8) ? o.slice(0, -1) : o) + (b === 3 ? 'tré' : A.bir[b]); // ventuno, ventotto, ventitré
+    return (b === 1 ? 'ein' : A.bir[b]) + 'und' + o;                                                       // einundzwanzig
+  }
+  if (n < 1000) {
+    const y = Math.floor(n / 100), k = n % 100;
+    const kalan = k ? window.sayiYazi(k, dil) : '';
+    if (dil === 'en') return A.bir[y] + ' hundred' + (k ? ' ' + kalan : '');
+    if (dil === 'it') return (y === 1 ? '' : A.bir[y]) + 'cento' + kalan;
+    return (y === 1 ? '' : A.bir[y]) + 'hundert' + kalan;
+  }
+  const b = Math.floor(n / 1000), k = n % 1000;
+  const kalan = k ? window.sayiYazi(k, dil) : '';
+  if (dil === 'en') return window.sayiYazi(b, dil) + ' thousand' + (k ? ' ' + kalan : '');
+  if (dil === 'it') return (b === 1 ? 'mille' : window.sayiYazi(b, dil) + 'mila') + kalan;
+  return (b === 1 ? '' : (b % 10 === 1 && b % 100 !== 11 ? window.sayiYazi(b, dil).replace(/eins$/, 'ein') : window.sayiYazi(b, dil))) + 'tausend' + kalan;
+};
+
+// Sayı kelimeleri (yanlış sayının "yakın" diye kabul edilmemesi için: sessanta ≠ settanta, sixty ≠ sixteen)
+const SAYI_KELIMELERI = {};
+function sayiKelimesiMi(w, dil) {
+  if (!SAYI_KELIMELERI[dil]) {
+    const s = new Set();
+    for (let i = 0; i <= 100; i++) yaziKelimeleri(window.sayiYazi(i, dil)).forEach(x => s.add(x));
+    [200, 300, 1000].forEach(i => yaziKelimeleri(window.sayiYazi(i, dil)).forEach(x => s.add(x)));
+    // Artikel olarak da kullanılan "un/una", "ein/eine" sayı sayılmaz (Almanca "eins" ve İtalyanca "uno" sayılır)
+    if (dil === 'it') ['mila'].forEach(x => s.add(x));
+    if (dil === 'de') ['zwo', 'einhundert', 'eintausend'].forEach(x => s.add(x));
+    SAYI_KELIMELERI[dil] = s;
+  }
+  return SAYI_KELIMELERI[dil].has(w);
+}
+function yaziKelimeleri(str) {
+  return String(str).replace(/ß/g, 'ss').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    .replace(/'/g, '').replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean);
+}
+
+// Rakamları kelimeye çevirmeden önce: binlik ayırıcılar (1.000 / 1,000 → 1000), sıra ekleri (1st, 2nd → 1, 2)
+function rakamOnIsle(str) {
+  return String(str).replace(/(\d)[.,'’](?=\d{3}\b)/g, '$1').replace(/(\d+)(st|nd|rd|th)\b/gi, '$1')
+    .replace(/(\d)([a-zA-Z])/g, '$1 $2').replace(/([a-zA-Z])(\d)/g, '$1 $2');
+}
+
+window.normalizePhrase = function(str, dil) {
   // Aksanlar düşer (İtalyanca: è → e, città → citta; Almanca: ü → u, ß → ss); iki taraf da aynı işlenir.
-  return str.replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/'/g, '').replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean);
+  // Rakamlar seçili dilin sayı kelimelerine çevrilir ("10" → ten / dieci / zehn).
+  dil = dil || aktifDil();
+  const out = [];
+  for (const w of yaziKelimeleri(rakamOnIsle(str || ''))) {
+    if (/^\d+$/.test(w) && w.length <= 6) out.push(...yaziKelimeleri(window.sayiYazi(Number(w), dil)));
+    else out.push(w);
+  }
+  return out;
+};
+
+// Saatler: tanıyıcı "Sono le otto e mezza" yerine "Sono le 8:30", "halb neun" yerine "8:30" yazabilir.
+// Duyulan metnin saatli farklı okunuşları da denenir (hepsi kabul için aday).
+window.konusmaVaryantlari = function(metin, dil) {
+  dil = dil || aktifDil();
+  const s = String(metin || '');
+  const re = /\b(\d{1,2})\s*[:.h]\s*(\d{2})\b(\s*(uhr|h|ore))?/i;
+  const m = s.match(re);
+  if (!m) return [s];
+  const sa = Number(m[1]), dk = Number(m[2]);
+  if (sa > 24 || dk > 59) return [s];
+  const s12 = sa % 12 === 0 ? 12 : sa % 12, sonraki = s12 % 12 + 1;
+  const saatler = sa > 12 ? [sa, s12] : [sa];
+  const okunus = [];
+  for (const h of saatler) {
+    const H = String(h), D = String(dk);
+    if (dil === 'it') {
+      if (dk === 0) okunus.push(H, H + ' in punto');
+      else if (dk === 30) okunus.push(H + ' e mezza', H + ' e mezzo', H + ' e trenta');
+      else if (dk === 15) okunus.push(H + ' e un quarto', H + ' e quindici');
+      else if (dk === 45) okunus.push(sonraki + ' meno un quarto', H + ' e quarantacinque');
+      else okunus.push(H + ' e ' + D);
+    } else if (dil === 'de') {
+      if (dk === 0) okunus.push(H + ' uhr');
+      else if (dk === 30) okunus.push('halb ' + sonraki, H + ' uhr ' + D);
+      else if (dk === 15) okunus.push('viertel nach ' + H, H + ' uhr ' + D);
+      else if (dk === 45) okunus.push('viertel vor ' + sonraki, H + ' uhr ' + D);
+      else okunus.push(H + ' uhr ' + D);
+    } else {
+      if (dk === 0) okunus.push(H + " o'clock", H);
+      else if (dk === 30) okunus.push('half past ' + H, H + ' ' + D);
+      else if (dk === 15) okunus.push('quarter past ' + H, H + ' ' + D);
+      else if (dk === 45) okunus.push('quarter to ' + sonraki, H + ' ' + D);
+      else okunus.push(H + ' ' + (dk < 10 ? 'oh ' : '') + D);
+    }
+  }
+  const varyant = [s];
+  for (const o of okunus) varyant.push(s.replace(re, o));
+  // Birden fazla saat varsa sonrakiler de (nadir) — ilk saatin okunuşlarıyla devam edilir
+  return Array.from(new Set(varyant.flatMap(v => v === s ? [v] : window.konusmaVaryantlari(v, dil))));
 };
 
 // Tanıyıcının kısa kelimeleri sık karıştırdığı yazılışlar (içerikteki HOMOPHONES'a eklenir).
@@ -578,9 +692,42 @@ for (const [k, list] of Object.entries(EK_ES_SESLILER)) {
   window.HOMOPHONES[k] = Array.from(new Set([...(window.HOMOPHONES[k] || []), ...list]));
 }
 
+// İtalyanca ve Almanca için aynı türden liste (İngilizce HOMOPHONES bu dillerde kullanılmaz:
+// "nein" = nine gibi İngilizce eşleşmeler İtalyanca/Almanca cevabı yanlışlıkla doğru saydırmasın).
+// Yazılışlar normalizePhrase sonrası (aksansız, küçük harf). Sayılar normalizePhrase'de rakamdan çevrilir.
+window.HOMOPHONES_IT = window.HOMOPHONES_IT || {
+  e: ['ed', 'eh', 'he'], a: ['ha', 'ah', 'ad'], ha: ['a', 'ah'], o: ['ho', 'oh', 'od'], ho: ['o', 'oh'], hai: ['ai', 'ahi'],
+  hanno: ['anno'], anno: ['hanno'], uno: ['un', 'una', 'luno'], una: ['uno', 'un', 'luna'], un: ['uno', 'una'],
+  tre: ['te', 'tra'], sei: ['se', 'sey', 'say'], otto: ['oto', 'oddo'], nove: ['nuove'], cento: ['sento'], venti: ['vendi', 'venti'],
+  si: ['se', 'see', 'sii'], ce: ['c', 'che'], ci: ['chi'], te: ['tre', 'the'], mi: ['me'], tu: ['tuo'], lei: ['ley', 'lay', 'lè'],
+  lui: ['louis', 'luis', 'luì'], io: ['yo', 'il'], pane: ['panne'], latte: ['late'], casa: ['cassa'], nonno: ['nono'], nonna: ['nona'],
+  papa: ['pappa'], mamma: ['mama'], bebe: ['bebè', 'baby', 'bébé'], ciao: ['chiao', 'cia'], grazie: ['grazia'], gatto: ['gato'],
+  cane: ['canne'], rosso: ['roso'], giallo: ['gialo'], cavallo: ['cavalo'], pollo: ['polo'], palla: ['pala'], tetto: ['teto'],
+  sette: ['sete'], sete: ['sette'], dodici: ['dodic'], sedici: ['sedic'], mille: ['mile', 'mila'], pizza: ['pisa', 'piza'],
+  occhio: ['occhi'], orecchio: ['orecchi'], mano: ['mani'], piede: ['piedi'], gamba: ['gambe'], braccio: ['braccia']
+};
+window.HOMOPHONES_DE = window.HOMOPHONES_DE || {
+  eins: ['ein', 'eine', 'einen', 'einem', 'einer', 'eis', 'eintz'], ein: ['eins', 'eine', 'einen', 'einem', 'einer'],
+  eine: ['ein', 'eins', 'einen', 'einer'], einen: ['ein', 'eine', 'einem'], zwei: ['zwo', 'zwai', 'swei'], drei: ['dry', 'drai'],
+  vier: ['fier', 'fear', 'via'], sechs: ['sex', 'sax', 'sechts'], sieben: ['sieb', 'siebn'], acht: ['ach', 'axt'], neun: ['neu', 'noin'],
+  zehn: ['zen', 'sehn', 'sehen'], elf: ['elfe', 'elfen'], zwolf: ['zwolfe'], hundert: ['einhundert'], einhundert: ['hundert'],
+  tausend: ['eintausend'], eintausend: ['tausend'], uhr: ['ur', 'uhren', 'or'], ist: ['is', 'isst'], isst: ['ist'], das: ['dass'],
+  dass: ['das'], sie: ['sieh', 'si', 'see'], ihr: ['ihre', 'ihm'], er: ['ehr', 'her'], mehr: ['meer'], meer: ['mehr'],
+  und: ['un', 'unt'], ja: ['jaa', 'yeah', 'ya'], nein: ['nain', 'nine'], hallo: ['halo', 'hello'], tschuss: ['tschus', 'chus'],
+  mama: ['mamma'], papa: ['pappa'], baby: ['babi', 'bebi'], katze: ['katz', 'katzen'], hund: ['hunt'], rad: ['rat'], rat: ['rad'],
+  seid: ['seit'], seit: ['seid'], wieder: ['wider'], wider: ['wieder'], tag: ['tak'], weg: ['weck'], bett: ['bet'], bus: ['buss'],
+  zug: ['zuck'], auto: ['autor'], haus: ['house'], maus: ['mouse'], wein: ['vine', 'wain'], bein: ['bain'], arm: ['arme'],
+  auge: ['augen'], ohr: ['ohren', 'or'], hand: ['hant'], fuss: ['fus', 'fuß'], kopf: ['kopp']
+};
+// Seçili dilin eş sesli listesi
+window.esSesliler = function(dil) {
+  dil = dil || aktifDil();
+  return dil === 'it' ? window.HOMOPHONES_IT : dil === 'de' ? window.HOMOPHONES_DE : (window.HOMOPHONES || {});
+};
+
 // Okunuş anahtarı: yazılışı farklı ama aynı okunan kelimeleri eşler
 // (eye / i / hi / high → "ai", ear / here / hear → "iir", nose / knows → "nous"/"naus").
-window.sesAnahtari = function(kelime) {
+window.sesAnahtariEn = function(kelime) {
   const w = String(kelime || '').toLowerCase().replace(/[^a-z]/g, '');
   if (!w) return '';
   const ozel = { i: 'ai', eye: 'ai', aye: 'ai', ai: 'ai', ay: 'ai', a: 'ei', u: 'yu', you: 'yu', ewe: 'yu', yew: 'yu',
@@ -602,6 +749,50 @@ window.sesAnahtari = function(kelime) {
   return k.toLowerCase();
 };
 
+// İtalyanca okunuş anahtarı: yazılış sese çevrilir (chi → ki, ci → çi, gn → ny, gli → ly, z → ts, çift ünsüz tek).
+// Örn. "dieci" / "dièci" / "dyeci" aynı; "cane" / "kane" aynı; "pizza" / "pitsa" aynı.
+window.sesAnahtariIt = function(kelime) {
+  const w = String(kelime || '').toLowerCase().replace(/[^a-z]/g, '');
+  if (!w) return '';
+  let k = w
+    .replace(/^h/, '').replace(/([^cg])h/g, '$1')
+    .replace(/sch(?=[ei])/g, 'SK').replace(/sc(?=[ei])/g, 'X').replace(/sci(?=[aou])/g, 'X')
+    .replace(/ch(?=[ei])/g, 'K').replace(/gh(?=[ei])/g, 'G')
+    .replace(/ci(?=[aou])/g, 'C').replace(/c(?=[ei])/g, 'C')
+    .replace(/gi(?=[aou])/g, 'J').replace(/g(?=[ei])/g, 'J')
+    .replace(/gli/g, 'L').replace(/gn/g, 'N')
+    .replace(/qu/g, 'kw').replace(/q/g, 'k').replace(/c/g, 'k').replace(/x/g, 'ks')
+    .replace(/z/g, 'ts').replace(/y/g, 'i').replace(/j/g, 'i').replace(/w/g, 'v').replace(/k/g, 'k')
+    .replace(/([a-z])\1+/g, '$1')
+    .replace(/([A-Z])\1+/g, '$1');
+  return k.toLowerCase();
+};
+
+// Almanca okunuş anahtarı: sch → ş, ch → h, ei/ai → ay, ie → i, eu/äu → oy, v → f, w → v, z/tz → ts, sondaki b/d/g → p/t/k.
+// Örn. "zehn" / "tsen" aynı; "drei" / "drai" aynı; "Wasser" / "vasser" aynı.
+window.sesAnahtariDe = function(kelime) {
+  const w = String(kelime || '').toLowerCase().replace(/[^a-z]/g, '');
+  if (!w) return '';
+  let k = w
+    .replace(/tsch/g, 'C').replace(/sch/g, 'X').replace(/^sp/, 'Xp').replace(/^st/, 'Xt')
+    .replace(/chs/g, 'ks').replace(/ch/g, 'H').replace(/ck/g, 'k').replace(/ph/g, 'f').replace(/th/g, 't')
+    .replace(/qu/g, 'kv').replace(/tz/g, 'ts').replace(/z/g, 'ts').replace(/x/g, 'ks')
+    .replace(/ei|ai|ey|ay/g, 'A').replace(/ie/g, 'I').replace(/eu|au(?=e)/g, 'O').replace(/au/g, 'U')
+    .replace(/([aeiou])h(?![aeiou])/g, '$1').replace(/^h/, 'h')
+    .replace(/v/g, 'f').replace(/w/g, 'v').replace(/y/g, 'i')
+    .replace(/er$/, 'a').replace(/b$/, 'p').replace(/d$/, 't').replace(/g$/, 'k')
+    .replace(/([a-z])\1+/g, '$1');
+  return k.toLowerCase();
+};
+
+// Seçili dilin okunuş anahtarı
+window.sesAnahtari = function(kelime, dil) {
+  dil = dil || aktifDil();
+  if (dil === 'it') return window.sesAnahtariIt(kelime);
+  if (dil === 'de') return window.sesAnahtariDe(kelime);
+  return window.sesAnahtariEn(kelime);
+};
+
 // İki kelime arasındaki harf farkı (Levenshtein)
 window.harfFarki = function(a, b) {
   const m = a.length, n = b.length;
@@ -619,12 +810,15 @@ window.harfFarki = function(a, b) {
 
 // Söylenen kelime hedefe "yakın" mı? Kısa kelimede 1 harf (ilk harf aynı), orta uzunlukta
 // 2, uzun kelimede 3 harf farka izin verilir. Eş sesliler (HOMOPHONES) de kabul.
-window.yakinKelime = function(hedef, soylenen) {
+window.yakinKelime = function(hedef, soylenen, dil) {
   if (hedef === soylenen) return true;
-  const H = window.HOMOPHONES || {};
+  dil = dil || aktifDil();
+  const H = window.esSesliler(dil) || {};
   if ((H[hedef] && H[hedef].includes(soylenen)) || (H[soylenen] && H[soylenen].includes(hedef))) return true;
+  // Sayılar birbirine "benziyor" diye kabul edilmez: sessanta ≠ settanta, sixty ≠ sixteen, zehn ≠ zwei
+  if (sayiKelimesiMi(hedef, dil) && sayiKelimesiMi(soylenen, dil)) return false;
   // Okunuşları aynı ya da çok yakınsa kabul (kısa anahtarlarda birebir aynı olmalı)
-  const k1 = window.sesAnahtari(hedef), k2 = window.sesAnahtari(soylenen);
+  const k1 = window.sesAnahtari(hedef, dil), k2 = window.sesAnahtari(soylenen, dil);
   if (k1 && k1 === k2) return true;
   if (Math.min(k1.length, k2.length) >= 3 && window.harfFarki(k1, k2) <= 1) return true;
   // Uzunca kelimelerde okunuş 2 sesten fazla farklı değilse de kabul (benzer söyleyiş)
@@ -638,17 +832,72 @@ window.yakinKelime = function(hedef, soylenen) {
 
 // Konuşma kontrolü: hedefteki kelimelerin en az %60'ı yakın eşleşirse doğru (tek kelimede o kelime).
 // Cümlelerde bütün söyleyiş hedefe çok benziyorsa da kabul.
-window.isLenientMatch = function(target, spoken) {
-  const targetWords = window.normalizePhrase(target);
-  const spokenWords = window.normalizePhrase(spoken);
-  if (!targetWords.length || !spokenWords.length) return false;
-  const eslesen = targetWords.filter(t => spokenWords.some(s => window.yakinKelime(t, s))).length;
-  if (eslesen / targetWords.length >= 0.6) return true;
+window.isLenientMatch = function(target, spoken, dil, rakipler) {
+  dil = dil || aktifDil();
+  const targetWords = window.normalizePhrase(target, dil);
+  if (!targetWords.length) return false;
+  // Duyulan, bölümdeki BAŞKA bir kelimenin/cümlenin ta kendisiyse (ör. "Giallo" yerine "Bianco", "Blau" yerine "Braun")
+  // benzer de olsa kabul edilmez: kullanıcı başka bir şey söylemiştir.
+  const hedefBirlesik = targetWords.join(' ');
+  const R = rakipler || window.bolumRakipleri(dil);
+  // Saatli söyleyişin farklı yazılışları da denenir ("8:30" → "otto e mezza" / "halb neun" / "half past eight")
+  return window.konusmaVaryantlari(spoken, dil).some(v => {
+    const sw = window.normalizePhrase(v, dil), birlesik = sw.join(' ');
+    if (birlesik !== hedefBirlesik && R.has(birlesik) && !esSesliMi(targetWords, sw, dil)) return false;
+    return eslesiyorMu(targetWords, sw, dil);
+  });
+};
+// Tek kelimelik hedefle duyulan eş sesli mi (rakip kuralı eş seslileri engellemesin)
+function esSesliMi(tw, sw, dil) {
+  if (tw.length !== 1 || sw.length !== 1) return false;
+  const H = window.esSesliler(dil) || {};
+  return (H[tw[0]] || []).includes(sw[0]) || (H[sw[0]] || []).includes(tw[0]);
+}
+// Açık bölümdeki bütün kelime/cümleler (normalize edilmiş) — dil + bölüm başına önbellek
+const RAKIP_ONBELLEK = {};
+window.bolumRakipleri = function(dil) {
+  dil = dil || aktifDil();
+  try {
+    const id = window.gameState && window.gameState.chapterId;
+    const ch = id != null && window.CHAPTER_DATA && window.CHAPTER_DATA[id];
+    if (!ch) return new Set();
+    const anahtar = dil + '|' + id;
+    if (RAKIP_ONBELLEK[anahtar]) return RAKIP_ONBELLEK[anahtar];
+    const s = new Set();
+    for (const v of Object.values(ch.items || {})) {
+      if (!v) continue;
+      for (const t of [v.word, v.sentence]) if (typeof t === 'string') s.add(window.normalizePhrase(t, dil).join(' '));
+    }
+    return (RAKIP_ONBELLEK[anahtar] = s);
+  } catch (e) { return new Set(); }
+};
+// Hedefteki her sayı kelimesi (ör. "Sessanta", "Le sette", "halb neun") söylenende de olmalı
+// Saat söyleyişindeki belirleyici kelimeler de (sayılı hedefte): "e un quarto" ≠ "meno un quarto", "halb" ≠ "Viertel"
+const SAAT_KELIMELERI = { en: ['half', 'quarter', 'past', 'oclock'], it: ['mezza', 'mezzo', 'quarto', 'meno'], de: ['halb', 'viertel', 'nach', 'vor'] };
+function sayilarTamam(targetWords, spokenWords, dil) {
+  const sayili = targetWords.some(t => sayiKelimesiMi(t, dil));
+  if (!sayili) return true;
+  const saat = SAAT_KELIMELERI[dil] || [];
+  // Ayrık anlaşılan birleşik sayılar da ("venti uno" = ventuno, "ein und zwanzig" = einundzwanzig)
+  const adaylar = spokenWords.slice();
+  for (let i = 0; i < spokenWords.length; i++) {
+    for (let n = 2; n <= 3 && i + n <= spokenWords.length; n++) adaylar.push(spokenWords.slice(i, i + n).join(''));
+  }
+  return targetWords.filter(t => sayiKelimesiMi(t, dil) || saat.includes(t)).every(t => adaylar.some(s => window.yakinKelime(t, s, dil)));
+}
+function eslesiyorMu(targetWords, spokenWords, dil) {
+  if (!spokenWords.length) return false;
+  const eslesen = targetWords.filter(t => spokenWords.some(s => window.yakinKelime(t, s, dil))).length;
+  if (eslesen / targetWords.length >= 0.6) {
+    // Tek sayılı hedefte (ör. "Sessanta", "Le sette") sayı mutlaka doğru söylenmeli
+    return sayilarTamam(targetWords, spokenWords, dil);
+  }
+  if (!sayilarTamam(targetWords, spokenWords, dil)) return false;
   if (targetWords.length >= 2 && window.diceSimilarity(targetWords.join(' '), spokenWords.join(' ')) >= 0.65) return true;
-  // Kelimeler bitişik/ayrık anlaşıldıysa (ör. "icecream" / "ice cream") bütün olarak karşılaştır
+  // Kelimeler bitişik/ayrık anlaşıldıysa (ör. "icecream" / "ice cream", "trent anni" / "trentanni") bütün olarak karşılaştır
   const birlesikHedef = targetWords.join(''), birlesikSoylenen = spokenWords.join('');
   return birlesikHedef.length > 3 && window.harfFarki(birlesikHedef, birlesikSoylenen) <= Math.max(1, Math.floor(birlesikHedef.length / 5));
-};
+}
 
 window.diceSimilarity = function(a, b) {
   const makeTri = str => {
@@ -672,16 +921,11 @@ window.diceSimilarity = function(a, b) {
 };
 
 window.buildMismatchHint = function(target, spoken, suffix = '') {
-  const targetWords = window.normalizePhrase(target);
-  const spokenWords = window.normalizePhrase(spoken);
-  const spokenSet = new Set(spokenWords);
-  const missing = targetWords.filter(w => {
-    let matched = spokenSet.has(w);
-    if (!matched && window.HOMOPHONES[w]) {
-      matched = window.HOMOPHONES[w].some(h => spokenSet.has(h));
-    }
-    return !matched;
-  });
-  if (missing.length === 0) return `Heard: "${spoken}". ${suffix}`;
-  return `Heard: "${spoken}". Please say: ${missing.join(', ')}. ${suffix}`;
+  const dil = aktifDil();
+  const targetWords = window.normalizePhrase(target, dil);
+  const spokenWords = window.normalizePhrase(spoken, dil);
+  const missing = targetWords.filter(w => !spokenWords.some(s => window.yakinKelime(w, s, dil)));
+  const Y = ({ it: ['Ho sentito', 'Di\''], de: ['Gehört', 'Sag'] })[dil] || ['Heard', 'Please say'];
+  if (missing.length === 0) return `${Y[0]}: "${spoken}". ${suffix}`;
+  return `${Y[0]}: "${spoken}". ${Y[1]}: ${missing.join(', ')}. ${suffix}`;
 };

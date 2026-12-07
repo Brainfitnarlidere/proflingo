@@ -222,6 +222,16 @@ window.renderParagrafSoru = function(q) {
 // Hedef kelimeler ile duyulan kelimeleri sırayla eşler: her hedef kelime için duyulanlarda,
 // bir önceki eşleşmenin ilerisinde yakın bir kelime aranır (atlanan/yanlış kelime eşleşmez).
 window.paragrafEsle = function(hedefKelimeler, duyulan) {
+  // Saatli söyleyişin farklı yazılışları da denenir ("um 7:30" → "um halb acht"); en çok eşleşen alınır
+  const varyantlar = window.konusmaVaryantlari ? window.konusmaVaryantlari(duyulan || '') : [duyulan || ''];
+  let enIyi = null;
+  for (const v of varyantlar) {
+    const e = tekEsle(hedefKelimeler, v);
+    if (!enIyi || e.filter(Boolean).length > enIyi.filter(Boolean).length) enIyi = e;
+  }
+  return enIyi;
+};
+function tekEsle(hedefKelimeler, duyulan) {
   const soylenen = window.normalizePhrase(duyulan || '');
   const sonuc = [];
   let j = 0;
@@ -235,7 +245,7 @@ window.paragrafEsle = function(hedefKelimeler, duyulan) {
     if (bulundu >= 0) { sonuc.push(true); j = bulundu + 1; } else sonuc.push(false);
   });
   return sonuc;
-};
+}
 
 // Tek seferlik dinleme. araSonuc(metin) konuşurken, bitti(tahminler) en sonda çağrılır.
 // Uygulamanın tek tanıyıcısı (window._taniyici) kullanılır; Safari'de her seferinde yenisi.
