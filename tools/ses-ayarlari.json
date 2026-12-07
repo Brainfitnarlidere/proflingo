@@ -48,32 +48,116 @@
       "dil": "en"
     },
     "She often reads books.": {
-      "metin": "She often reads books.",
-      "not": "Higgsfield kopya ses (often doğru okunuşu)"
+      "metin": "She offen reads books.",
+      "not": "Higgsfield kopya ses (often = ofın, t okunmaz; Berker 2026-12-07)"
     },
     "Find Often": {
-      "metin": "Find Often",
-      "not": "Higgsfield kopya ses (often doğru okunuşu)"
+      "metin": "Find... Offen.",
+      "not": "Higgsfield kopya ses (often = ofın, t okunmaz; Berker 2026-12-07)"
     },
     "Find She often reads books.": {
-      "metin": "Find She often reads books.",
-      "not": "Higgsfield kopya ses (often doğru okunuşu)"
+      "metin": "Find She offen reads books.",
+      "not": "Higgsfield kopya ses (often = ofın, t okunmaz; Berker 2026-12-07)"
     },
     "How often does Tom swim?": {
-      "metin": "How often does Tom swim?",
-      "not": "Higgsfield kopya ses (often doğru okunuşu)"
+      "metin": "How offen does Tom swim?",
+      "not": "Higgsfield kopya ses (often = ofın, t okunmaz; Berker 2026-12-07)"
     },
     "How often?": {
-      "metin": "How often?",
-      "not": "Higgsfield kopya ses (often doğru okunuşu)"
+      "metin": "How offen?",
+      "not": "Higgsfield kopya ses (often = ofın, t okunmaz; Berker 2026-12-07)"
     },
     "often": {
-      "metin": "often",
-      "not": "Higgsfield kopya ses (often doğru okunuşu)"
+      "metin": "offen",
+      "not": "Higgsfield kopya ses (often = ofın, t okunmaz; Berker 2026-12-07)"
     },
     "Often": {
-      "metin": "Often.",
-      "not": "Higgsfield kopya ses (often doğru okunuşu)"
+      "metin": "Offen.",
+      "not": "Higgsfield kopya ses (often = ofın, t okunmaz; Berker 2026-12-07)"
+    },
+    "Hat": {
+      "metin": "Hat.",
+      "not": "Higgsfield kopya ses (Berker 2026-12-06 yeniden okuma)"
+    },
+    "Find Hat": {
+      "metin": "Find Hat",
+      "not": "Higgsfield kopya ses (Berker 2026-12-06 yeniden okuma)"
+    },
+    "Leg": {
+      "metin": "Leg.",
+      "not": "Higgsfield kopya ses (Berker 2026-12-06 yeniden okuma)"
+    },
+    "Find Leg": {
+      "metin": "Find Leg",
+      "not": "Higgsfield kopya ses (Berker 2026-12-06 yeniden okuma)"
+    },
+    "Egg": {
+      "metin": "Egg.",
+      "not": "Higgsfield kopya ses (Berker 2026-12-06 yeniden okuma)"
+    },
+    "Find Egg": {
+      "metin": "Find Egg",
+      "not": "Higgsfield kopya ses (Berker 2026-12-06 yeniden okuma)"
+    },
+    "Door": {
+      "metin": "Door.",
+      "not": "Higgsfield kopya ses (Berker 2026-12-06 yeniden okuma)"
+    },
+    "Find Door": {
+      "metin": "Find Door",
+      "not": "Higgsfield kopya ses (Berker 2026-12-06 yeniden okuma)"
+    },
+    "Restaurant": {
+      "metin": "Restaurant.",
+      "not": "Higgsfield kopya ses (Berker 2026-12-06 yeniden okuma)"
+    },
+    "Find Restaurant": {
+      "metin": "Find Restaurant",
+      "not": "Higgsfield kopya ses (Berker 2026-12-06 yeniden okuma)"
+    },
+    "Old": {
+      "metin": "Old.",
+      "not": "Higgsfield kopya ses (Berker 2026-12-06 yeniden okuma)"
+    },
+    "Find Old": {
+      "metin": "Find Old",
+      "not": "Higgsfield kopya ses (Berker 2026-12-06 yeniden okuma)"
+    },
+    "Snowy": {
+      "metin": "Snowy.",
+      "not": "Higgsfield kopya ses (Berker 2026-12-06 yeniden okuma)"
+    },
+    "Find Snowy": {
+      "metin": "Find Snowy",
+      "not": "Higgsfield kopya ses (Berker 2026-12-06 yeniden okuma)"
+    },
+    "Sea": {
+      "metin": "Sea.",
+      "not": "Higgsfield kopya ses (Berker 2026-12-06 yeniden okuma)"
+    },
+    "Find Sea": {
+      "metin": "Find Sea",
+      "not": "Higgsfield kopya ses (Berker 2026-12-06 yeniden okuma)"
+    },
+    "Cash": {
+      "metin": "Cash.",
+      "not": "Higgsfield kopya ses (Berker 2026-12-07)"
+    },
+    "Find Cash": {
+      "metin": "Find... Cash.",
+      "not": "Higgsfield kopya ses (Berker 2026-12-07)"
+    },
+    "Stomachache": {
+      "metin": "Stummuck ake.",
+      "not": "Higgsfield kopya ses (Berker 2026-12-07) stomakeyk"
+    },
+    "Find Stomachache": {
+      "metin": "Find... Stummuck ake.",
+      "not": "Higgsfield kopya ses (Berker 2026-12-07) stomakeyk"
+    },
+    "I have a stomachache.": {
+      "metin": "I have a stummuck ake.",
+      "not": "Higgsfield kopya ses (Berker 2026-12-07) stomakeyk"
     }
   }
 }

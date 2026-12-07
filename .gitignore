@@ -4,3 +4,6 @@
 node_modules/
 .DS_Store
 test-results/
+
+# Yerel bölüm inceleme sayfası ve kısayol klasörleri (siteye gitmez)
+bolum-inceleme/

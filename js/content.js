@@ -632,7 +632,7 @@ window.CHAPTER_DATA = {
       father_cooks: { word: 'Father cooks dinner', sentence: 'Father cooks dinner', image: 'images/family/father_cooking.webp' },
       sister_smiles: { word: 'Sister smiles happily', sentence: 'Sister smiles happily', image: 'images/family/sister_smiles.webp' },
       baby_happy: { word: 'The baby is happy', sentence: 'The baby is happy', image: 'images/family/family_baby_1773076057187.webp' },
-      grandpa_reads: { word: 'Grandfather reads a book', sentence: 'Grandfather reads a book', image: 'images/family/family_grandfather_1773076117483.webp' },
+      grandpa_reads: { word: 'Grandfather reads a book', sentence: 'Grandfather reads a book', image: 'images/custom/ch19_grandpa_reads.webp' },
       family_park: { word: 'The family plays in the park', sentence: 'The family plays in the park', image: 'images/places/park.webp' }
     },
     batches: [
