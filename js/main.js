@@ -253,6 +253,53 @@ window.initEvents = function() {
       not.textContent = istenen ? 'Kampanya e-postalarına izin verdiniz.' : 'Kampanya e-postaları kapatıldı.';
       window.show(not);
     }
+    if (!res.error && window.kampanyaTarihiYaz) window.kampanyaTarihiYaz(istenen, new Date().toISOString());
+  });
+
+  // Profil menüsü
+  on('btn-menu-bilgiler', 'click', () => window.drawerPaneliAc('bilgiler'));
+  on('btn-menu-sifre', 'click', () => window.drawerPaneliAc('sifre'));
+  on('btn-menu-onaylar', 'click', () => window.drawerPaneliAc('onaylar'));
+  on('btn-drawer-geri', 'click', () => window.drawerPaneliAc('ana'));
+
+  const profilMesaj = (id, metin, basarili) => {
+    const el = window.$(id);
+    if (!el) return;
+    el.textContent = metin;
+    el.classList.toggle('basarili', !!basarili);
+    window.show(el);
+  };
+
+  const profilTel = window.$('profil-telefon');
+  if (profilTel) {
+    profilTel.addEventListener('focus', () => { if (!profilTel.value) profilTel.value = '05'; });
+    profilTel.addEventListener('input', () => {
+      let v = profilTel.value.replace(/\D/g, '');
+      if (v && !v.startsWith('05')) v = '05' + v;
+      profilTel.value = window.telefonBicimle(v);
+    });
+    profilTel.addEventListener('blur', () => { if (profilTel.value === '05') profilTel.value = ''; });
+  }
+
+  on('btn-profil-kaydet', 'click', async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    const res = await window.profilBilgileriniKaydet(window.$('profil-ad').value, window.$('profil-telefon').value);
+    btn.disabled = false;
+    if (res.error) return profilMesaj('profil-bilgi-mesaj', res.error);
+    if (res.user && window.updateUserUI) window.updateUserUI(res.user);
+    profilMesaj('profil-bilgi-mesaj', 'Bilgileriniz kaydedildi. ✅', true);
+  });
+
+  on('btn-profil-sifre', 'click', async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    const res = await window.profilSifreDegistir(
+      window.$('profil-sifre-mevcut').value, window.$('profil-sifre-yeni').value, window.$('profil-sifre-tekrar').value);
+    btn.disabled = false;
+    if (res.error) return profilMesaj('profil-sifre-mesaj', res.error);
+    ['profil-sifre-mevcut', 'profil-sifre-yeni', 'profil-sifre-tekrar'].forEach(id => { window.$(id).value = ''; });
+    profilMesaj('profil-sifre-mesaj', 'Şifreniz değiştirildi. ✅', true);
   });
   on('btn-close-drawer', 'click', window.closeDrawer);
   on('drawer-overlay', 'click', window.closeDrawer);

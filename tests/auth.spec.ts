@@ -405,9 +405,11 @@ test.describe('Giriş ve kayıt', () => {
     expect(m.kampanya_onay_kaynagi).toBe('kayit_formu');
     expect(m.kampanya_metin_surumu).toBe('2026-11-29');
 
-    // Ana sayfada izin isteyen bir şey çıkmaz; profil çekmecesindeki anahtar kapalı görünür
+    // Ana sayfada izin isteyen bir şey çıkmaz; anahtar profilde açıkta değil, Onaylarım menüsünde
     await page.evaluate(() => (window as any).openDrawer());
     const anahtar = page.locator('#drawer-kampanya');
+    await expect(anahtar).toBeHidden();
+    await page.click('#btn-menu-onaylar');
     await expect(anahtar).toBeVisible();
     await expect(anahtar).not.toBeChecked();
 
@@ -436,6 +438,86 @@ test.describe('Giriş ve kayıt', () => {
     expect(m.kampanya_eposta).toBe(true);
     expect(Date.parse(m.kampanya_onay_tarihi)).toBeGreaterThan(Date.now() - 60000);
     await page.evaluate(() => (window as any).openDrawer());
+    await page.click('#btn-menu-onaylar');
     await expect(page.locator('#drawer-kampanya')).toBeChecked();
+    await expect(page.locator('#kampanya-onay-tarih')).toContainText('İzin verildi');
+  });
+
+  test('profil menüsü: kişisel bilgiler, şifre değiştirme, onaylarım', async ({ page }) => {
+    const app = await setupApp(page, { confirm: false });
+    await register(page);
+    await expect(page.locator('#screen-home')).toBeVisible();
+    await page.evaluate(() => (window as any).openDrawer());
+    await expect(page.locator('#drawer-baslik')).toHaveText('Profil');
+    await expect(page.locator('.drawer-menu-btn')).toHaveText([/Kişisel Bilgilerim/, /Şifre Değiştir/, /Onaylarım/]);
+
+    // 1) Kişisel bilgiler
+    await page.click('#btn-menu-bilgiler');
+    await expect(page.locator('#drawer-baslik')).toHaveText('Kişisel Bilgilerim');
+    await expect(page.locator('#drawer-ana')).toBeHidden();
+    await expect(page.locator('#profil-ad')).toHaveValue('Test Kişi');
+    await expect(page.locator('#profil-eposta')).toHaveValue('test@example.com');
+    await expect(page.locator('#profil-telefon')).toHaveValue('0555 111 22 33');
+    await page.fill('#profil-ad', '');
+    await page.click('#btn-profil-kaydet');
+    await expect(page.locator('#profil-bilgi-mesaj')).toContainText('zorunlu');
+    await page.fill('#profil-ad', 'Yeni Ad');
+    await page.fill('#profil-telefon', '');
+    await page.click('#btn-profil-kaydet');
+    await expect(page.locator('#profil-bilgi-mesaj')).toContainText('kaydedildi');
+    const prof = await serverProfile(page);
+    expect(prof.name).toBe('Yeni Ad');
+    expect(prof.phone).toBeNull();
+    await page.click('#btn-drawer-geri');
+    await expect(page.locator('#drawer-name')).toHaveText('Yeni Ad');
+
+    // 2) Şifre değiştir
+    await page.click('#btn-menu-sifre');
+    await page.fill('#profil-sifre-mevcut', 'Yanlis1!');
+    await page.fill('#profil-sifre-yeni', 'Yepyeni2?');
+    await page.fill('#profil-sifre-tekrar', 'Yepyeni2?');
+    await page.click('#btn-profil-sifre');
+    await expect(page.locator('#profil-sifre-mesaj')).toContainText('hatalı');
+    await page.fill('#profil-sifre-mevcut', 'Secret1!');
+    await page.fill('#profil-sifre-yeni', 'zayifsifre');
+    await page.fill('#profil-sifre-tekrar', 'zayifsifre');
+    await page.click('#btn-profil-sifre');
+    await expect(page.locator('#profil-sifre-mesaj')).toBeVisible();
+    await expect(page.locator('#profil-sifre-mesaj')).not.toContainText('değiştirildi');
+    await page.fill('#profil-sifre-yeni', 'Yepyeni2?');
+    await page.fill('#profil-sifre-tekrar', 'Yepyeni3?');
+    await page.click('#btn-profil-sifre');
+    await expect(page.locator('#profil-sifre-mesaj')).toContainText('aynı değil');
+    await page.fill('#profil-sifre-tekrar', 'Yepyeni2?');
+    await page.click('#btn-profil-sifre');
+    await expect(page.locator('#profil-sifre-mesaj')).toContainText('değiştirildi');
+    expect(await page.evaluate(() => Object.values((window as any).__FAKE.users)[0].password)).toBe('Yepyeni2?');
+    await page.click('#btn-drawer-geri');
+
+    // 3) Onaylarım: zorunlular işaretli ve kilitli, kampanya açılıp kapanır
+    await page.click('#btn-menu-onaylar');
+    const zorunlu = page.locator('#onay-listesi input[type=checkbox]');
+    await expect(zorunlu).toHaveCount(4);
+    await expect(page.locator('#onay-listesi')).toContainText('Kullanım Koşulları');
+    await expect(page.locator('#onay-listesi')).toContainText('KVKK Aydınlatma Metni');
+    await expect(page.locator('#onay-listesi')).toContainText('Çerez Politikası');
+    for (let i = 0; i < 4; i++) {
+      await expect(zorunlu.nth(i)).toBeChecked();
+      await expect(zorunlu.nth(i)).toBeDisabled();
+    }
+    await zorunlu.first().click({ force: true });
+    await expect(zorunlu.first()).toBeChecked();
+    await expect(page.locator('#drawer-kampanya')).not.toBeChecked();
+    await page.click('#drawer-kampanya');
+    await expect(page.locator('#kampanya-onay-tarih')).toContainText('İzin verildi');
+    await page.click('#drawer-kampanya');
+    await expect(page.locator('#kampanya-onay-tarih')).toContainText('Kapatıldı');
+
+    // Kapatıp açınca ana profil görünümüne döner
+    await page.click('#btn-close-drawer');
+    await page.evaluate(() => (window as any).openDrawer());
+    await expect(page.locator('#drawer-ana')).toBeVisible();
+    await expect(page.locator('#drawer-onaylar')).toBeHidden();
+    expect(app.errors).toEqual([]);
   });
 });

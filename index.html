@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=c6022c2f">
+  <link rel="stylesheet" href="css/style.css?v=d5910a3b">
   <script src="js/ceviri-kur.js?v=42e7b44b" defer></script>
   <script src="js/content_it.js?v=c4d7a4a0" defer></script>
   <script src="js/content_de.js?v=ce936b41" defer></script>
@@ -701,10 +701,12 @@
     <div id="drawer-overlay" class="drawer-overlay hidden"></div>
     <div id="profile-drawer" class="profile-drawer hidden">
       <div class="drawer-top">
-        <button id="btn-close-drawer" class="btn-icon">✕</button>
-        <h3>Profil</h3>
+        <button id="btn-drawer-geri" class="btn-icon hidden" type="button" aria-label="Geri">←</button>
+        <h3 id="drawer-baslik">Profil</h3>
+        <button id="btn-close-drawer" class="btn-icon drawer-kapat" type="button" aria-label="Kapat">✕</button>
       </div>
       <div class="drawer-body">
+       <div id="drawer-ana" class="drawer-panel">
         <div class="drawer-avatar-wrap">
           <div class="drawer-avatar"><span id="drawer-initial">?</span></div>
           <p id="drawer-name" class="drawer-user-name">Kullanıcı</p>
@@ -716,15 +718,72 @@
           <div class="ds"><span>❤️</span><strong id="d-hearts">5</strong><small>Can</small></div>
         </div>
         <button id="btn-open-market" class="btn btn-primary btn-full" style="margin-bottom: 0.5rem;">Markete Git 🛒</button>
+        <nav class="drawer-menu" aria-label="Hesap ayarları">
+          <button id="btn-menu-bilgiler" class="drawer-menu-btn" type="button"><span class="dm-ikon">👤</span><span class="dm-yazi">Kişisel Bilgilerim</span><span class="dm-ok">›</span></button>
+          <button id="btn-menu-sifre" class="drawer-menu-btn" type="button"><span class="dm-ikon">🔒</span><span class="dm-yazi">Şifre Değiştir</span><span class="dm-ok">›</span></button>
+          <button id="btn-menu-onaylar" class="drawer-menu-btn" type="button"><span class="dm-ikon">✅</span><span class="dm-yazi">Onaylarım</span><span class="dm-ok">›</span></button>
+        </nav>
         <button id="btn-logout" class="btn btn-secondary btn-full">Çıkış Yap 👋</button>
-        <label class="drawer-kampanya" for="drawer-kampanya">
-          <span>Kampanya e-postaları</span>
-          <input type="checkbox" id="drawer-kampanya" role="switch">
-        </label>
-        <p id="drawer-kampanya-not" class="drawer-kampanya-not hidden"></p>
         <p class="drawer-iletisim" style="margin-top:1rem;font-size:0.8rem;color:var(--text2);text-align:center;">İletişim: <a href="mailto:proflingo.com@gmail.com">proflingo.com@gmail.com</a></p>
         <p class="drawer-muzik" style="margin-top:1rem;font-size:0.7rem;color:var(--text2);text-align:center;line-height:1.4;">Müzik: "Autumn Sunset", Jason Shaw (<a href="https://audionautix.com" target="_blank" rel="noopener">audionautix.com</a>), <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a></p>
-    </div><!-- /drawers -->
+       </div><!-- /drawer-ana -->
+
+       <!-- Kişisel bilgiler -->
+       <div id="drawer-bilgiler" class="drawer-panel hidden">
+         <div class="field">
+           <label for="profil-ad">Adınız Soyadınız</label>
+           <input type="text" id="profil-ad" autocomplete="name" maxlength="80">
+         </div>
+         <div class="field">
+           <label for="profil-eposta">E-posta Adresiniz</label>
+           <input type="email" id="profil-eposta" readonly class="salt-okunur">
+           <p class="form-note">E-posta adresinizi değiştirmek için <a href="mailto:proflingo.com@gmail.com">proflingo.com@gmail.com</a> adresine yazın.</p>
+         </div>
+         <div class="field">
+           <label for="profil-telefon">Telefon Numaranız (isteğe bağlı)</label>
+           <input type="tel" id="profil-telefon" placeholder="05XX XXX XX XX" autocomplete="tel">
+         </div>
+         <p id="profil-bilgi-mesaj" class="form-error hidden"></p>
+         <button id="btn-profil-kaydet" class="btn btn-primary btn-full" type="button">Kaydet</button>
+       </div>
+
+       <!-- Şifre değiştir -->
+       <div id="drawer-sifre" class="drawer-panel hidden">
+         <div class="field">
+           <label for="profil-sifre-mevcut">Mevcut Şifreniz</label>
+           <div class="input-wrap">
+             <input type="password" id="profil-sifre-mevcut" autocomplete="current-password">
+             <button class="toggle-pw" data-target="profil-sifre-mevcut" type="button" aria-label="Şifreyi göster"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+           </div>
+         </div>
+         <div class="field">
+           <label for="profil-sifre-yeni">Yeni Şifreniz</label>
+           <div class="input-wrap">
+             <input type="password" id="profil-sifre-yeni" autocomplete="new-password">
+             <button class="toggle-pw" data-target="profil-sifre-yeni" type="button" aria-label="Şifreyi göster"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+           </div>
+           <p class="form-note sifre-ipucu">En az 8 karakter. En az bir büyük harf, bir küçük harf, bir rakam ve bir noktalama işareti (! @ # $ % &amp; * . - _ gibi) içermeli. Türkçe harf ve boşluk kullanmayın.</p>
+         </div>
+         <div class="field">
+           <label for="profil-sifre-tekrar">Yeni Şifreniz (tekrar)</label>
+           <input type="password" id="profil-sifre-tekrar" autocomplete="new-password">
+         </div>
+         <p id="profil-sifre-mesaj" class="form-error hidden"></p>
+         <button id="btn-profil-sifre" class="btn btn-primary btn-full" type="button">Şifreyi Değiştir</button>
+       </div>
+
+       <!-- Onaylarım -->
+       <div id="drawer-onaylar" class="drawer-panel hidden">
+         <p class="form-note">Kayıt olurken okuyup kabul ettiğiniz metinler. Zorunlu onaylar hesabınız açık olduğu sürece geçerlidir ve buradan kaldırılamaz.</p>
+         <ul id="onay-listesi" class="onay-listesi"></ul>
+         <label class="drawer-kampanya" for="drawer-kampanya">
+           <span class="onay-metin"><span>Kampanya e-postaları</span><small id="kampanya-onay-tarih" class="onay-tarih"></small><a href="acik-riza.html" target="_blank" rel="noopener" class="onay-link">Açık Rıza ve Onay Metni</a></span>
+           <input type="checkbox" id="drawer-kampanya" role="switch">
+         </label>
+         <p id="drawer-kampanya-not" class="drawer-kampanya-not hidden"></p>
+         <p class="form-note">Kampanya e-postası iznini istediğiniz zaman açıp kapatabilirsiniz. Hesabınızı silmek isterseniz <a href="mailto:proflingo.com@gmail.com">proflingo.com@gmail.com</a> adresine yazın.</p>
+       </div>
+    </div><!-- /drawers (drawer-body; altbilgi bilerek profil çekmecesinin içinde kalır) -->
 
     <footer class="app-footer">
       <div class="footer-links">
@@ -744,8 +803,8 @@
   <script src="js/ses-kayitlari.js?v=b5452ea7"></script>
   <script src="js/speech.js?v=94ccdd22"></script>
   <script src="js/oturum.js?v=4b043f3e"></script>
-  <script src="js/auth.js?v=1d174eb9"></script>
-  <script src="js/ui.js?v=9479eeb0"></script>
+  <script src="js/auth.js?v=64c1779a"></script>
+  <script src="js/ui.js?v=1442c6be"></script>
   <script src="js/game/core.js?v=adb88124"></script>
   <script src="js/game/questions.js?v=49a80df7"></script>
   <script src="js/game/quiz.js?v=6dcd4764"></script>
@@ -757,8 +816,8 @@
   <script src="js/game/karisik-tekrar.js?v=2221949f"></script>
   <script src="js/game/winner-mode.js?v=c7bb9883"></script>
   <script src="js/dokunmatik-surukle.js?v=cdd8ad84"></script>
-  <script src="js/main.js?v=902141e8"></script>
-  <script src="js/geri-tusu.js?v=64c181ff"></script>
+  <script src="js/main.js?v=9aedd672"></script>
+  <script src="js/geri-tusu.js?v=8075c5bb"></script>
 
   <script>
     // Global error handler

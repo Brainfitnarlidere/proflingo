@@ -397,3 +397,71 @@ window.kampanyaAnahtariniYenile = async function() {
     kutu.checked = md.kampanya_eposta === true;
   } catch (e) {}
 };
+
+// ── Profil menüsü (2026-12-07): kişisel bilgiler, şifre değiştirme, onaylarım ──
+
+// Oturumdaki kullanıcının Supabase bilgisi (user_metadata dahil)
+async function oturumKullanicisi() {
+  try {
+    const { data } = await window.supabase.auth.getSession();
+    return (data && data.session && data.session.user) || null;
+  } catch (e) { return null; }
+}
+
+// Ad soyad ve telefon: profiles satırı (izinli sütunlar: name, phone) + user_metadata
+window.profilBilgileriniKaydet = async function(ad, telefonGirdi) {
+  ad = String(ad || '').trim().replace(/\s+/g, ' ');
+  if (!ad) return { error: 'Ad Soyad zorunludur.' };
+  if (ad.length > 80) return { error: 'Ad Soyad en fazla 80 karakter olabilir.' };
+  let telefon = String(telefonGirdi || '').replace(/\D/g, '');
+  if (telefon === '05') telefon = '';
+  if (telefon && telefon.length !== 11) return { error: 'Telefon numarası 05XX XXX XX XX biçiminde olmalı ya da boş bırakılmalı.' };
+  const authUser = await oturumKullanicisi();
+  if (!authUser) return { error: 'Oturumunuz kapanmış. Lütfen tekrar giriş yapın.' };
+  try {
+    const { error } = await window.supabase.from('profiles')
+      .update({ name: ad, phone: telefon || null }).eq('id', authUser.id);
+    if (error) return { error: 'Kaydedilemedi, lütfen tekrar deneyin.' };
+    await window.supabase.auth.updateUser({ data: { full_name: ad, phone: telefon || null } });
+  } catch (e) {
+    return { error: 'Kaydedilemedi, lütfen tekrar deneyin.' };
+  }
+  const user = window.getCurrentUser && window.getCurrentUser();
+  if (user) { user.name = ad; user.phone = telefon; window.saveCurrentUser(user); }
+  return { ok: true, user };
+};
+
+// Giriş yapmış kullanıcı şifresini değiştirir: önce mevcut şifre doğrulanır,
+// yeni şifre kayıttaki kurala (sifreKontrol) ve son-3-şifre kuralına uymalı.
+window.profilSifreDegistir = async function(mevcut, yeni, tekrar) {
+  mevcut = String(mevcut || ''); yeni = String(yeni || ''); tekrar = String(tekrar || '');
+  if (!mevcut) return { error: 'Mevcut şifrenizi girin.' };
+  const kuralHata = sifreKontrol(yeni);
+  if (kuralHata) return { error: kuralHata };
+  if (yeni !== tekrar) return { error: 'Yeni şifreler birbiriyle aynı değil.' };
+  const ESKI_SIFRE = 'Bu şifreyi son 3 şifrenizden birinde kullandınız. Lütfen farklı bir şifre seçin.';
+  if (yeni === mevcut) return { error: ESKI_SIFRE };
+  const authUser = await oturumKullanicisi();
+  if (!authUser || !authUser.email) return { error: 'Oturumunuz kapanmış. Lütfen tekrar giriş yapın.' };
+  const giris = await window.supabase.auth.signInWithPassword({ email: authUser.email, password: mevcut });
+  if (giris.error) return { error: 'Mevcut şifreniz hatalı.' };
+  if (await sifreDahaOnceKullanildi(yeni)) return { error: ESKI_SIFRE };
+  const { error } = await window.supabase.auth.updateUser({ password: yeni, data: { sifre_kurali: SIFRE_KURAL_SURUMU } });
+  if (error) {
+    if (/different from the old|same.*password/i.test(error.message || '')) return { error: ESKI_SIFRE };
+    return { error: trError(error) };
+  }
+  return { ok: true };
+};
+
+// Onaylarım ekranı için kayıtta/profilde verilen onaylar (sadece okunur)
+window.onaylariGetir = async function() {
+  const authUser = await oturumKullanicisi();
+  const md = (authUser && authUser.user_metadata) || {};
+  return {
+    kayitTarihi: md.kvkk_accepted_at || (authUser && authUser.created_at) || null,
+    kampanya: md.kampanya_eposta === true,
+    kampanyaOnayTarihi: md.kampanya_onay_tarihi || null,
+    kampanyaRetTarihi: md.kampanya_ret_tarihi || null
+  };
+};

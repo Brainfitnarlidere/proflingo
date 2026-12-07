@@ -119,7 +119,10 @@
   const ALISTIRMA = ['learn', 'quiz', 'transition', 'winner-mode', 'memory', 'fever', 'mystery', 'falling', 'roadtrip', 'dressup'];
   function menuAcikKapat() {
     const cekmece = document.getElementById('profile-drawer');
-    if (cekmece && !cekmece.classList.contains('hidden')) { window.closeDrawer && window.closeDrawer(); return true; }
+    if (cekmece && !cekmece.classList.contains('hidden')) {
+      if (window.drawerPanelinde && window.drawerPanelinde()) { window.drawerPaneliAc('ana'); return true; } // alt menüden profile dön
+      window.closeDrawer && window.closeDrawer(); return true;
+    }
     const dilMenu = document.getElementById('lang-menu');
     if (dilMenu && !dilMenu.classList.contains('hidden')) { dilMenu.classList.add('hidden'); return true; }
     return false;

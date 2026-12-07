@@ -504,10 +504,92 @@ window.openDrawer = function() {
   if (d) {
     d.classList.add('open');
     d.classList.remove('hidden');
-    const not = window.$('drawer-kampanya-not');
-    if (not) window.hide(not);
-    if (window.kampanyaAnahtariniYenile) window.kampanyaAnahtariniYenile();
+    window.drawerPaneliAc('ana');
   }
+};
+
+// Profil çekmecesi menüsü: ana görünüm + Kişisel Bilgilerim / Şifre Değiştir / Onaylarım
+const DRAWER_PANELLER = { ana: 'Profil', bilgiler: 'Kişisel Bilgilerim', sifre: 'Şifre Değiştir', onaylar: 'Onaylarım' };
+window.drawerPaneliAc = function(ad) {
+  if (!DRAWER_PANELLER[ad]) ad = 'ana';
+  Object.keys(DRAWER_PANELLER).forEach(k => {
+    const el = window.$('drawer-' + k);
+    if (el) (k === ad ? window.show : window.hide)(el);
+  });
+  const baslik = window.$('drawer-baslik');
+  if (baslik) baslik.textContent = DRAWER_PANELLER[ad];
+  const geri = window.$('btn-drawer-geri');
+  if (geri) (ad === 'ana' ? window.hide : window.show)(geri);
+  document.querySelectorAll('#profile-drawer .form-error, #drawer-kampanya-not').forEach(el => {
+    window.hide(el); el.classList.remove('basarili');
+  });
+  const govde = document.querySelector('#profile-drawer .drawer-body');
+  if (govde) govde.scrollTop = 0;
+  if (ad === 'bilgiler') {
+    const u = (window.getCurrentUser && window.getCurrentUser()) || {};
+    if (window.$('profil-ad')) window.$('profil-ad').value = u.name && u.name !== 'Kullanıcı' ? u.name : '';
+    if (window.$('profil-eposta')) window.$('profil-eposta').value = u.email || '';
+    if (window.$('profil-telefon')) window.$('profil-telefon').value = window.telefonBicimle(u.phone || '');
+  } else if (ad === 'sifre') {
+    ['profil-sifre-mevcut', 'profil-sifre-yeni', 'profil-sifre-tekrar'].forEach(id => {
+      const el = window.$(id); if (el) { el.value = ''; el.type = 'password'; }
+    });
+  } else if (ad === 'onaylar') {
+    window.onaylariGoster();
+  }
+};
+window.drawerPanelinde = function() {
+  const ana = window.$('drawer-ana');
+  return !!(ana && ana.classList.contains('hidden'));
+};
+
+// 05XXXXXXXXX → 05XX XXX XX XX
+window.telefonBicimle = function(deger) {
+  const r = String(deger || '').replace(/\D/g, '').substring(0, 11);
+  let f = '';
+  for (let i = 0; i < r.length; i++) { if (i === 4 || i === 7 || i === 9) f += ' '; f += r[i]; }
+  return f;
+};
+
+function onayTarihi(iso) {
+  if (!iso) return '';
+  const t = new Date(iso);
+  if (isNaN(t)) return '';
+  return t.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+// Zorunlu onaylar işaretli ve kilitli; kampanya e-postası açılıp kapatılabilir
+window.onaylariGoster = async function() {
+  const liste = window.$('onay-listesi');
+  const o = window.onaylariGetir ? await window.onaylariGetir() : {};
+  const tarih = onayTarihi(o.kayitTarihi);
+  const alt = tarih ? `Kayıt olurken kabul edildi · ${tarih}` : 'Kayıt olurken kabul edildi';
+  const satirlar = [
+    { ad: 'Kullanım Koşulları', link: 'kullanim-kosullari.html', alt },
+    { ad: 'KVKK Aydınlatma Metni', link: 'kvkk.html', alt: tarih ? `Kayıt olurken okundu ve anlaşıldı · ${tarih}` : 'Kayıt olurken okundu ve anlaşıldı' },
+    { ad: 'Gizlilik Politikası', link: 'gizlilik.html', alt: 'Kayıt olurken bilgilendirildi' },
+    { ad: 'Çerez Politikası', link: 'cerez.html', alt: 'Sadece zorunlu çerezler kullanılır' }
+  ];
+  if (liste) {
+    liste.innerHTML = satirlar.map((s, i) => `
+      <li class="onay-satir">
+        <input type="checkbox" id="onay-zorunlu-${i}" checked disabled aria-label="${s.ad}: onaylandı, kaldırılamaz">
+        <span class="onay-metin">
+          <a href="${s.link}" target="_blank" rel="noopener" class="onay-link">${s.ad}</a>
+          <small class="onay-tarih">${s.alt}</small>
+        </span>
+        <span class="onay-kilit" title="Zorunlu onay, kaldırılamaz" aria-hidden="true">🔒</span>
+      </li>`).join('');
+  }
+  const kutu = window.$('drawer-kampanya');
+  if (kutu) kutu.checked = !!o.kampanya;
+  window.kampanyaTarihiYaz(o.kampanya, o.kampanya ? o.kampanyaOnayTarihi : o.kampanyaRetTarihi);
+};
+window.kampanyaTarihiYaz = function(acik, iso) {
+  const el = window.$('kampanya-onay-tarih');
+  if (!el) return;
+  const t = onayTarihi(iso);
+  el.textContent = acik ? (t ? `İzin verildi · ${t}` : 'İzin verildi') : (t ? `Kapatıldı · ${t}` : 'İzin verilmedi');
 };
 window.closeDrawer = function() {
   const d = window.$('profile-drawer');
