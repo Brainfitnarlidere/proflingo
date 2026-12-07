@@ -1,6 +1,6 @@
 /* ============================================================
    Prof Lingo — Italiano (Italian) Curriculum
-   İngilizce 60 bölümün birebir İtalyanca metinleri. Bölümleri js/ceviri-kur.js kurar
+   İngilizce bölümlerin birebir İtalyanca metinleri. Bölümleri js/ceviri-kur.js kurar
    (aynı görseller ve oyun ayarları). Yükleme sırası: content.js → ceviri-kur.js → bu dosya.
    ============================================================ */
 (function () {

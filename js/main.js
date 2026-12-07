@@ -314,7 +314,18 @@ window.updateAuthLang = function() {
 };
 
 // Dil seçim ekranı: daha önce dil seçildiyse onu işaretler ve "Geri" düğmesini gösterir.
+// Dil kartlarındaki bölüm sayısını verilerden yazar (yeni bölüm eklenince kendiliğinden güncellenir).
+window.bolumSayilariniYaz = function() {
+  document.querySelectorAll('.lang-card').forEach(k => {
+    const yer = k.querySelector('.lang-bolum-sayisi');
+    const v = window.dilVerisi ? window.dilVerisi(k.dataset.lang) : null;
+    if (yer && v && v.chapters && v.chapters.length) yer.textContent = v.chapters.length;
+  });
+};
+document.addEventListener('DOMContentLoaded', () => window.bolumSayilariniYaz());
+
 window.openLanguageSelect = function() {
+  window.bolumSayilariniYaz();
   const secili = localStorage.getItem(window.STORAGE.LANG);
   document.querySelectorAll('.lang-card').forEach(k => k.classList.toggle('selected', k.dataset.lang === secili));
   const geri = window.$('btn-lang-back');

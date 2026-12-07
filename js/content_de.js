@@ -1,6 +1,6 @@
 /* ============================================================
    Prof Lingo — Deutsch (German) Curriculum
-   İngilizce 60 bölümün birebir Almanca metinleri. Bölümleri js/ceviri-kur.js kurar
+   İngilizce bölümlerin birebir Almanca metinleri. Bölümleri js/ceviri-kur.js kurar
    (aynı görseller ve oyun ayarları). Yükleme sırası: content.js → ceviri-kur.js → bu dosya.
    ============================================================ */
 (function () {
