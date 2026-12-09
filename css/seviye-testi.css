@@ -39,7 +39,7 @@
 .sv-dinle-kucuk { border: none; background: var(--primary-lt); color: var(--primary-d); border-radius: 99px; padding: 6px 12px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: var(--font); }
 
 .sv-yazi-siklar { display: flex; flex-direction: column; gap: 8px; }
-.sv-resim-siklar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sv-resim-siklar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .sv-sik {
   border: 2px solid var(--border); background: var(--surface); border-radius: var(--r-md);
   padding: 13px 14px; font-size: 16px; font-weight: 700; color: var(--text); cursor: pointer;
@@ -53,8 +53,9 @@
 .sv-sik.yanlis { border-color: var(--error); background: var(--error-lt); animation: sv-salla .35s ease; }
 .sv-sik.secildi { border-color: var(--text2); background: var(--surface2); }
 .sv-sik:disabled { cursor: default; }
-.sv-alt-siklar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 2px; }
-.sv-bilmiyorum { font-size: 14px; padding: 11px 8px; background: var(--surface2); border-style: dashed; color: var(--text2); }
+.sv-bilmiyorum { background: var(--surface2); border-style: dashed; color: var(--text2); }
+.sv-ozel-kare { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px; font-size: 13px; font-weight: 800; line-height: 1.15; text-align: center; }
+.sv-ozel-ikon { font-size: 30px; line-height: 1; }
 .sv-dogrusu { text-align: center; font-weight: 800; color: var(--success); font-size: 15px; animation: sv-gir .25s ease; }
 
 /* Paragraf */
@@ -82,6 +83,7 @@
 .sv-fark { border-radius: var(--r-md); padding: 10px; font-size: 15px; }
 .sv-fark.arti { background: var(--success-lt); color: #1E7B45; }
 .sv-fark.eksi { background: #FFF4E5; color: #9A5B00; }
+.sv-erken { background: var(--primary-lt); border-radius: var(--r-md); padding: 10px; font-size: 14px; color: var(--primary-d); }
 .sv-yeni { background: #FFF8E1; border-radius: var(--r-md); padding: 10px; font-size: 14px; color: #7A5B00; }
 .sv-ara-baslik { text-align: left; font-size: 14px; font-weight: 800; color: var(--text); margin-top: 4px; }
 .sv-karsilastirma, .sv-etaplar { display: flex; flex-direction: column; gap: 7px; }

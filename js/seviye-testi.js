@@ -126,6 +126,26 @@
     return secilen;
   }
 
+  // 2026-12-09 (Berker): aynı bölümden yanlış şık gelmesin ("No, I don't" ile "He doesn't" görselleri
+  // birbirine çok benziyordu). Soru seti değişmesin diye eski seçim rastgele sayıları tüketmeye devam
+  // eder (celdiriciler), şıklar ise öğeye özel ayrı bir sayı dizisiyle seçilir.
+  function celdiricilerYeni(dogru, adet, gorselli, r) {
+    const H = havuz(), yasak = H.resimMetinleri[dogru.image] || new Set();
+    const uygun = o => o.id !== dogru.id && o.ch !== dogru.ch && o.image !== dogru.image && norm(o.metin) !== norm(dogru.metin) && !yasak.has(norm(o.metin));
+    const adaylar = karistir(H.ogeler.filter(uygun), r);
+    const puan = o => { const u = Math.abs(o.ch - dogru.ch); return (uzunluk(o.metin) === uzunluk(dogru.metin) ? 0 : 3) + (u <= 8 ? 0 : u <= 20 ? 1 : 2); };
+    adaylar.sort((a, b) => puan(a) - puan(b));
+    const secilen = [], yazilar = new Set([norm(dogru.metin)]), resimler = new Set([dogru.image]);
+    for (const o of adaylar) {
+      if (yazilar.has(norm(o.metin))) continue;
+      if (gorselli && resimler.has(o.image)) continue;
+      if ((H.resimMetinleri[o.image] || new Set()).has(norm(dogru.metin))) continue;
+      yazilar.add(norm(o.metin)); resimler.add(o.image); secilen.push(o.id);
+      if (secilen.length === adet) break;
+    }
+    return secilen;
+  }
+
   const setOnbellek = {};
   window.seviyeSorulari = function (uid) {
     const anahtar = (uid || 'misafir') + ':' + AYAR.SURUM;
@@ -151,7 +171,8 @@
       const x = r();
       const tip = x < 0.45 ? 'resim-yazi' : x < 0.75 ? 'dinle-resim' : 'yazi-resim';
       const gorselli = tip !== 'resim-yazi';
-      return { tur: 'kelime', tip, id: o.id, ch: o.ch, siklar: [o.id].concat(celdiriciler(o, 3, gorselli, r)) };
+      celdiriciler(o, 3, gorselli, r); // soru setini korumak için (bkz. celdiricilerYeni)
+      return { tur: 'kelime', tip, id: o.id, ch: o.ch, siklar: [o.id].concat(celdiricilerYeni(o, 3, gorselli, tohum(anahtar + ':' + o.id))) };
     });
     // Paragraflar: yarısı yalnız dinleme, yarısı okuma (yetmezse diğerinden)
     const dinle = karistir(H.paragraflar.filter(p => p.tur === 'dinle'), r);
@@ -330,6 +351,7 @@
       ? { olcum, sorular, i: devam.i, cevaplar: devam.cevaplar || [], kombo: devam.kombo || 0, enIyi: devam.enIyi || 0, etapGosterildi: typeof devam.etapGosterildi === 'number' ? devam.etapGosterildi : -1 }
       : { olcum, sorular, i: 0, cevaplar: [], kombo: 0, enIyi: 0, etapGosterildi: -1 };
     ekranAc();
+    sesleriHazirla(A.i);
     sonrakiAdim();
   }
   function devamKaydet() {
@@ -383,11 +405,30 @@
         <span class="sv-rozet sv-kombo ${A.kombo >= 3 ? 'atesli' : ''}">🔥 <b id="sv-kombo">${A.kombo}</b></span>
       </div>`;
   }
-  const altButonlar = `
-    <div class="sv-alt-siklar">
+  // "Bilmiyorum" / "Emin değilim" diğer şıklarla aynı boyda, aynı listede (Berker 2026-12-09)
+  const ozelYazi = `
       <button class="sv-sik sv-bilmiyorum" data-ozel="bilmiyorum">🤷 Bilmiyorum</button>
-      <button class="sv-sik sv-bilmiyorum" data-ozel="emin">🤔 Emin değilim</button>
-    </div>`;
+      <button class="sv-sik sv-bilmiyorum" data-ozel="emin">🤔 Emin değilim</button>`;
+  const ozelKare = `
+      <button class="sv-sik sv-resim-sik sv-bilmiyorum sv-ozel-kare" data-ozel="bilmiyorum"><span class="sv-ozel-ikon">🤷</span><span>Bilmiyorum</span></button>
+      <button class="sv-sik sv-resim-sik sv-bilmiyorum sv-ozel-kare" data-ozel="emin"><span class="sv-ozel-ikon">🤔</span><span>Emin değilim</span></button>`;
+
+  // Sıradaki birkaç sorunun okunacak kayıtlarını önceden indir (ses beklemeden çalsın)
+  function sesleriHazirla(bas) {
+    if (!A || !window.sesOnYukle || !window.CHAPTER_DATA) return;
+    const items = {}, H = havuz();
+    A.sorular.slice(bas, bas + 6).forEach((q, j) => {
+      if (q.tur === 'paragraf') {
+        const p = paragrafBul(q.id);
+        if (p) p.cumleler.forEach((c, ci) => { items['p' + j + '_' + ci] = { word: c }; });
+      } else if (q.tip !== 'resim-yazi') {
+        const o = H.byId[q.id];
+        if (o) items['k' + j] = { word: o.metin };
+      }
+    });
+    window.CHAPTER_DATA.__seviyeOnYukleme = { wordPrompts: [], items };
+    try { window.sesOnYukle('__seviyeOnYukleme'); } catch (e) {}
+  }
 
   function soruGoster() {
     temizle();
@@ -403,17 +444,19 @@
       govde = `
         <p class="sv-soru">Resimdeki hangisi?</p>
         <div class="sv-resim-kutu"><img src="${esc(o.image)}" alt=""></div>
-        <div class="sv-yazi-siklar">${siklar.map(s => `<button class="sv-sik" data-id="${esc(s.id)}">${esc(s.metin)}</button>`).join('')}</div>`;
+        <div class="sv-yazi-siklar">${siklar.map(s => `<button class="sv-sik" data-id="${esc(s.id)}">${esc(s.metin)}</button>`).join('')}${ozelYazi}</div>`;
     } else {
       const ust = q.tip === 'dinle-resim'
         ? `<p class="sv-soru">Dinle ve doğru resmi seç</p><button id="sv-dinle" class="sv-dinle-buyuk">🔊</button>`
         : `<p class="sv-soru">Hangi resim?</p><div class="sv-hedef-yazi">“${esc(o.metin)}” <button id="sv-dinle" class="sv-dinle-kucuk">🔊</button></div>`;
-      govde = ust + `<div class="sv-resim-siklar">${siklar.map(s => `<button class="sv-sik sv-resim-sik" data-id="${esc(s.id)}"><img src="${esc(s.image)}" alt=""></button>`).join('')}</div>`;
+      govde = ust + `<div class="sv-resim-siklar">${siklar.map(s => `<button class="sv-sik sv-resim-sik" data-id="${esc(s.id)}"><img src="${esc(s.image)}" alt=""></button>`).join('')}${ozelKare}</div>`;
     }
-    kok().innerHTML = ustBar() + `<div class="sv-soru-alan sv-giris-anim">${govde}${altButonlar}</div>`;
+    kok().innerHTML = ustBar() + `<div class="sv-soru-alan sv-giris-anim">${govde}</div>`;
     const dinleBtn = $('sv-dinle');
     if (dinleBtn) dinleBtn.onclick = () => oku(o.metin);
-    if (q.tip === 'dinle-resim') setTimeout(() => oku(o.metin), 250);
+    // Hoparlörü olan sorular (dinle-resim, yazi-resim) açılınca okunur; resim-yazi okunmaz (cevabı söyler)
+    if (q.tip !== 'resim-yazi') setTimeout(() => { if (A && A.sorular[A.i] === q) oku(o.metin); }, 150);
+    sesleriHazirla(A.i + 1);
     baglaCik();
     kok().querySelectorAll('.sv-sik').forEach(b => {
       b.onclick = () => cevapla(b, b.dataset.id || b.dataset.ozel, q, o.id, o.metin);
@@ -435,8 +478,7 @@
           <button id="sv-dinle" class="sv-dinle-kucuk sv-paragraf-dinle">🔊 ${gizli ? 'Tekrar dinle' : 'Dinle'}</button>
         </div>
         <p class="sv-soru">${esc(s.soru)}</p>
-        <div class="sv-yazi-siklar">${siklar.map(x => `<button class="sv-sik" data-id="${x.id}">${esc(x.metin)}</button>`).join('')}</div>
-        ${altButonlar}
+        <div class="sv-yazi-siklar">${siklar.map(x => `<button class="sv-sik" data-id="${x.id}">${esc(x.metin)}</button>`).join('')}${ozelYazi}</div>
       </div>`;
     const no = ++paragrafOkumaNo;
     const okuHepsi = () => {
@@ -450,6 +492,7 @@
       sonraki();
     };
     $('sv-dinle').onclick = okuHepsi;
+    sesleriHazirla(A.i + 1);
     if (no === paragrafOkumaNo) setTimeout(okuHepsi, 300);
     baglaCik();
     kok().querySelectorAll('.sv-sik').forEach(b => {
@@ -488,13 +531,29 @@
     if (kEl) { kEl.textContent = A.kombo; kEl.parentElement.classList.toggle('atesli', A.kombo >= 3); }
     A.i++;
     devamKaydet();
-    const gec = () => { kilit = false; sonrakiAdim(); };
+    const erken = !dogru && erkenBitmeli();
+    const gec = () => { kilit = false; if (erken && A) return erkenBitir(); sonrakiAdim(); };
     if (dogru) { zamanlayici = setTimeout(gec, 800); return; }
     // Yanlışta doğru cevap okunur (öğrenme anı), sonra geçilir
     if (q.tur === 'kelime') oku(dogruMetin);
     zamanlayici = setTimeout(() => {
       if (window.okumaBitince) window.okumaBitince(gec, 300, 3000); else gec();
     }, 1400);
+  }
+
+  // Erken bitiş (Berker 2026-12-09): art arda 5 yanlış, son 8'de 7 yanlış ya da son 12'de 10 yanlış
+  // ("Bilmiyorum" / "Emin değilim" de yanlış) olursa test biter; kalan sorular yanlış sayılır ve öyle kaydedilir.
+  const ERKEN = [[5, 5], [8, 7], [12, 10]];
+  function erkenBitmeli() {
+    const son = A.cevaplar.slice(0, A.i).filter(Boolean);
+    return ERKEN.some(([n, y]) => son.length >= n && son.slice(-n).filter(c => !c.d).length >= y);
+  }
+  function erkenBitir() {
+    temizle();
+    A.erken = A.i;
+    for (let i = A.i; i < A.sorular.length; i++) A.cevaplar[i] = { d: false, c: 'Sorulmadı (test erken bitti)' };
+    A.i = A.sorular.length;
+    bitir();
   }
 
   function ucanYazi(el, metin) {
@@ -552,6 +611,7 @@
       c: A.sorular.map((q, i) => (A.cevaplar[i] ? A.cevaplar[i].c : '')),
       enIyi: A.enIyi
     };
+    if (typeof A.erken === 'number') sonuc.erken = A.erken;
     const olcum = A.olcum;
     depoYaz('devam', null);
     A = null;
@@ -591,6 +651,7 @@
         <div class="sv-seviye-rozet">${sv.ikon} ${sv.ad}</div>
         <p class="sv-alt">${s.dogru} / ${s.toplam} doğru${s.enIyi ? ` · En uzun seri: 🔥 ${s.enIyi}` : ''}</p>
         ${fark !== null ? `<div class="sv-fark ${fark >= 0 ? 'arti' : 'eksi'}">${fark > 0 ? `🚀 ${OLCUM_AD[onceki]} ölçümünden bu yana <b>+${fark} puan</b>!` : fark === 0 ? 'Puanın aynı kaldı, devam! 💪' : `${fark} puan. Yapamadıklarına bir göz at, tekrar edelim! 💪`}</div>` : ''}
+        ${typeof s.erken === 'number' ? `<div class="sv-erken">🎯 Seviyeni belirledik! ${s.erken}. sorudan sonrası henüz senin için erken, kalan ${s.toplam - s.erken} soru yanlış sayıldı. Bölümleri bitirdikçe sonraki ölçümde daha ileri gideceksin.</div>` : ''}
         ${yeniOgrenilen ? `<div class="sv-yeni">✨ Önceki ölçümde bilemeyip bu sefer bildiğin: <b>${yeniOgrenilen}</b> soru</div>` : ''}
         <h4 class="sv-ara-baslik">Öncesi / sonrası</h4>
         ${karsilastirmaHTML(sonuclar, olcum)}

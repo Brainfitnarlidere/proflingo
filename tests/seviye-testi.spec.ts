@@ -164,8 +164,8 @@ test('paragraf sorusu: dinleme paragrafında metin gizli, 3 şık + 2 özel şı
   });
   await page.click('#sv-basla');
   await expect(page.locator('.sv-paragraf')).toBeVisible();
-  await expect(page.locator('.sv-yazi-siklar .sv-sik')).toHaveCount(3);
-  await expect(page.locator('.sv-alt-siklar .sv-sik')).toHaveCount(2);
+  await expect(page.locator('.sv-yazi-siklar .sv-sik:not(.sv-bilmiyorum)')).toHaveCount(3);
+  await expect(page.locator('.sv-yazi-siklar .sv-bilmiyorum')).toHaveCount(2);
   const gizliMi = await page.evaluate(() => {
     const w = window as any, q = w.seviyeSorulari(w.getCurrentUser().id)[100];
     return q.id;
@@ -199,4 +199,45 @@ test('daha önce kayıtlı, hiç ölçüm yapmamış kullanıcıya da açılır 
   await expect(page.locator('.sv-baslik')).toContainText('Seviyeni ölçelim');
   await expect(page.locator('.sv-alt').first()).toContainText('70 ve 91');
   await expect(page.locator('.sv-onceki')).toHaveCount(0);
+});
+
+// Erken bitiş: art arda 5 yanlış / son 8'de 7 / son 12'de 10 yanlış -> test biter, kalanlar yanlış sayılır
+async function cevapVer(page: any, i: number, dogru: boolean) {
+  const q = await page.evaluate((i: number) => { const w = window as any; return w.seviyeSorulari(w.getCurrentUser().id)[i]; }, i);
+  if (await page.locator('#sv-etap-devam').isVisible()) await page.click('#sv-etap-devam');
+  await page.click(dogru ? `.sv-sik[data-id="${q.id}"]` : '.sv-sik[data-ozel="bilmiyorum"]');
+  await page.waitForTimeout(dogru ? 950 : 1900);
+}
+test('erken bitiş: art arda 5 "Bilmiyorum" testi bitirir, kalanlar yanlış kaydedilir', async ({ page }) => {
+  await setupApp(page, { seviye: true, confirm: false });
+  await page.evaluate(() => { (window as any).playNativeTTS = () => {}; });
+  await register(page);
+  await page.waitForTimeout(400);
+  await page.click('#sv-basla');
+  for (let i = 0; i < 5; i++) await cevapVer(page, i, false);
+  await expect(page.locator('.sv-erken')).toBeVisible();
+  const s0 = await page.evaluate(() => (window as any).seviyeSonuclari()[0]);
+  expect(s0.dogru).toBe(0);
+  expect(s0.erken).toBe(5);
+  expect(s0.c[5]).toContain('Sorulmadı');
+  expect(s0.s).toBe('0'.repeat(110));
+  const kayit = await page.evaluate(() => (window as any).__FAKE.calls.filter((c: any) => c.table === 'seviye_testi_sonuclari' && c.op === 'insert').map((c: any) => c.payload));
+  expect(kayit[0].dogru).toBe(0);
+  expect(kayit[0].toplam).toBe(110);
+});
+test('erken bitiş: son 8 soruda 7 yanlış (arada bir doğru) testi bitirir', async ({ page }) => {
+  test.setTimeout(60000);
+  await setupApp(page, { seviye: true, confirm: false });
+  await page.evaluate(() => { (window as any).playNativeTTS = () => {}; });
+  await register(page);
+  await page.waitForTimeout(400);
+  await page.click('#sv-basla');
+  const desen = [false, false, false, false, true, false, false];
+  for (let i = 0; i < desen.length; i++) await cevapVer(page, i, desen[i]);
+  await expect(page.locator('.sv-puan-halka')).toHaveCount(0); // 7 soruda henüz bitmez
+  await cevapVer(page, 7, false);
+  await expect(page.locator('.sv-erken')).toBeVisible();
+  const s0 = await page.evaluate(() => (window as any).seviyeSonuclari()[0]);
+  expect(s0.erken).toBe(8);
+  expect(s0.dogru).toBe(1);
 });
