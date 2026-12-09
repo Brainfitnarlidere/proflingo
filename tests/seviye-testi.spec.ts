@@ -67,13 +67,19 @@ test('kayıttan sonra açılır; Bilmiyorum/Emin değilim yanlış sayılır; so
   await page.waitForTimeout(1900);
   await expect(page.locator('.sv-sayac')).toHaveText('4/110');
 
-  // Kaydet ve çık -> ana sayfada "devam et" kartı; yeniden açınca 4. sorudan devam
+  // Ara ver -> ana sayfaya değil giriş ekranına döner ("Şimdi değil" yok); 4. sorudan devam
   await page.click('#sv-cik');
   await page.click('.sv-pencere [data-k="cik"]');
-  await expect(page.locator('#screen-home')).toBeVisible();
-  await expect(page.locator('#seviye-ana-kart')).toContainText('3/110');
-  await page.click('#seviye-ana-kart');
+  await expect(page.locator('#screen-seviye')).toBeVisible();
+  await expect(page.locator('#sv-sonra')).toHaveCount(0);
   await expect(page.locator('#sv-basla')).toContainText('3/110');
+  // Test bitmeden bölüm açılmaz, ana sayfa da ölçüme döner
+  await page.evaluate(() => { const w = window as any; w.startChapter(1); });
+  await expect(page.locator('#screen-seviye')).toBeVisible();
+  await expect(page.locator('#screen-learn')).toBeHidden();
+  await page.evaluate(() => { const w = window as any; w.renderHome(w.getCurrentUser(), w.gameState, w.startChapter); });
+  await page.waitForTimeout(300);
+  await expect(page.locator('#screen-seviye')).toBeVisible();
   await page.click('#sv-basla');
   await expect(page.locator('.sv-sayac')).toHaveText('4/110');
 
@@ -96,6 +102,13 @@ test('kayıttan sonra açılır; Bilmiyorum/Emin değilim yanlış sayılır; so
     return data.session.user.user_metadata.seviye_testi;
   });
   expect(meta['0'].p).toBe(1);
+  // Raporlanabilir kayıt: seviye_testi_kaydet çağrıldı
+  const rpc = await page.evaluate(() => (window as any).__FAKE.calls.filter((c: any) => c.rpc === 'seviye_testi_kaydet').map((c: any) => c.a));
+  expect(rpc.length).toBe(1);
+  expect(rpc[0].p_olcum).toBe(0);
+  expect(rpc[0].p_dogru).toBe(1);
+  expect(rpc[0].p_toplam).toBe(110);
+  expect(rpc[0].p_bolum_ozet.length).toBe(7);
 
   // Yapamadıklarım: bölüm bölüm, cevapları ile
   await page.click('#sv-yanlislar');
@@ -168,4 +181,22 @@ test('İtalyanca seçiliyken seviye ölçümü açılmaz', async ({ page }) => {
   await page.waitForTimeout(400);
   await expect(page.locator('#screen-home')).toBeVisible();
   await expect(page.locator('#seviye-ana-kart')).toBeHidden();
+});
+
+test('daha önce kayıtlı, hiç ölçüm yapmamış kullanıcıya da açılır (40 bölüm bitmiş)', async ({ page }) => {
+  await setupApp(page, { seviye: true, confirm: false });
+  await register(page);
+  await page.waitForTimeout(400);
+  // Eski kullanıcı gibi: 40 bölüm bitmiş, hiç ölçüm yok
+  await page.evaluate(() => {
+    const w = window as any, u = w.getCurrentUser();
+    u.completedChapters = Array.from({ length: 40 }, (_, i) => i + 1);
+    sessionStorage.clear();
+    w.renderHome(u, w.gameState, w.startChapter);
+  });
+  await page.waitForTimeout(300);
+  await expect(page.locator('#screen-seviye')).toBeVisible();
+  await expect(page.locator('.sv-baslik')).toContainText('Seviyeni ölçelim');
+  await expect(page.locator('.sv-alt').first()).toContainText('70 ve 91');
+  await expect(page.locator('.sv-onceki')).toHaveCount(0);
 });

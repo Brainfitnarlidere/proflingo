@@ -144,3 +144,4 @@
 @media (prefers-reduced-motion: reduce) {
   .sv-nabiz, .sv-buyuk-ikon, .sv-dinle-buyuk, .sv-kombo.atesli { animation: none !important; }
 }
+.sv-not { font-size: 13px; color: var(--text2); }
