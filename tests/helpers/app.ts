@@ -9,7 +9,7 @@ export const APP = 'http://app/index.html';
 
 export type AppHandle = { errors: string[]; n8n: Record<string, string>[] };
 
-export async function setupApp(page: Page, opts: { confirm?: boolean } = {}): Promise<AppHandle> {
+export async function setupApp(page: Page, opts: { confirm?: boolean; seviye?: boolean } = {}): Promise<AppHandle> {
   const h: AppHandle = { errors: [], n8n: [] };
   page.on('pageerror', e => h.errors.push(e.message));
   await page.context().route('**/*', route => {
@@ -29,8 +29,10 @@ export async function setupApp(page: Page, opts: { confirm?: boolean } = {}): Pr
     localStorage.clear();
     localStorage.setItem('lv_target_lang', 'en');
     localStorage.setItem('lv_onboard_seen', '1');
+    // Seviye ölçümü (js/seviye-testi.js) kayıttan sonra kendiliğinden açılır; eski testlerde kapalı
+    if (!cfg.seviye) localStorage.setItem('lv_seviye_test_kapali', '1');
     localStorage.setItem('__fake_cfg', JSON.stringify(cfg));
-  }, { confirm: opts.confirm ?? true });
+  }, { confirm: opts.confirm ?? true, seviye: !!opts.seviye });
   await boot(page);
   return h;
 }
