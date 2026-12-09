@@ -214,17 +214,18 @@
     Object.entries(window.seviyeSonuclari()).forEach(([k, v]) => { ozet[k] = { p: v.p, dogru: v.dogru, toplam: v.toplam, d: v.d, s: v.s }; });
     sunucuOzet = ozet; sunucuUid = uidAl();
     try { if (window.supabase && window.supabase.auth) await window.supabase.auth.updateUser({ data: { seviye_testi: ozet } }); } catch (e) {}
-    // Raporlanabilir kayıt: supabase/seviye_testi.sql (her ölçüm bir satır, Table Editor'da seviye_testi_rapor)
+    // Raporlanabilir kayıt: supabase/seviye_testi.sql (her ölçüm bir satır, Table Editor'da seviye_testi_rapor).
+    // Kullanıcı sadece kendi satırını ekleyebilir (RLS); puanı veritabanı hesaplar.
     try {
-      if (window.supabase && window.supabase.rpc) {
-        const { error } = await window.supabase.rpc('seviye_testi_kaydet', {
-          p_olcum: Number(olcum), p_puan: sonuc.p, p_dogru: sonuc.dogru, p_toplam: sonuc.toplam,
-          p_en_uzun_seri: sonuc.enIyi || 0, p_bolum_ozet: etapOzeti(sonuc.s), p_sorular: sonuc.s,
-          p_cevaplar: sonuc.c || [], p_dil: 'en'
+      const u = kullanici();
+      if (u && u.id && window.supabase && window.supabase.from) {
+        const { error } = await window.supabase.from('seviye_testi_sonuclari').insert({
+          user_id: u.id, dil: 'en', olcum: Number(olcum), dogru: sonuc.dogru, toplam: sonuc.toplam,
+          en_uzun_seri: sonuc.enIyi || 0, bolum_ozet: etapOzeti(sonuc.s), sorular: sonuc.s, cevaplar: sonuc.c || []
         });
-        if (error) console.warn('seviye_testi_kaydet:', error.message || error);
+        if (error) console.warn('seviye_testi_sonuclari:', error.message || error);
       }
-    } catch (e) { console.warn('seviye_testi_kaydet:', e); }
+    } catch (e) { console.warn('seviye_testi_sonuclari:', e); }
   }
   // Bölüm grubu başına doğru / toplam (sonuç ekranı ve rapor için)
   function etapOzeti(bitler) {

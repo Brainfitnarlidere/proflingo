@@ -102,13 +102,13 @@ test('kayıttan sonra açılır; Bilmiyorum/Emin değilim yanlış sayılır; so
     return data.session.user.user_metadata.seviye_testi;
   });
   expect(meta['0'].p).toBe(1);
-  // Raporlanabilir kayıt: seviye_testi_kaydet çağrıldı
-  const rpc = await page.evaluate(() => (window as any).__FAKE.calls.filter((c: any) => c.rpc === 'seviye_testi_kaydet').map((c: any) => c.a));
-  expect(rpc.length).toBe(1);
-  expect(rpc[0].p_olcum).toBe(0);
-  expect(rpc[0].p_dogru).toBe(1);
-  expect(rpc[0].p_toplam).toBe(110);
-  expect(rpc[0].p_bolum_ozet.length).toBe(7);
+  // Raporlanabilir kayıt: seviye_testi_sonuclari tablosuna kendi satırı eklendi
+  const kayit = await page.evaluate(() => (window as any).__FAKE.calls.filter((c: any) => c.table === 'seviye_testi_sonuclari' && c.op === 'insert').map((c: any) => c.payload));
+  expect(kayit.length).toBe(1);
+  expect(kayit[0].olcum).toBe(0);
+  expect(kayit[0].dogru).toBe(1);
+  expect(kayit[0].toplam).toBe(110);
+  expect(kayit[0].bolum_ozet.length).toBe(7);
 
   // Yapamadıklarım: bölüm bölüm, cevapları ile
   await page.click('#sv-yanlislar');
