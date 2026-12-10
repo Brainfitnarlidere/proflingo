@@ -30,7 +30,9 @@ test.describe('Ödeme ekranı', () => {
     await expect(ekran).toContainText('950 TL');
     await expect(ekran).toContainText('%57 indirim');
     await expect(ekran).toContainText('15 dakika içinde alırsanız');
-    await expect(ekran).toContainText('1.500 TL');
+    await expect(ekran.locator('[data-paket="90"]')).toContainText('4.400 TL');
+    await expect(ekran.locator('[data-paket="90"]')).toContainText('1.250 TL');
+    await expect(ekran.locator('[data-paket="90"]')).toContainText('%72 indirim');
     await expect(ekran).toContainText('İletişim için 531 820 1470 numaralı telefondan bize ulaşabilirsiniz.');
     await expect(ekran.locator('.odeme-ara')).toHaveAttribute('href', 'tel:+905318201470');
     await expect(ekran.locator('.odeme-sayac-sure')).toHaveText(/^1[45]:\d\d$/);
@@ -102,6 +104,7 @@ test.describe('Ödeme ekranı', () => {
     await expect(page.locator('.odeme-paket-one')).toContainText('İndirim süresi doldu');
     await expect(page.locator('.odeme-paket-one')).toContainText('2.200 TL');
     await expect(page.locator('.odeme-paket-one')).not.toContainText('950 TL');
+    await expect(page.locator('[data-paket="90"]')).toContainText('1.250 TL');
   });
 
   test('2. girişte 800 TL / 10 dk son şans, 3. ve sonrakilerde 950 TL', async ({ page }) => {

@@ -10,7 +10,8 @@
     telLink: 'tel:+905318201470',
     normal45: 2200,
     indirimli45: 950,
-    fiyat90: 1500,
+    normal90: 4400,
+    fiyat90: 1250,
     // Teklif turları (Berker 2026-12-10). Tur = ödeme ekranını gördüğü uygulama girişi (aynı hesap, bu cihaz).
     // 1. giriş: 950 TL, 15 dk. 2. giriş: 800 TL, 10 dk, "son şans". 3. ve sonraki girişler: 950 TL, sayaç yok.
     // Sayaç bitince o girişte indirim kalkar, normal fiyat (2.200 TL) görünür.
@@ -165,9 +166,10 @@
           ${t.dk ? `<div class="odeme-sayac" aria-live="polite">⏰ <span class="odeme-sayac-yazi">${t.dk} dakika içinde alırsanız</span> <b class="odeme-sayac-sure">${t.dk}:00</b></div>` : ''}
         </div>`}
         <div class="odeme-paket" data-paket="90">
+          <div class="odeme-rozet">%${Math.round((O.normal90 - O.fiyat90) / O.normal90 * 100)} indirim</div>
           <div class="odeme-paket-ad">90 bölümün tamamı</div>
           <div class="odeme-paket-sure">1 yıllık erişim · bütün bölümler bir arada</div>
-          <div class="odeme-fiyat"><strong class="odeme-yeni">${tl(O.fiyat90)}</strong></div>
+          <div class="odeme-fiyat"><s class="odeme-eski">${tl(O.normal90)}</s> <strong class="odeme-yeni">${tl(O.fiyat90)}</strong></div>
         </div>
         <div class="odeme-iletisim">
           İletişim için <b>${O.telefon}</b> numaralı telefondan bize ulaşabilirsiniz.
