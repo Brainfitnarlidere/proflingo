@@ -92,8 +92,8 @@ function showAuthForm(id) {
   if (window.updateAuthLang) window.updateAuthLang();
 }
 
-window.showLoginForm = function() { showAuthForm('form-login'); };
-window.showRegisterForm = function() { showAuthForm('form-register'); };
+window.showLoginForm = function() { window._sonAuthFormu = 'login'; showAuthForm('form-login'); };
+window.showRegisterForm = function() { window._sonAuthFormu = 'register'; showAuthForm('form-register'); };
 window.showVerifyForm = function() { showAuthForm('form-verify'); };
 window.showForgotForm = function() { showAuthForm('form-forgot'); };
 

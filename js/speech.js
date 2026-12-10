@@ -9,7 +9,10 @@ window.SOUNDS = {
   bgm: new Audio('audio/arka_fon.mp3') // kısık sesli arka fon müziği (mozart.ogg bozuktu)
 };
 
-window.isBgmPlaying = true;
+// Müzik tercihi hatırlanır (giriş ekranındaki ve üst menüdeki düğme aynı ayarı değiştirir)
+window.isBgmPlaying = (function () { try { return localStorage.getItem('lv_muzik_kapali') !== '1'; } catch (e) { return true; } })();
+// Tanıtım sayfası (js/landing.js) açıkken müzik çalmaz
+window.muzikSerbest = function () { return !(window.landingAcikMi && window.landingAcikMi()); };
 window.audioUnlocked = false;
 
 // Efekt ses düzeyleri. Doğru cevap sesi okumaların yanında çok baskın kalıyordu (Berker,
@@ -39,18 +42,30 @@ window.muzikDuzeyiAyarla = function(mod) {
   }
 };
 
-window.toggleBGM = function(btnId) {
-  const btn = document.getElementById(btnId);
+window.toggleBGM = function() {
   if (window.isBgmPlaying) {
     window.SOUNDS.bgm.pause();
     window.isBgmPlaying = false;
-    if (btn) btn.style.opacity = '0.5';
   } else {
-    window.SOUNDS.bgm.play().catch(() => { });
+    if (window.muzikSerbest()) window.SOUNDS.bgm.play().catch(() => { });
     window.isBgmPlaying = true;
-    if (btn) btn.style.opacity = '1';
+  }
+  try { localStorage.setItem('lv_muzik_kapali', window.isBgmPlaying ? '0' : '1'); } catch (e) {}
+  window.muzikDugmeleriniYaz();
+};
+// Üst menüdeki 🎵 ve giriş ekranındaki hoparlör düğmesi müziğin durumunu gösterir
+window.muzikDugmeleriniYaz = function() {
+  const acik = window.isBgmPlaying;
+  const ust = document.getElementById('btn-toggle-bgm');
+  if (ust) { ust.style.opacity = acik ? '1' : '0.5'; ust.title = acik ? 'Müziği Kapat' : 'Müziği Aç'; }
+  const giris = document.getElementById('btn-auth-muzik');
+  if (giris) {
+    giris.setAttribute('aria-pressed', acik ? 'true' : 'false');
+    giris.setAttribute('aria-label', acik ? 'Müziği kapat' : 'Müziği aç');
+    giris.title = acik ? 'Müziği kapat' : 'Müziği aç';
   }
 };
+document.addEventListener('DOMContentLoaded', () => window.muzikDugmeleriniYaz());
 
 window.unlockAudio = function(e) {
   if (window.audioUnlocked) return;
@@ -59,7 +74,7 @@ window.unlockAudio = function(e) {
   if (e && e.type === 'touchstart') return;
   Object.values(window.SOUNDS).forEach(snd => {
     // Müzik aşağıda zaten başlatılıyor; kilit açma onu çalar çalmaz durduruyordu (müzik hiç başlamıyordu)
-    if (snd === window.SOUNDS.bgm && window.isBgmPlaying) return;
+    if (snd === window.SOUNDS.bgm && window.isBgmPlaying && window.muzikSerbest()) return;
     // iPhone/iPad'de ses düzeyi (volume) değiştirilemez, hep tamdır: volume = 0 ile açılan kilit
     // ilk dokunuşta bütün efektleri yüksek sesle çaldırıyordu. Sessiz açmak için muted kullanılır.
     snd.muted = true;
@@ -137,7 +152,7 @@ window.unlockAudio = function(e) {
   window.audioUnlocked = true;
   document.removeEventListener('click', window.unlockAudio);
   document.removeEventListener('touchstart', window.unlockAudio);
-  if (window.isBgmPlaying) window.SOUNDS.bgm.play().catch(() => { });
+  if (window.isBgmPlaying && window.muzikSerbest()) window.SOUNDS.bgm.play().catch(() => { });
 };
 
 // Okumalar: metnin ElevenLabs kaydı varsa (js/ses-kayitlari.js, audio/tts/) o çalınır;

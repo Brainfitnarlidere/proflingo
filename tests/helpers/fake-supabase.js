@@ -62,6 +62,14 @@
       const son3 = [u.password].concat((u.gecmis||[]).slice(0,2));
       return {data:son3.includes(a.p_sifre),error:null};
     }
+    // supabase/odeme_paketleri.sql taklidi
+    if (name==='kod_kullan'){
+      S.kodlar = S.kodlar || {}; const kod=String(a.p_kod||'').replace(/\s/g,'').toUpperCase(); const k=S.kodlar[kod];
+      if(!k) return {data:{ok:false,mesaj:'Kod geçersiz.'},error:null};
+      if(k.kullanildi) return {data:{ok:false,mesaj:'Bu kod daha önce kullanılmış.'},error:null};
+      k.kullanildi=true; if(k.paket===45) p.paket_45=true; else p.paket_90=true; persist();
+      return {data:{ok:true,paket:k.paket,profil:p},error:null};
+    }
     return {data:null,error:{message:'yok'}};
   }
   window.supabase = { createClient(){ return {

@@ -11,6 +11,8 @@
     rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=d5910a3b">
   <link rel="stylesheet" href="css/seviye-testi.css?v=b551e095">
+  <link rel="stylesheet" href="css/odeme.css?v=4b1dd71a">
+  <link rel="stylesheet" href="css/landing.css?v=59f4991f">
   <script src="js/ceviri-kur.js?v=42e7b44b" defer></script>
   <script src="js/content_it.js?v=c4d7a4a0" defer></script>
   <script src="js/content_de.js?v=ce936b41" defer></script>
@@ -38,6 +40,228 @@
   <!-- Toasts -->
   <div id="toast-heart" class="toast toast-heart"></div>
   <div id="toast-xp" class="toast toast-xp hidden"></div>
+
+  <!-- ══ LANDING (giriş ekranından önceki tanıtım sayfası; müzik çalmaz) ══ -->
+  <div id="landing" class="lp hidden" aria-label="Prof Lingo tanıtım sayfası">
+    <header class="lp-nav">
+      <div class="lp-wrap lp-nav-ic">
+        <a class="lp-marka" href="#" data-lp="ust" aria-label="Prof Lingo">
+          <img src="images/brand/logo.webp" alt="" width="40" height="40">
+          <span>Prof <b>Lingo</b></span>
+        </a>
+        <div class="lp-nav-sag">
+          <a href="#lp-fiyat" class="lp-nav-link" data-lp="fiyat">Fiyatlar</a>
+          <button type="button" class="lp-btn lp-btn-cizgi lp-btn-kucuk" data-lp="giris">Giriş yap</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- HERO -->
+      <section class="lp-hero">
+        <div class="lp-wrap lp-hero-ic">
+          <div class="lp-hero-metin">
+            <p class="lp-ust-baslik">Görselle dil öğrenme yöntemi</p>
+            <h1>Yabancı dili ezberleyerek değil, <span>görerek</span> öğren.</h1>
+            <p class="lp-giris">Prof Lingo her kelimeyi bir resimle, doğal bir sesle ve senin kendi söyleyişinle öğretir. Çeviri yok, kelime listesi yok. Günde birkaç dakikayla İngilizce, Almanca ya da İtalyanca ilk cümlelerini kurarsın.</p>
+            <div class="lp-cta-grup">
+              <button type="button" class="lp-btn lp-btn-ana" data-lp="basla">Ücretsiz başla</button>
+              <button type="button" class="lp-btn lp-btn-cizgi" data-lp="giris">Zaten hesabım var</button>
+            </div>
+            <ul class="lp-guven" aria-label="Öne çıkanlar">
+              <li>İlk 3 bölüm ücretsiz</li>
+              <li>Kredi kartı gerekmez</li>
+              <li>Telefonda ve bilgisayarda</li>
+              <li>Sıfırdan başlayanlara uygun</li>
+            </ul>
+          </div>
+
+          <div class="lp-hero-gorsel" aria-hidden="true">
+            <div class="lp-soru-kart">
+              <img class="lp-baykus" src="images/brand/logo.webp" alt="">
+              <p class="lp-soru">Hangisi <b>apple</b>?</p>
+              <div class="lp-soru-izgara">
+                <div class="lp-sec lp-dogru"><img src="images/fruits/apple.webp" alt=""><span class="lp-tik">✓</span></div>
+                <div class="lp-sec"><img src="images/fruits/banana.webp" alt=""></div>
+                <div class="lp-sec"><img src="images/fruits/cherry.webp" alt=""></div>
+                <div class="lp-sec"><img src="images/fruits/grapes.webp" alt=""></div>
+              </div>
+              <div class="lp-soru-alt"><span class="lp-hoparlor">🔊</span> “apple” <span class="lp-harika">Harika!</span></div>
+            </div>
+            <span class="lp-cip lp-cip-1">🇩🇪 der Apfel</span>
+            <span class="lp-cip lp-cip-2">🇮🇹 la mela</span>
+            <span class="lp-cip lp-cip-3">🎙️ Söyle: “apple”</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- DİLLER -->
+      <section class="lp-diller-bant" aria-labelledby="lp-diller-baslik">
+        <div class="lp-wrap">
+          <h2 id="lp-diller-baslik" class="lp-kucuk-baslik">Hangi dili öğrenmek istersin?</h2>
+          <div class="lp-diller">
+            <button type="button" class="lp-dil" data-lp="dil" data-dil="en"><span class="lp-bayrak">🇬🇧</span><span><b>İngilizce</b><small>Onlarca bölüm</small></span></button>
+            <button type="button" class="lp-dil" data-lp="dil" data-dil="de"><span class="lp-bayrak">🇩🇪</span><span><b>Almanca</b><small>Onlarca bölüm</small></span></button>
+            <button type="button" class="lp-dil" data-lp="dil" data-dil="it"><span class="lp-bayrak">🇮🇹</span><span><b>İtalyanca</b><small>Onlarca bölüm</small></span></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SORUN -->
+      <section class="lp-bolum lp-sorun">
+        <div class="lp-wrap lp-dar">
+          <h2>Yıllarca ders gördün ama hâlâ konuşamıyor musun?</h2>
+          <p class="lp-vurgu">Sorun sende değil, yöntemde.</p>
+          <p>Kelime listeleri ve çeviri, bilgiyi beyne tek bir yoldan kaydeder. Tek yoldan girilen bilgi, tek bir aksilikte kaybolur. Prof Lingo her kelimeyi bir resme, bir sese ve senin söyleyişine bağlar. Kelime aklında birden fazla yerden tutunur.</p>
+        </div>
+      </section>
+
+      <!-- NASIL ÇALIŞIR -->
+      <section class="lp-bolum lp-adimlar-bolum" aria-labelledby="lp-nasil">
+        <div class="lp-wrap">
+          <p class="lp-ust-baslik lp-orta">Nasıl çalışır?</p>
+          <h2 id="lp-nasil" class="lp-orta">Dört adım. Her bölümde aynı ritim.</h2>
+          <ol class="lp-adimlar">
+            <li><span class="lp-adim-ikon lp-r1">👁️</span><h3>Gör</h3><p>Kelimeyle resmini birlikte görürsün. Türkçe çeviri araya girmez; anlam doğrudan resimden gelir.</p></li>
+            <li><span class="lp-adim-ikon lp-r2">🎧</span><h3>Dinle</h3><p>Her kelimeyi ve cümleyi doğal seslendirmeyle duyarsın. Doğru telaffuz kulağına baştan yerleşir.</p></li>
+            <li><span class="lp-adim-ikon lp-r3">🎙️</span><h3>Söyle</h3><p>Mikrofona söylersin, Prof Lingo anında kontrol eder. Konuşma çekingenliği ilk günden kırılır.</p></li>
+            <li><span class="lp-adim-ikon lp-r4">🔁</span><h3>Pekiştir</h3><p>Mini oyunlar ve tekrar bölümleri, öğrendiklerini belli aralıklarla geri getirir. Unutmaya fırsat kalmaz.</p></li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- BİLİM -->
+      <section class="lp-bolum lp-bilim" aria-labelledby="lp-bilim-baslik">
+        <div class="lp-wrap">
+          <p class="lp-ust-baslik lp-orta">Arkasında bilim var</p>
+          <h2 id="lp-bilim-baslik" class="lp-orta">Tahmin değil, araştırma.</h2>
+          <p class="lp-orta lp-bilim-giris">Prof Lingo'nun her adımı, hakemli bilim dergilerinde yayımlanmış bellek ve öğrenme araştırmalarına dayanır.</p>
+
+          <figure class="lp-grafik">
+            <figcaption><b>Bir hafta sonra hatırlanan kelimeler</b><span>Svahili kelime öğrenen üniversite öğrencileri</span></figcaption>
+            <div class="lp-cubuk"><span class="lp-cubuk-ad">Kendini tekrar tekrar sınayanlar</span><div class="lp-cubuk-yol"><div class="lp-cubuk-dolu lp-yesil" style="--d:80%"><b>~%80</b></div></div></div>
+            <div class="lp-cubuk"><span class="lp-cubuk-ad">Sadece tekrar okuyanlar</span><div class="lp-cubuk-yol"><div class="lp-cubuk-dolu lp-gri" style="--d:36%"><b>~%33–36</b></div></div></div>
+            <p class="lp-kaynak">Kaynak: Karpicke, J. D. ve Roediger, H. L. (2008). The critical importance of retrieval for learning. <i>Science</i>, 319, 966–968.</p>
+          </figure>
+
+          <div class="lp-bilim-izgara">
+            <article class="lp-bilim-kart">
+              <span class="lp-etiket">Resim + kelime</span>
+              <h3>Resimle öğrenilen kelime iki kez kaydedilir</h3>
+              <p>İkili kodlama kuramına göre beyin, resmiyle öğrenilen bir kelimeyi hem sözel hem görsel olarak saklar. Deneylerde insanlar gördükleri yüzlerce resmi, okudukları kelimelerden daha iyi tanıdı.</p>
+              <p class="lp-bizde"><b>Prof Lingo'da:</b> her kelime kendi resmiyle gelir.</p>
+              <p class="lp-kaynak">Paivio (1971), <i>Imagery and Verbal Processes</i>; Shepard (1967), <i>Journal of Verbal Learning and Verbal Behavior</i>.</p>
+            </article>
+            <article class="lp-bilim-kart">
+              <span class="lp-etiket">Sesli söylemek</span>
+              <h3>Söylediğin kelimeyi daha iyi hatırlarsın</h3>
+              <p>“Üretim etkisi” araştırmaları, yüksek sesle söylenen kelimelerin sessizce okunanlardan daha iyi hatırlandığını gösterir.</p>
+              <p class="lp-bizde"><b>Prof Lingo'da:</b> mikrofonlu alıştırmalar.</p>
+              <p class="lp-kaynak">MacLeod ve ark. (2010), <i>Journal of Experimental Psychology: Learning, Memory, and Cognition</i>.</p>
+            </article>
+            <article class="lp-bilim-kart">
+              <span class="lp-etiket">Kendini sınamak</span>
+              <h3>Okumak değil, cevaplamak kalıcı kılar</h3>
+              <p>Bilgiyi hafızadan geri çağırmak, onu yeniden okumaktan çok daha güçlü bir öğrenme yoludur. Yukarıdaki fark bu yüzden ortaya çıkar.</p>
+              <p class="lp-bizde"><b>Prof Lingo'da:</b> her bölüm soru ve oyunlarla ilerler.</p>
+              <p class="lp-kaynak">Karpicke ve Roediger (2008), <i>Science</i>.</p>
+            </article>
+            <article class="lp-bilim-kart">
+              <span class="lp-etiket">Aralıklı tekrar</span>
+              <h3>Zamana yayılan tekrar daha uzun yaşar</h3>
+              <p>Yüzlerce deneyi bir araya getiren bir analiz, aynı çalışmayı zamana yaymanın tek oturumda yığmaktan daha kalıcı öğrenme sağladığını gösterdi.</p>
+              <p class="lp-bizde"><b>Prof Lingo'da:</b> tekrar bölümleri belli aralıklarla gelir.</p>
+              <p class="lp-kaynak">Cepeda ve ark. (2006), <i>Psychological Bulletin</i>, 132(3).</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SONUÇLAR -->
+      <section class="lp-bolum lp-sonuc" aria-labelledby="lp-sonuc-baslik">
+        <div class="lp-wrap">
+          <p class="lp-ust-baslik lp-orta">Seni ne bekliyor?</p>
+          <h2 id="lp-sonuc-baslik" class="lp-orta">Kelimeden cümleye, cümleden konuşmaya.</h2>
+          <div class="lp-sonuc-izgara">
+            <div class="lp-sonuc-kart"><span class="lp-sonuc-ikon">💬</span><h3>Günlük hayatta kendini ifade et</h3><p>Selamlaşma, alışveriş, restoran, yol tarifi, telefon, doktor. Gerçek hayatta en çok ihtiyaç duyacağın durumlar bölüm bölüm.</p></div>
+            <div class="lp-sonuc-kart"><span class="lp-sonuc-ikon">👂</span><h3>Duyduğunu anla</h3><p>Kısa paragrafları dinleyip sorulara cevap verirsin. Kulağın dilin hızına adım adım alışır.</p></div>
+            <div class="lp-sonuc-kart"><span class="lp-sonuc-ikon">📈</span><h3>Gelişimini gör</h3><p>Seviye ölçümüyle başladığın noktayı kaydedersin; belli aşamalarda yeniden ölçer, ne kadar ilerlediğini görürsün.</p></div>
+            <div class="lp-sonuc-kart"><span class="lp-sonuc-ikon">🔥</span><h3>Alışkanlık kazan</h3><p>Günlük seri, puanlar ve ödüller seni her gün birkaç dakika geri getirir. Düzenli çalışmak, uzun çalışmaktan daha çok kazandırır.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- YORUMLAR (yalnızca gerçek kullanıcı yorumu eklenince görünür: js/landing.js YORUMLAR) -->
+      <section id="lp-yorumlar" class="lp-bolum lp-yorumlar hidden" aria-labelledby="lp-yorum-baslik">
+        <div class="lp-wrap">
+          <p class="lp-ust-baslik lp-orta">Kullananlar ne diyor?</p>
+          <h2 id="lp-yorum-baslik" class="lp-orta">“Sonunda oldu” diyenlerden.</h2>
+          <div id="lp-yorum-izgara" class="lp-yorum-izgara"></div>
+        </div>
+      </section>
+
+      <!-- FİYATLAR -->
+      <section id="lp-fiyat" class="lp-bolum lp-fiyat" aria-labelledby="lp-fiyat-baslik">
+        <div class="lp-wrap">
+          <p class="lp-ust-baslik lp-orta">Fiyatlar</p>
+          <h2 id="lp-fiyat-baslik" class="lp-orta">İlk 3 bölüm ücretsiz. Devamı için paketini seç.</h2>
+          <p class="lp-orta lp-fiyat-giris">Önce dene, yöntemi beğenirsen devam et.</p>
+          <div class="lp-fiyat-izgara">
+            <article class="lp-paket">
+              <span class="lp-indirim">%57 indirim</span>
+              <h3>Başlangıç paketi</h3>
+              <p class="lp-paket-ozet">İlk 45 bölüm · 1 yıllık erişim</p>
+              <p class="lp-fiyat-satir"><s>2.200 TL</s> <b>950 TL</b></p>
+              <ul><li>Temel kelimelerden günlük konuşmalara</li><li>Mikrofonlu alıştırmalar ve mini oyunlar</li><li>Tekrar bölümleri</li></ul>
+            </article>
+            <article class="lp-paket lp-paket-one">
+              <span class="lp-one-cikan">En avantajlı</span>
+              <h3>Tam paket</h3>
+              <p class="lp-paket-ozet">90 bölümün tamamı · 1 yıllık erişim</p>
+              <p class="lp-fiyat-satir"><b>1.500 TL</b></p>
+              <ul><li>Başlangıç paketindeki her şey</li><li>İkinci 45 bölüm: dinleme ve okuma paragrafları</li><li>Restoran, sağlık, telefon gibi gerçek hayat durumları</li></ul>
+            </article>
+          </div>
+          <p class="lp-orta lp-iletisim">İletişim için <a href="tel:+905318201470">531 820 1470</a> numaralı telefondan bize ulaşabilirsiniz.</p>
+        </div>
+      </section>
+
+      <!-- SSS -->
+      <section class="lp-bolum lp-sss" aria-labelledby="lp-sss-baslik">
+        <div class="lp-wrap lp-dar">
+          <h2 id="lp-sss-baslik" class="lp-orta">Merak edilenler</h2>
+          <details><summary>Prof Lingo ücretli mi?</summary><p>İlk 3 bölüm ücretsiz. Kayıt olmak için kredi kartı istemiyoruz. Devam etmek istersen yukarıdaki paketlerden birini seçebilirsin; bilgi için 531 820 1470 numaralı telefondan bize ulaşabilirsin.</p></details>
+          <details><summary>Hiç bilmiyorum, nereden başlamalıyım?</summary><p>İlk bölümden. Bölümler renkler ve sayılar gibi temel kelimelerle başlar, adım adım cümlelere ve günlük konuşmalara ilerler. Biraz biliyorsan seviye ölçümü nereden başladığını gösterir.</p></details>
+          <details><summary>Günde ne kadar çalışmalıyım?</summary><p>Kısa ve düzenli çalışmak en iyisidir. Günde 10-15 dakika iyi bir başlangıçtır; aralıklı tekrar araştırmaları da çalışmayı günlere yaymanın daha kalıcı olduğunu gösterir.</p></details>
+          <details><summary>Telefonda kullanabilir miyim?</summary><p>Evet. Prof Lingo tarayıcıda çalışır; telefon, tablet ve bilgisayarda hiçbir şey indirmeden kullanabilirsin.</p></details>
+          <details><summary>Birden fazla dil öğrenebilir miyim?</summary><p>Evet. İngilizce, Almanca ve İtalyanca arasında istediğin zaman geçiş yapabilirsin; her dilde ilerlemen ayrı tutulur.</p></details>
+        </div>
+      </section>
+
+      <!-- SON ÇAĞRI -->
+      <section class="lp-son">
+        <div class="lp-wrap lp-son-ic">
+          <img src="images/brand/logo.webp" alt="" class="lp-son-baykus">
+          <h2>Bugün ilk kelimeni öğren.<br>Yarın ilk cümleni kur.</h2>
+          <button type="button" class="lp-btn lp-btn-beyaz" data-lp="basla">Ücretsiz başla</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="lp-alt">
+      <div class="lp-wrap lp-alt-ic">
+        <div class="lp-marka lp-marka-alt"><img src="images/brand/logo.webp" alt="" width="32" height="32"><span>Prof <b>Lingo</b></span></div>
+        <nav class="lp-alt-linkler" aria-label="Yasal metinler">
+          <a href="kvkk.html" target="_blank" rel="noopener">KVKK</a>
+          <a href="gizlilik.html" target="_blank" rel="noopener">Gizlilik</a>
+          <a href="kullanim-kosullari.html" target="_blank" rel="noopener">Kullanım Koşulları</a>
+          <a href="cerez.html" target="_blank" rel="noopener">Çerez Politikası</a>
+          <a href="mailto:proflingo.com@gmail.com">İletişim</a>
+        </nav>
+        <p class="lp-telif">&copy; 2026 Prof Lingo. Tüm hakları saklıdır.</p>
+      </div>
+    </footer>
+  </div>
 
   <!-- APP -->
   <div id="app" class="app hidden">
@@ -140,11 +364,17 @@
         <div class="auth-brand">
           <div class="auth-top">
             <img src="images/brand/logo.webp" class="auth-logo" alt="">
+            <div class="auth-top-sag">
+            <button id="btn-auth-muzik" class="auth-muzik-btn" type="button" aria-pressed="true" aria-label="Müziği kapat" title="Müziği kapat">
+              <svg class="muzik-acik-ikon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
+              <svg class="muzik-kapali-ikon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg>
+            </button>
             <button id="btn-auth-lang" class="auth-lang-btn" type="button" aria-label="Öğrenilen dili değiştir">
               <span id="auth-lang-flag" class="auth-lang-flag" aria-hidden="true">🇬🇧</span>
               <span id="auth-lang-name">English</span>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
             </button>
+            </div>
           </div>
           <h1 class="auth-app-title">Prof <span>Lingo</span></h1>
           <div class="auth-badge">Yabancı Diliniz Anadiliniz Olsun</div>
@@ -169,6 +399,7 @@
           <button id="btn-login" class="btn btn-primary btn-full">Hemen Giriş Yap</button>
           <p class="auth-switch">Hesabın yok mu? <button id="go-register" class="link-btn">Kayıt Ol</button></p>
           <p class="auth-footer-tagline">Hesabınızla saniyeler içinde kaldığınız yerden devam edin.</p>
+          <button type="button" class="link-btn auth-tanitim-don">← Prof Lingo'yu tanıyın</button>
         </div>
 
         <div id="form-register" class="auth-form hidden">
@@ -206,6 +437,7 @@
           <button id="btn-register" class="btn btn-primary btn-full">Hemen Hesap Oluştur</button>
           <p class="auth-switch">Hesabın var mı? <button id="go-login" class="link-btn">Giriş Yap</button></p>
           <p class="auth-footer-tagline">Kaydınız saniyeler içinde tamamlanacak.</p>
+          <button type="button" class="link-btn auth-tanitim-don">← Prof Lingo'yu tanıyın</button>
         </div>
 
         <!-- Verification Form (kayıt formunun DIŞINDA olmalı) -->
@@ -810,10 +1042,10 @@
   <script src="js/store.js?v=9271d4fa"></script>
   <script src="js/ses-anahtar.js?v=440947a0"></script>
   <script src="js/ses-kayitlari.js?v=b5452ea7"></script>
-  <script src="js/speech.js?v=94ccdd22"></script>
+  <script src="js/speech.js?v=38da0d22"></script>
   <script src="js/oturum.js?v=4b043f3e"></script>
   <script src="js/auth.js?v=64c1779a"></script>
-  <script src="js/ui.js?v=1442c6be"></script>
+  <script src="js/ui.js?v=7f41dd25"></script>
   <script src="js/game/core.js?v=adb88124"></script>
   <script src="js/game/questions.js?v=49a80df7"></script>
   <script src="js/game/quiz.js?v=6dcd4764"></script>
@@ -825,9 +1057,11 @@
   <script src="js/game/karisik-tekrar.js?v=2221949f"></script>
   <script src="js/game/winner-mode.js?v=c7bb9883"></script>
   <script src="js/seviye-testi.js?v=8af22906"></script>
+  <script src="js/odeme.js?v=adf0ca37"></script>
   <script src="js/dokunmatik-surukle.js?v=cdd8ad84"></script>
-  <script src="js/main.js?v=9aedd672"></script>
-  <script src="js/geri-tusu.js?v=8075c5bb"></script>
+  <script src="js/landing.js?v=1bba0138"></script>
+  <script src="js/main.js?v=1b64da96"></script>
+  <script src="js/geri-tusu.js?v=103707c4"></script>
 
   <script>
     // Global error handler

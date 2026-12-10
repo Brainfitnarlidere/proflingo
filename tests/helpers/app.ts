@@ -29,6 +29,7 @@ export async function setupApp(page: Page, opts: { confirm?: boolean; seviye?: b
     localStorage.clear();
     localStorage.setItem('lv_target_lang', 'en');
     localStorage.setItem('lv_onboard_seen', '1');
+    localStorage.setItem('lv_landing_atla', '1'); // tanıtım sayfası: tests/landing.spec.ts
     // Seviye ölçümü (js/seviye-testi.js) kayıttan sonra kendiliğinden açılır; eski testlerde kapalı
     if (!cfg.seviye) localStorage.setItem('lv_seviye_test_kapali', '1');
     localStorage.setItem('__fake_cfg', JSON.stringify(cfg));

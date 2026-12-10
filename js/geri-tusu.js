@@ -129,6 +129,8 @@
   }
 
   function uygulamaIcindeGeri() {
+    // 0) Tanıtım sayfası açıksa: kök sayfa (çıkış sorulur)
+    if (window.landingAcikMi && window.landingAcikMi()) return false;
     // 1) Açık menüleri kapat
     if (menuAcikKapat()) return true;
 
@@ -137,6 +139,11 @@
     if (ekran === 'market' && gorunur('btn-market-back')) { document.getElementById('btn-market-back').click(); return true; }
     if (ekran === 'language-select' && gorunur('btn-lang-back')) { document.getElementById('btn-lang-back').click(); return true; }
     if (gorunur('btn-back')) { document.getElementById('btn-back').click(); return true; }
+    // Giriş/kayıt formundan tanıtım sayfasına
+    if (ekran === 'auth' && window.landingGoster && window._landingGoruldu) {
+      const don = document.querySelector('#screen-auth .auth-form:not(.hidden) .auth-tanitim-don');
+      if (don && don.offsetParent !== null) { window.landingGoster(); return true; }
+    }
 
     // 3) Alıştırma / sonuç gibi kök olmayan ekranlardan ana sayfaya
     if (!KOK_EKRANLAR.includes(ekran) && window.renderHome && window.getCurrentUser && window.getCurrentUser()) {

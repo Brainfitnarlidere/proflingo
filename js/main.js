@@ -6,18 +6,17 @@ window.initEvents = function() {
     if (el) el.addEventListener(evt, fn);
   };
 
-  on('btn-toggle-bgm', 'click', () => window.toggleBGM('btn-toggle-bgm'));
+  on('btn-toggle-bgm', 'click', () => window.toggleBGM());
+  on('btn-auth-muzik', 'click', () => window.toggleBGM());
 
   on('btn-slide-next', 'click', () => window.nextSlide(() => {
     localStorage.setItem(window.STORAGE.ONBOARD, '1');
-    window.showScreen('auth');
-    window.showLoginForm();
+    window.authFormunaDon();
   }));
   
   on('btn-skip', 'click', () => {
     localStorage.setItem(window.STORAGE.ONBOARD, '1');
-    window.showScreen('auth');
-    window.showLoginForm();
+    window.authFormunaDon();
   });
 
   on('go-register', 'click', window.showRegisterForm);
@@ -429,11 +428,17 @@ window.selectLanguage = function(lang) {
   // Proceed to next step
   const seen = localStorage.getItem(window.STORAGE.ONBOARD);
   if (seen) {
-    window.showScreen('auth');
-    window.showLoginForm();
+    window.authFormunaDon();
   } else {
     window.showOnboarding();
   }
+};
+
+// Giriş ekranını en son açık olan forma göre açar (tanıtımdan "Ücretsiz başla" ile gelen kayıt formunu görür)
+window.authFormunaDon = function() {
+  window.showScreen('auth');
+  if (window._sonAuthFormu === 'register') window.showRegisterForm();
+  else window.showLoginForm();
 };
 
 window.init = function() {
@@ -457,6 +462,8 @@ window.init = function() {
 
     const lang = localStorage.getItem(window.STORAGE.LANG);
     if (!lang) {
+      // Yeni ziyaretçi: önce tanıtım sayfası (orada müzik yok)
+      if (window.landingGosterilsinMi && window.landingGosterilsinMi()) { window.landingGoster(); return; }
       window.openLanguageSelect();
       return;
     }
@@ -476,7 +483,12 @@ window.init = function() {
       window.anaEkranaGec(user);
     } else {
       const seen = localStorage.getItem(window.STORAGE.ONBOARD);
-      if (seen) {
+      const bekleyen = window.authHasPending && window.authHasPending();
+      if (!bekleyen && window.landingGosterilsinMi && window.landingGosterilsinMi()) {
+        window.showScreen('auth');           // tanıtımın arkasında giriş ekranı hazır dursun
+        window.showLoginForm();
+        window.landingGoster();
+      } else if (seen) {
         window.showScreen('auth');
         if (window.authHasPending && window.authHasPending()) window.showVerifyForm();
         else window.showLoginForm();
