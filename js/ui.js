@@ -570,7 +570,7 @@ window.onaylariGoster = async function() {
     { ad: 'Kullanım Koşulları', link: 'kullanim-kosullari.html', alt },
     { ad: 'KVKK Aydınlatma Metni', link: 'kvkk.html', alt: tarih ? `Kayıt olurken okundu ve anlaşıldı · ${tarih}` : 'Kayıt olurken okundu ve anlaşıldı' },
     { ad: 'Gizlilik Politikası', link: 'gizlilik.html', alt: 'Kayıt olurken bilgilendirildi' },
-    { ad: 'Çerez Politikası', link: 'cerez.html', alt: 'Sadece zorunlu çerezler kullanılır' }
+    { ad: 'Çerez Politikası', link: 'cerez.html', alt: 'Zorunlu çerezler; Meta Pixel yalnızca onayınızla' }
   ];
   if (liste) {
     liste.innerHTML = satirlar.map((s, i) => `

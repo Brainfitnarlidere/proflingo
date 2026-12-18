@@ -32,8 +32,9 @@ nav.links{margin-top:28px;padding-top:16px;border-top:1px solid var(--border);fo
 <a class="back" href="index.html">← Prof Lingo'ya dön</a>
 <div class="card">
 <h1>Çerez Politikası</h1>
-<p class="updated">Son güncelleme: 29 Kasım 2026</p>
-<p>Prof Lingo <strong>reklam, analiz veya sizi siteler arasında takip eden çerez kullanmaz.</strong> Yalnızca uygulamanın çalışması için zorunlu olan küçük kayıtlar tarayıcınızın depolama alanına (çerez ve yerel depolama) yazılır. Bu yüzden sizden ayrıca çerez onayı istemiyoruz.</p>
+<p class="updated">Son güncelleme: 18 Aralık 2026</p>
+<p>Prof Lingo, uygulamanın çalışması için zorunlu olan küçük kayıtları tarayıcınızın depolama alanına (çerez ve yerel depolama) yazar. Bunlar için ayrıca onay istemiyoruz.</p>
+<p>Bunlara ek olarak, reklamlarımızın etkisini ölçmek için <strong>Meta Pixel</strong> (Meta Platforms Ireland Ltd.) kullanırız. Meta Pixel <strong>yalnızca siz sitenin altındaki çubukta "Kabul et" derseniz</strong> çalışır. "Reddet" derseniz hiç yüklenmez ve uygulamayı aynı şekilde kullanmaya devam edersiniz.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -58,11 +59,32 @@ nav.links{margin-top:28px;padding-top:16px;border-top:1px solid var(--border);fo
 <td>Seçtiğiniz dili, müzik açık/kapalı ayarını ve tanıtım ekranını görüp görmediğinizi hatırlamak</td>
 <td>Siz silene kadar</td>
 </tr>
+<tr>
+<td>Çerez tercihiniz</td>
+<td>Meta Pixel'i kabul edip etmediğinizi hatırlamak, çubuğu her seferinde göstermemek</td>
+<td>Siz silene ya da değiştirene kadar</td>
+</tr>
+<tr>
+<td>Meta Pixel (_fbp ve benzeri) · <em>isteğe bağlı, onayınızla</em></td>
+<td>Reklamlarımızı gören kişilerin siteyi ziyaret edip etmediğini, kayıt olup olmadığını ve paket ekranını açıp açmadığını ölçmek. Bu bilgiler, tarayıcı ve cihaz bilgileri ve IP adresinizle birlikte Meta'ya iletilir.</td>
+<td>En fazla 90 gün</td>
+</tr>
 </tbody>
 </table></div>
 <p><strong>Üçüncü taraf:</strong> Yazı tipleri Google Fonts'tan, bazı program parçaları jsDelivr'den yüklenir. Bu sırada IP adresiniz bu hizmetlere teknik olarak iletilir; Prof Lingo bu hizmetler aracılığıyla çerez yerleştirmez.</p>
 <p><strong>Nasıl silinir:</strong> Tarayıcınızın ayarlarından "Site verilerini temizle" seçeneğiyle bu kayıtları istediğiniz zaman silebilirsiniz. Silerseniz oturumunuz kapanır; ilerlemeniz hesabınızda saklandığı için kaybolmaz.</p>
-<p>Analiz veya reklam amaçlı bir çerez eklersek bu politikayı güncelleriz ve o çerezler için sizden ayrıca izin isteriz.</p>
+<p><strong>Meta'ya aktarım:</strong> Meta Pixel'i kabul ederseniz bu veriler Meta'nın yurt dışındaki sunucularına iletilir. Bu aktarım açık rızanıza ve KVKK'nın 9. maddesine dayanır. Meta'nın verileri nasıl işlediği <a href="https://www.facebook.com/privacy/policy" target="_blank" rel="noopener">Meta Gizlilik Politikası</a>'nda yazar.</p>
+<p><strong>Tercihinizi değiştirmek:</strong> Onayınızı istediğiniz zaman geri alabilirsiniz. Aşağıdaki düğmeye basın; siteye bir sonraki girişinizde çubuk yeniden çıkar ve yeni tercihinizi seçersiniz.</p>
+<p><button type="button" id="cerez-sifirla" style="border:0;background:var(--primary);color:#fff;border-radius:12px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer">Çerez tercihimi değiştir</button> <span id="cerez-durum" role="status" style="color:var(--muted);font-size:.9rem"></span></p>
+<script>
+(function(){
+  var d=document.getElementById('cerez-durum'),k='lv_cerez_pazarlama';
+  function yaz(){var v=null;try{v=localStorage.getItem(k)}catch(e){}d.textContent=v==='evet'?'Şu an: Meta Pixel kabul edildi.':v==='hayir'?'Şu an: Meta Pixel reddedildi.':'Henüz seçim yapılmadı.'}
+  document.getElementById('cerez-sifirla').addEventListener('click',function(){try{localStorage.removeItem(k)}catch(e){}d.textContent='Tercihiniz silindi. Prof Lingo\'ya döndüğünüzde yeniden sorulacak.'});
+  yaz();
+})();
+</script>
+<p>Yeni bir analiz veya reklam aracı eklersek bu politikayı güncelleriz ve onun için de sizden ayrıca izin isteriz.</p>
 <nav class="links">
 <a href="kvkk.html">KVKK Aydınlatma Metni</a>
 <a href="gizlilik.html">Gizlilik Politikası</a>
