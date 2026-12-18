@@ -403,7 +403,8 @@ test.describe('Giriş ve kayıt', () => {
     expect(m.kampanya_eposta).toBe(false);
     expect(m.kampanya_onay_tarihi).toBeNull();
     expect(m.kampanya_onay_kaynagi).toBe('kayit_formu');
-    expect(m.kampanya_metin_surumu).toBe('2026-11-29');
+    expect(m.kampanya_metin_surumu).toBe('2026-12-10');
+    expect(m.kampanya_whatsapp).toBe(false);
 
     // Ana sayfada izin isteyen bir şey çıkmaz; anahtar profilde açıkta değil, Onaylarım menüsünde
     await page.evaluate(() => (window as any).openDrawer());
@@ -441,6 +442,49 @@ test.describe('Giriş ve kayıt', () => {
     await page.click('#btn-menu-onaylar');
     await expect(page.locator('#drawer-kampanya')).toBeChecked();
     await expect(page.locator('#kampanya-onay-tarih')).toContainText('İzin verildi');
+  });
+
+  test('ilk aşamada WhatsApp izni gizli', async ({ page }) => {
+    await setupApp(page, { confirm: false });
+    await page.click('#go-register');
+    await expect(page.locator('#reg-whatsapp')).toBeHidden();
+    await page.click('#go-login');
+    await register(page);
+    await page.evaluate(() => (window as any).openDrawer());
+    await page.click('#btn-menu-onaylar');
+    await expect(page.locator('#drawer-kampanya')).toBeVisible();
+    await expect(page.locator('#drawer-whatsapp')).toBeHidden();
+  });
+
+  // WhatsApp açılınca (index.html'de iki "hidden" kaldırılınca) test.skip yerine test yaz
+  test.skip('WhatsApp izni: kayıtta isteğe bağlı kutu, profilde açılıp kapatılır', async ({ page }) => {
+    const app = await setupApp(page, { confirm: false });
+    const md = () => page.evaluate(() => Object.values((window as any).__FAKE.users)[0].user_metadata);
+    await page.click('#go-register');
+    expect(await page.isChecked('#reg-whatsapp')).toBe(false);
+    await page.check('#reg-whatsapp');
+    await page.click('#go-login');
+    await register(page);
+    await expect(page.locator('#screen-home')).toBeVisible();
+    let m = await md();
+    expect(m.kampanya_whatsapp).toBe(true);
+    expect(Date.parse(m.whatsapp_onay_tarihi)).toBeGreaterThan(Date.now() - 60000);
+    expect(m.whatsapp_onay_kaynagi).toBe('kayit_formu');
+
+    await page.evaluate(() => (window as any).openDrawer());
+    await page.click('#btn-menu-onaylar');
+    const anahtar = page.locator('#drawer-whatsapp');
+    await expect(anahtar).toBeChecked();
+    await expect(page.locator('#whatsapp-onay-tarih')).toContainText('İzin verildi');
+    await anahtar.click();
+    await expect(page.locator('#drawer-whatsapp-not')).toContainText('kapatıldı');
+    m = await md();
+    expect(m.kampanya_whatsapp).toBe(false);
+    expect(Date.parse(m.whatsapp_ret_tarihi)).toBeGreaterThan(Date.now() - 60000);
+    await anahtar.click();
+    await expect(page.locator('#drawer-whatsapp-not')).toContainText('izin verdiniz');
+    expect((await md()).kampanya_whatsapp).toBe(true);
+    expect(app.errors).toEqual([]);
   });
 
   test('profil menüsü: kişisel bilgiler, şifre değiştirme, onaylarım', async ({ page }) => {

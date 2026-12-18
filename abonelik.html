@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Abonelikten çık · Prof Lingo</title>
+<style>
+:root{--primary:#6C63FF;--primary-d:#5A52D5;--bg:#F7F5FF;--border:#E4DFFF;--text:#1A1A2E;--muted:#5b5b73}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,sans-serif;line-height:1.6;font-size:16px}
+.kart{max-width:460px;margin:48px auto;background:#fff;border:1px solid var(--border);border-radius:20px;padding:28px 22px;text-align:center}
+h1{color:var(--primary);font-size:1.5rem;margin:8px 0 12px}
+button,.dugme{display:inline-block;background:var(--primary);color:#fff;border:0;border-radius:14px;padding:13px 26px;font-weight:700;font-size:1rem;cursor:pointer;text-decoration:none;font-family:inherit}
+button:disabled{opacity:.6;cursor:default}
+a{color:var(--primary-d)} small{color:var(--muted)}
+.gizli{display:none}
+</style>
+</head>
+<body>
+<!-- Kampanya/hatırlatma e-postası ve WhatsApp mesajlarındaki "abonelikten çık / mesajları durdur" bağlantısı.
+     İzin, supabase/functions/abonelik-iptal ile kapatılır (bağlantıdaki imza doğrulanır). -->
+<div class="kart">
+  <div style="font-size:2.2rem">🦉</div>
+  <div id="soru">
+    <h1>Abonelikten çık</h1>
+    <p id="soru-metin">Prof Lingo'dan gelen mesajlar artık gelmesin mi?</p>
+    <button id="evet" type="button">Evet, abonelikten çık</button>
+    <p><small>Prof Lingo hesabın ve derslerin olduğu gibi kalır.</small></p>
+  </div>
+  <div id="tamam" class="gizli">
+    <h1>Abonelikten çıktın</h1>
+    <p id="tamam-metin"></p>
+    <p><small>Fikrini değiştirirsen uygulamada Profil → Onaylarım bölümünden yeniden açabilirsin.</small></p>
+    <p><a class="dugme" href="index.html">Prof Lingo'ya dön</a></p>
+  </div>
+  <div id="hata" class="gizli">
+    <h1>Bir sorun oluştu</h1>
+    <p id="hata-metin"></p>
+  </div>
+</div>
+<script>
+(function () {
+  var FONKSIYON = 'https://lavrodcnjqxkejzgtnoo.supabase.co/functions/v1/abonelik-iptal';
+  var KANAL = { eposta: 'kampanya ve hatırlatma e-postaları', whatsapp: 'WhatsApp hatırlatma ve kampanya mesajları' };
+  var q = new URLSearchParams(location.search);
+  var u = q.get('u'), k = q.get('k'), t = q.get('t');
+  function el(id) { return document.getElementById(id); }
+  function goster(id) { ['soru', 'tamam', 'hata'].forEach(function (x) { el(x).className = x === id ? '' : 'gizli'; }); }
+  var YAZ = 'Abonelikten çıkmak için <a href="mailto:proflingo.com@gmail.com">proflingo.com@gmail.com</a> adresine yazabilirsin.';
+  if (!u || !t || !KANAL[k]) {
+    el('hata-metin').innerHTML = 'Bu bağlantı geçersiz ya da eksik. ' + YAZ;
+    goster('hata');
+    return;
+  }
+  var ad = KANAL[k];
+  el('soru-metin').textContent = ad.charAt(0).toLocaleUpperCase('tr-TR') + ad.slice(1) + ' artık gelmesin mi?';
+  el('evet').addEventListener('click', function () {
+    var b = el('evet');
+    b.disabled = true; b.textContent = 'Kaydediliyor...';
+    fetch(FONKSIYON, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ u: u, k: k, t: t }) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (s) {
+        if (s.ok && s.j && s.j.ok) {
+          el('tamam-metin').textContent = 'Artık sana ' + ad + ' göndermeyeceğiz.';
+          goster('tamam');
+        } else {
+          el('hata-metin').innerHTML = (s.j && s.j.hata === 'gecersiz' ? 'Bu bağlantı geçersiz. ' : 'İşlem şu an tamamlanamadı. Biraz sonra tekrar dene. ') + YAZ;
+          goster('hata');
+        }
+      })
+      .catch(function () {
+        el('hata-metin').innerHTML = 'Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene. ' + YAZ;
+        goster('hata');
+      });
+  });
+})();
+</script>
+</body>
+</html>

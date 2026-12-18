@@ -12,6 +12,11 @@ Görsel eşleştirmeyle dil öğreten web uygulaması. Arayüz Türkçe; öğret
 - `js/ui.js` ekranlar, `js/main.js` olaylar ve açılış, `js/store.js` kullanıcı ve XP/market
   çağrıları, `js/auth.js` Supabase Auth girişi, `js/usage.js` tarayıcıdaki günlük sayaç ve 30 dk tebriki, `js/oturum.js` sunucuda aktif süre (n8n kullanılmıyor),
   `js/speech.js` seslendirme.
+- `js/game/tekrar-alt-bolum.js`: 7'nin katı tekrar bölümleri; son 6 bölümde 1'den fazla hata yapana
+  her bölüm için 30 soruluk alt bölüm + "Geç" (8 doğru üst üste). Hatalar: `bolum_sonuclari` tablosu.
+- `js/game/takilma-bekcisi.js`: sürükle-bırak/eşleştirme sorusunda parça kalmadı ama soru bitmediyse geçer.
+- `js/sorun-bildir.js`: alıştırmalarda "Sorun bildir" (son ~10 sn rrweb kaydı → `sorun_raporlari`);
+  raporlar admin girişiyle `sorun-izle.html`. SQL: `supabase/sorun_raporlari.sql`.
 - Fonksiyonlar `window.` üzerinde global; dosyalar `<script>` sırasıyla yüklenir.
 - `images/` WebP görseller (yeni görsel: PNG koy, `python3 tools/convert_webp.py` çalıştır,
   koddaki yolu `.webp` yap), `audio/` sesler.

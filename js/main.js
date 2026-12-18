@@ -126,6 +126,7 @@ window.initEvents = function() {
     const pass = window.$('reg-password').value;
     const kvkk = window.$('reg-kvkk').checked;
     const kampanya = !!(window.$('reg-kampanya') && window.$('reg-kampanya').checked); // isteğe bağlı
+    const whatsapp = !!(window.$('reg-whatsapp') && window.$('reg-whatsapp').checked); // isteğe bağlı
     
     const cleanPhone = phone.replace(/\s/g, '');
     if (!name || !email || !pass) {
@@ -142,7 +143,7 @@ window.initEvents = function() {
     window.$('btn-register').disabled = true;
 
     try {
-      const res = await window.authRegister(name, email, phone, pass, kvkk, kampanya);
+      const res = await window.authRegister(name, email, phone, pass, kvkk, kampanya, whatsapp);
       if (res.error) {
         window.showError('reg-error', res.error);
       } else if (res.pending) {
@@ -253,6 +254,27 @@ window.initEvents = function() {
       window.show(not);
     }
     if (!res.error && window.kampanyaTarihiYaz) window.kampanyaTarihiYaz(istenen, new Date().toISOString());
+  });
+
+  on('drawer-whatsapp', 'change', async (e) => {
+    const kutu = e.target;
+    const istenen = kutu.checked;
+    kutu.disabled = true;
+    const res = await window.whatsappIzniAyarla(istenen);
+    kutu.disabled = false;
+    const not = window.$('drawer-whatsapp-not');
+    if (res.error) {
+      kutu.checked = !istenen;
+      if (not) { not.textContent = 'Kaydedilemedi, lütfen tekrar deneyin.'; window.show(not); }
+    } else if (not) {
+      const u = window.getCurrentUser && window.getCurrentUser();
+      const telYok = istenen && !(u && u.phone);
+      not.textContent = !istenen ? 'WhatsApp mesajları kapatıldı.'
+        : telYok ? 'İzin verdiniz. Mesaj alabilmek için Kişisel Bilgilerim bölümüne telefon numaranızı yazın.'
+        : 'WhatsApp mesajlarına izin verdiniz.';
+      window.show(not);
+    }
+    if (!res.error && window.whatsappTarihiYaz) window.whatsappTarihiYaz(istenen, new Date().toISOString());
   });
 
   // Profil menüsü
@@ -367,6 +389,14 @@ window.bolumSayilariniYaz = function() {
     const v = window.dilVerisi ? window.dilVerisi(k.dataset.lang) : null;
     if (yer && v && v.chapters && v.chapters.length) yer.textContent = v.chapters.length;
   });
+  // Tanıtım sayfası (landing): dil kartları ve tam paketteki bölüm sayısı
+  document.querySelectorAll('.lp-dil').forEach(k => {
+    const yer = k.querySelector('.lp-bolum-sayisi');
+    const v = window.dilVerisi ? window.dilVerisi(k.dataset.dil) : null;
+    if (yer && v && v.chapters && v.chapters.length) yer.textContent = v.chapters.length;
+  });
+  const en = window.dilVerisi ? window.dilVerisi('en') : null;
+  if (en && en.chapters && en.chapters.length) document.querySelectorAll('.lp-toplam-bolum').forEach(y => { y.textContent = en.chapters.length; });
 };
 document.addEventListener('DOMContentLoaded', () => window.bolumSayilariniYaz());
 
@@ -480,7 +510,13 @@ window.init = function() {
       window.showScreen('auth');
       window.showResetForm(false);
     } else if (user) {
-      window.anaEkranaGec(user);
+      // proflingo.com her açılışta tanıtımla açılır (Berker 2026-12-10); "Zaten hesabım var" uygulamaya geçirir
+      if (window.landingGosterilsinMi && window.landingGosterilsinMi()) {
+        window._landingKullanici = user;
+        window.landingGoster();
+      } else {
+        window.anaEkranaGec(user);
+      }
     } else {
       const seen = localStorage.getItem(window.STORAGE.ONBOARD);
       const bekleyen = window.authHasPending && window.authHasPending();

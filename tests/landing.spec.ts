@@ -20,6 +20,7 @@ test.describe('tanıtım sayfası', () => {
     expect(await muzikCaliyor(page)).toBe(false);
     await expect(page.locator('#lp-yorumlar')).toBeHidden();   // gerçek yorum yokken gizli
     await expect(page.locator('#lp-fiyat')).toContainText('950 TL');
+    await expect(page.locator('#lp-fiyat')).toContainText('Satın almak ve bilgi almak için 0531 820 1470 numaralı telefondan bizlere ulaşabilirsiniz.');
     expect(h.errors).toEqual([]);
   });
 
@@ -68,15 +69,20 @@ test.describe('tanıtım sayfası', () => {
     expect(await muzikCaliyor(page)).toBe(true);
   });
 
-  test('oturum açıkken tanıtım atlanır; #giris adresi de atlar', async ({ page }) => {
-    await setupApp(page);
+  test('oturum açıkken de tanıtım açılır, Zaten hesabım var ana sayfaya götürür; #giris tanıtımı atlar', async ({ page }) => {
+    await setupApp(page, { confirm: false });
     await register(page);
     await expect(page.locator('#screen-home')).toBeVisible();
     await page.evaluate(() => localStorage.removeItem('lv_landing_atla'));
     await boot(page);
+    await expect(page.locator('#landing')).toBeVisible();
+    expect(await muzikCaliyor(page)).toBe(false);
+    await page.locator('.lp-hero [data-lp="giris"]').click();
     await expect(page.locator('#landing')).toBeHidden();
     await expect(page.locator('#screen-home')).toBeVisible();
+    await expect(page.locator('#app-header')).toBeVisible();
     await page.evaluate(() => document.getElementById('btn-logout')!.click());
+    await page.goto('about:blank');
     await page.goto('http://app/index.html#giris'); await page.waitForTimeout(1600);
     await expect(page.locator('#landing')).toBeHidden();
     await expect(page.locator('#form-login')).toBeVisible();

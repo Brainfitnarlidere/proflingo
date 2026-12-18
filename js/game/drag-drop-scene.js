@@ -25,7 +25,115 @@ window.renderDragDropScene = function(q) {
     bg.style.backgroundSize = 'cover';
   }
   
+  // Sahne sorusu (2026-12-14 kalıcı düzeltme). Eski sürümde yerleştirilen parça kenar çubuğunda
+  // "visibility:hidden" ile yer kaplamaya devam ediyordu; 7 parçalı vücut sahnesinde son parça
+  // kaydırılabilir çubuğun görünmeyen altında kalıyor, kullanıcı "hepsini doldurdum" sanıp
+  // takılıyordu (IT 7. bölüm, el/Mano). Şimdi:
+  //  * yerleşen parça çubuktan tamamen kalkar, kalanlar hep en üstte görünür;
+  //  * bırakılan nokta en yakın boş halkaya göre değerlendirilir (yakın halkalar: el/parmak);
+  //  * dokun-seç-dokun-yerleştir de çalışır (sürükleyemeyenler için);
+  //  * 2 yanlıştan sonra doğru halka parlar; soru tek sefer biter (çift geçiş yok);
+  //  * js/game/takilma-bekcisi.js her saniye "parça kalmadı ama soru bitmedi" durumunu yakalar.
+  const toplam = q.zones.length;
   let matched = 0;
+  let bitti = false;
+  let secili = null;               // dokunarak seçilen parça
+  const yanlisSay = {};            // parça başına yanlış bırakma
+  const zoneEls = {};
+
+  function soruBitir() {
+    if (bitti) return;
+    bitti = true;
+    setTimeout(() => window.correctAns(null, 'scene'), 900);
+  }
+  q._sahneBitir = soruBitir;       // bekçi için
+
+  function halkaDoldur(zone, key) {
+    if (zone.dataset.dolu === '1') return;
+    zone.dataset.dolu = '1';
+    zone.classList.add('matched');
+    zone.classList.remove('active', 'sahne-ipucu');
+    zone.style.border = 'none';
+    zone.style.background = 'none';
+    const lbl = zone.querySelector('.scene-drop-zone-label');
+    if (lbl) lbl.style.display = 'none';
+    const d = q.allReviewItems[key];
+    if (d.image) zone.style.backgroundImage = `url(${d.image})`;
+    else zone.appendChild(document.createTextNode(d.emoji || ''));
+    zone.style.backgroundSize = 'contain';
+    zone.style.backgroundRepeat = 'no-repeat';
+    zone.style.backgroundPosition = 'center';
+  }
+
+  function parcaKaldir(key) {
+    const el = sidebar.querySelector(`.scene-draggable[data-key="${key}"]`);
+    if (el) { el.style.display = 'none'; el.classList.remove('sahne-secili'); el.dataset.yerlesti = '1'; }
+    sidebar.scrollTop = 0;
+    if (secili === key) secili = null;
+  }
+
+  function bosHalkalar() {
+    return Object.values(zoneEls).filter(z => z.dataset.dolu !== '1');
+  }
+
+  function merkez(el) {
+    const r = el.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width };
+  }
+
+  // Bırakılan/dokunulan noktaya göre hangi halkaya kastedildiğini bulur.
+  function hedefHalka(key, x, y, dogrudanZone) {
+    const bos = bosHalkalar();
+    if (!bos.length) return null;
+    const dogru = zoneEls[key];
+    const dogruBos = dogru && dogru.dataset.dolu !== '1';
+    const dolaysiz = dogrudanZone && dogrudanZone.dataset.dolu !== '1' ? dogrudanZone : null;
+    if (dolaysiz && dolaysiz === dogru) return dogru;
+    const noktaVar = typeof x === 'number' && typeof y === 'number' && !(x === 0 && y === 0);
+    if (!noktaVar) return dolaysiz;
+    // Doğrudan bir halkanın üstüne bırakıldıysa: o halka mı, doğru halka mı daha yakın?
+    // (bitişik halkalar üst üste biniyor; parmak hangisine yakınsa o sayılır)
+    if (dolaysiz) {
+      if (!dogruBos) return dolaysiz;
+      const a = merkez(dolaysiz), b = merkez(dogru);
+      return Math.hypot(b.x - x, b.y - y) < Math.hypot(a.x - x, a.y - y) ? dogru : dolaysiz;
+    }
+    let enYakin = null, enUzak = Infinity;
+    bos.forEach(z => { const m = merkez(z); const dd = Math.hypot(m.x - x, m.y - y); if (dd < enUzak) { enUzak = dd; enYakin = z; } });
+    const yaricap = Math.max(42, (enYakin ? merkez(enYakin).w : 40) * 1.2);
+    // Doğru halkaya yeterince yakınsa (bitişik halkalarda parmak kayması) kabul
+    if (dogruBos) {
+      const m = merkez(dogru);
+      const dd = Math.hypot(m.x - x, m.y - y);
+      if (dd <= yaricap * 0.85 && dd <= enUzak + 12) return dogru;
+    }
+    return enUzak <= yaricap ? enYakin : null;
+  }
+
+  function yerlestir(key, x, y, dogrudanZone) {
+    if (bitti || !key || !q.allReviewItems[key]) return;
+    const parca = sidebar.querySelector(`.scene-draggable[data-key="${key}"]`);
+    if (!parca || parca.dataset.yerlesti === '1') return;
+    const zone = hedefHalka(key, x, y, dogrudanZone);
+    if (!zone) return;                       // boş alana bırakıldı: ceza yok
+    if (zone.dataset.key === key) {
+      halkaDoldur(zone, key);
+      parcaKaldir(key);
+      matched++;
+      window.puanEkle(window.XP_ESLESME); // her doğru yerleştirme
+      window.SOUNDS.pop.play().catch(() => {});
+      if (window.sorunKaydi) window.sorunKaydi('sahne-dogru', key + ' ' + matched + '/' + toplam);
+      if (matched >= toplam || bosHalkalar().length === 0) soruBitir();
+    } else {
+      yanlisSay[key] = (yanlisSay[key] || 0) + 1;
+      window.gameState.firstTry = false;
+      if (window.sorunKaydi) window.sorunKaydi('sahne-yanlis', key + ' -> ' + zone.dataset.key);
+      if (window.SOUNDS.wrong) window.SOUNDS.wrong.play().catch(() => {});
+      window.loseHeart();
+      if (yanlisSay[key] >= 2 && zoneEls[key]) zoneEls[key].classList.add('sahne-ipucu');
+    }
+  }
+
   q.zones.forEach(z => {
     const zone = document.createElement('div');
     zone.className = 'scene-drop-zone';
@@ -44,35 +152,24 @@ window.renderDragDropScene = function(q) {
     
     zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('active'); });
     zone.addEventListener('dragleave', () => zone.classList.remove('active'));
-    zone.addEventListener('drop', e => {
-      e.preventDefault();
-      zone.classList.remove('active');
-      const key = e.dataTransfer.getData('text/plain');
-      if (key === z.key) {
-        zone.style.border = 'none';
-        zone.style.background = 'none';
-        zone.querySelector('.scene-drop-zone-label').style.display = 'none';
-        const d = q.allReviewItems[key];
-        if (d.image) zone.style.backgroundImage = `url(${d.image})`;
-        else zone.textContent = d.emoji || '';
-        zone.style.backgroundSize = 'contain';
-        zone.style.backgroundRepeat = 'no-repeat';
-        
-        const dragEl = sidebar.querySelector(`[data-key="${key}"]`);
-        if (dragEl) dragEl.style.visibility = 'hidden';
-        
-        matched++;
-        window.puanEkle(window.XP_ESLESME); // her doğru yerleştirme
-        window.SOUNDS.pop.play().catch(() => {});
-        if (matched === q.zones.length) {
-          setTimeout(() => window.correctAns(null, 'scene'), 1000);
-        }
-      } else {
-        window.loseHeart();
-      }
+    zone.addEventListener('click', e => {
+      e.stopPropagation();
+      if (secili) yerlestir(secili, e.clientX, e.clientY, zone);
     });
+    zoneEls[z.key] = zone;
     bg.appendChild(zone);
   });
+
+  // Bırakma sahnenin tamamında dinlenir: halkanın biraz dışına bırakılsa da en yakın halka sayılır
+  bg.ondragover = e => e.preventDefault();
+  bg.ondrop = e => {
+    e.preventDefault();
+    Object.values(zoneEls).forEach(z => z.classList.remove('active'));
+    const key = e.dataTransfer ? e.dataTransfer.getData('text/plain') : '';
+    const dogrudan = e.target && e.target.closest ? e.target.closest('.scene-drop-zone') : null;
+    yerlestir(key, e.clientX, e.clientY, dogrudan);
+  };
+  bg.onclick = e => { if (secili) yerlestir(secili, e.clientX, e.clientY, null); };
   
   window.shuffle(q.zones).forEach(z => {
     const d = q.allReviewItems[z.key];
@@ -97,8 +194,18 @@ window.renderDragDropScene = function(q) {
       e.dataTransfer.effectAllowed = 'move';
       window.playTTS(d.word);
     });
+    // Dokun-seç: parçaya dokun, sonra sahnedeki yerine dokun
+    el.addEventListener('click', () => {
+      if (el.dataset.yerlesti === '1') return;
+      sidebar.querySelectorAll('.sahne-secili').forEach(x => x.classList.remove('sahne-secili'));
+      if (secili === z.key) { secili = null; return; }
+      secili = z.key;
+      el.classList.add('sahne-secili');
+      window.playTTS(d.word);
+    });
     sidebar.appendChild(el);
   });
+  sidebar.scrollTop = 0;
 };
 
 window.getSceneForChapter = function(chapterId, allItems) {

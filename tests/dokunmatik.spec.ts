@@ -82,7 +82,7 @@ test('tablet: 10\'lu liste ve sahneye yerleştirme parmakla sürüklenir', async
         if (hedef) { await w.__surukle(k, hedef); n++; }
       }
       await new Promise(r => setTimeout(r, 1200));
-      return { n, dogru: w.__dogru, gizli: kaynaklar.filter(k => k.style.visibility === 'hidden').length };
+      return { n, dogru: w.__dogru, gizli: kaynaklar.filter(k => k.style.visibility === 'hidden' || k.style.display === 'none').length };
     }, tur);
     expect(r.n).toBeGreaterThan(2);
     expect(r.gizli).toBe(r.n);

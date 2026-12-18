@@ -4502,3 +4502,19 @@ body.winner-aktif .winner-header { margin-bottom: 0.5rem; }
 .onay-tarih { font-size: .75rem; font-weight: 500; color: var(--text2); }
 .onay-kilit { font-size: .85rem; opacity: .6; }
 .drawer-panel .drawer-kampanya { margin-top: 0; }
+
+/* Sahne sorusu: dokunarak seçilen parça ve 2 yanlıştan sonra doğru halka (2026-12-14) */
+.scene-draggable.sahne-secili {
+  outline: 3px solid var(--primary, #4f46e5);
+  outline-offset: 2px;
+  transform: scale(1.06);
+}
+.scene-drop-zone.sahne-ipucu {
+  border-color: #10b981 !important;
+  background: rgba(16, 185, 129, 0.25) !important;
+  animation: sahne-ipucu 0.9s infinite ease-in-out;
+}
+@keyframes sahne-ipucu {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5); }
+  50% { box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); }
+}

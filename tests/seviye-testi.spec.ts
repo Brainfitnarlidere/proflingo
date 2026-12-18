@@ -3,6 +3,8 @@ import { setupApp, register, boot } from './helpers/app';
 
 // Sürekli "nabız" animasyonu düğmeleri hareketli tutar; testte durdurulur (css: prefers-reduced-motion)
 test.use({ reducedMotion: 'reduce' });
+// Bazı Chromium sürümlerinde test.use ayarı uygulanmıyor; sayfada da ayrıca istenir
+test.beforeEach(async ({ page }) => { await page.emulateMedia({ reducedMotion: 'reduce' }); });
 
 // Seviye ölçümü (js/seviye-testi.js): kayıttan hemen sonra açılır, 100 kelime (1-91. bölümlerden, her
 // bölümden 1-2) + 10 paragraf, hepsi çoktan seçmeli + "Bilmiyorum" / "Emin değilim" (yanlış sayılır).
@@ -44,8 +46,10 @@ test('kayıttan sonra açılır; Bilmiyorum/Emin değilim yanlış sayılır; so
   await register(page);
   await page.waitForTimeout(400);
   await expect(page.locator('#screen-seviye')).toBeVisible();
-  await expect(page.locator('#sv-basla')).toBeVisible();
-  await page.click('#sv-basla');
+  // Önce yönlendirme sayfası: sınava gir / girmeden en baştan başla
+  await expect(page.locator('.sv-yon .sv-baslik')).toContainText('İngilizce seviye sınavı');
+  await expect(page.locator('#sv-yon-bastan')).toContainText('en baştan başla');
+  await page.click('#sv-yon-sinav');
 
   // Her soruda 2 özel şık var
   await expect(page.locator('.sv-sik[data-ozel="bilmiyorum"]')).toBeVisible();
@@ -155,7 +159,7 @@ test('paragraf sorusu: dinleme paragrafında metin gizli, 3 şık + 2 özel şı
   await page.evaluate(() => { (window as any).playNativeTTS = () => {}; });
   await register(page);
   await page.waitForTimeout(400);
-  await page.click('#sv-basla');
+  await page.click('#sv-yon-sinav');
   // Paragraf sorusuna atla
   await page.evaluate(() => {
     const w = window as any, uid = w.getCurrentUser().id;
@@ -173,14 +177,86 @@ test('paragraf sorusu: dinleme paragrafında metin gizli, 3 şık + 2 özel şı
   expect(gizliMi).toBeTruthy();
 });
 
-test('İtalyanca seçiliyken seviye ölçümü açılmaz', async ({ page }) => {
-  await setupApp(page, { seviye: true, confirm: false });
-  await page.evaluate(() => localStorage.setItem('lv_target_lang', 'it'));
-  await boot(page);
+for (const [dil, ad] of [['it', 'İtalyanca'], ['de', 'Almanca']]) {
+  test(`${ad}: aynı yönlendirme ve test, sonuç İngilizceden ayrı saklanır`, async ({ page }) => {
+    const app = await setupApp(page, { seviye: true, confirm: false });
+    await page.evaluate(d => localStorage.setItem('lv_target_lang', d), dil);
+    await boot(page);
+    await page.evaluate(() => { (window as any).playNativeTTS = () => {}; });
+    await register(page);
+    await page.waitForTimeout(400);
+    await expect(page.locator('.sv-yon .sv-baslik')).toContainText(ad + ' seviye sınavı');
+    const r = await page.evaluate(() => {
+      const w = window as any, qs = w.seviyeSorulari(w.getCurrentUser().id);
+      return { toplam: qs.length, kelime: qs.filter((q: any) => q.tur === 'kelime').length, paragraf: qs.filter((q: any) => q.tur === 'paragraf').length,
+        siklar: qs.filter((q: any) => q.tur === 'kelime').every((q: any) => q.siklar.length === 4 && new Set(q.siklar).size === 4) };
+    });
+    expect(r).toEqual({ toplam: 110, kelime: 100, paragraf: 10, siklar: true });
+    await page.click('#sv-yon-sinav');
+    // Şıklar bu dilde (İngilizce kelime değil)
+    const q0 = await page.evaluate(() => { const w = window as any; return w.seviyeSorulari(w.getCurrentUser().id)[0]; });
+    const dogruMetin = await page.evaluate(d => { const w = window as any; const [ch, ...k] = (w.seviyeSorulari(w.getCurrentUser().id)[0].id as string).split('_'); const it = w.dilVerisi(d).data[+ch].items[k.join('_')]; const en = w.dilVerisi('en').data[+ch].items[k.join('_')]; return { it: it.sentence && w.dilVerisi(d).data[+ch].isQAMode ? it.sentence : it.word, en: en.word }; }, dil);
+    expect(dogruMetin.it).not.toBe(dogruMetin.en);
+    await page.click(`.sv-sik[data-id="${q0.id}"]`);
+    await page.waitForTimeout(950);
+    await page.click('#sv-cik');
+    await page.click('.sv-pencere [data-k="bitir"]');
+    await expect(page.locator('.sv-ust-yazi')).toContainText(ad);
+    const k = await page.evaluate(d => { const w = window as any, uid = w.getCurrentUser().id;
+      return { yerel: !!localStorage.getItem('lv_seviye_' + d + '_sonuc_' + uid), en: localStorage.getItem('lv_seviye_sonuc_' + uid) }; }, dil);
+    expect(k.yerel).toBe(true);
+    expect(k.en).toBeNull();
+    const meta = await page.evaluate(async () => (await (window as any).supabase.auth.getSession()).data.session.user.user_metadata);
+    expect(meta['seviye_testi_' + dil]['0'].dogru).toBe(1);
+    expect(meta.seviye_testi).toBeUndefined();
+    const kayit = await page.evaluate(() => (window as any).__FAKE.calls.filter((c: any) => c.table === 'seviye_testi_sonuclari' && c.op === 'insert').map((c: any) => c.payload));
+    expect(kayit[0].dil).toBe(dil);
+    expect(app.errors).toEqual([]);
+  });
+}
+
+test('bölüm geçme: 1-28 bilinirse 29. bölüme kadar açılır, sonuçta "29. bölümden başla"; ödeme sınırı korunur', async ({ page }) => {
+  const app = await setupApp(page, { seviye: true, confirm: false });
+  await page.evaluate(() => { (window as any).playNativeTTS = () => {}; });
   await register(page);
   await page.waitForTimeout(400);
+  await page.click('#sv-yon-sinav');
+  // 1-28. bölümlerin sorularını doğru, gerisini yanlış cevaplamış gibi bitir
+  await page.evaluate(() => {
+    const w = window as any, uid = w.getCurrentUser().id, qs = w.seviyeSorulari(uid);
+    const cevaplar = qs.map((q: any) => ({ d: q.ch <= 28, c: '' }));
+    const i = qs.findIndex((q: any) => q.ch > 28);
+    localStorage.setItem('lv_seviye_devam_' + uid, JSON.stringify({ olcum: 0, i, cevaplar: cevaplar.slice(0, i), kombo: 0, enIyi: 0, etapGosterildi: 2 }));
+    w.seviyeGiris(0);
+  });
+  await page.click('#sv-basla');
+  await page.click('#sv-cik');
+  await page.click('.sv-pencere [data-k="bitir"]');
+  await expect(page.locator('.sv-gecme')).toContainText('1-28. bölümleri geçtin');
+  await expect(page.locator('#sv-gecme-basla')).toContainText('29. bölümden başla');
+  expect(await page.evaluate(() => (window as any).seviyeGecilenBolum())).toBe(28);
+  // Ana sayfa 29. bölümün sayfasını açar; 29 açık, 30 kilitli
+  await page.click('#sv-ana');
   await expect(page.locator('#screen-home')).toBeVisible();
-  await expect(page.locator('#seviye-ana-kart')).toBeHidden();
+  const pinler = await page.evaluate(() => Array.from(document.querySelectorAll('#journey .map-pin')).map(p => p.textContent));
+  expect(pinler[0]).toBe('29');
+  expect(pinler[1]).toBe('🔒');
+  // Ücretli sınırı olan yeni üye: 29 yine ödeme ekranına gider
+  await page.evaluate(() => { const w = window as any, u = w.getCurrentUser(); u.sinirli = true; w.saveCurrentUser(u); });
+  await page.evaluate(() => (window as any).startChapter(29));
+  await expect(page.locator('#odeme-ekrani')).toBeVisible();
+  expect(app.errors).toEqual([]);
+});
+
+test('yönlendirme: "Sınava girmeden en baştan başla" 1. bölümü açar, ölçüm bir daha zorlanmaz', async ({ page }) => {
+  await setupApp(page, { seviye: true, confirm: false });
+  await register(page);
+  await page.waitForTimeout(400);
+  await page.click('#sv-yon-bastan');
+  await expect(page.locator('#screen-seviye')).toBeHidden();
+  expect(await page.evaluate(() => (window as any).gameState.chapterId || (window as any).gameState.currentChapter || 1)).toBe(1);
+  expect(await page.evaluate(() => (window as any).seviyeBekliyorMu())).toBe(false);
+  expect(await page.evaluate(() => (window as any).seviyeGecilenBolum())).toBe(0);
 });
 
 test('daha önce kayıtlı, hiç ölçüm yapmamış kullanıcıya da açılır (40 bölüm bitmiş)', async ({ page }) => {
@@ -196,9 +272,10 @@ test('daha önce kayıtlı, hiç ölçüm yapmamış kullanıcıya da açılır 
   });
   await page.waitForTimeout(300);
   await expect(page.locator('#screen-seviye')).toBeVisible();
-  await expect(page.locator('.sv-baslik')).toContainText('Seviyeni ölçelim');
-  await expect(page.locator('.sv-alt').first()).toContainText('70 ve 91');
-  await expect(page.locator('.sv-onceki')).toHaveCount(0);
+  await expect(page.locator('.sv-baslik')).toContainText('İngilizce seviye sınavı');
+  await expect(page.locator('#sv-yon-bastan')).toContainText('Sınava girmeden devam et');
+  await page.click('#sv-yon-sinav');
+  await expect(page.locator('.sv-sayac')).toHaveText('1/110');
 });
 
 // Erken bitiş: art arda 5 yanlış / son 8'de 7 / son 12'de 10 yanlış -> test biter, kalanlar yanlış sayılır
@@ -213,7 +290,7 @@ test('erken bitiş: art arda 5 "Bilmiyorum" testi bitirir, kalanlar yanlış kay
   await page.evaluate(() => { (window as any).playNativeTTS = () => {}; });
   await register(page);
   await page.waitForTimeout(400);
-  await page.click('#sv-basla');
+  await page.click('#sv-yon-sinav');
   for (let i = 0; i < 5; i++) await cevapVer(page, i, false);
   await expect(page.locator('.sv-erken')).toBeVisible();
   const s0 = await page.evaluate(() => (window as any).seviyeSonuclari()[0]);
@@ -231,7 +308,7 @@ test('erken bitiş: son 8 soruda 7 yanlış (arada bir doğru) testi bitirir', a
   await page.evaluate(() => { (window as any).playNativeTTS = () => {}; });
   await register(page);
   await page.waitForTimeout(400);
-  await page.click('#sv-basla');
+  await page.click('#sv-yon-sinav');
   const desen = [false, false, false, false, true, false, false];
   for (let i = 0; i < desen.length; i++) await cevapVer(page, i, desen[i]);
   await expect(page.locator('.sv-puan-halka')).toHaveCount(0); // 7 soruda henüz bitmez
@@ -240,4 +317,44 @@ test('erken bitiş: son 8 soruda 7 yanlış (arada bir doğru) testi bitirir', a
   const s0 = await page.evaluate(() => (window as any).seviyeSonuclari()[0]);
   expect(s0.erken).toBe(8);
   expect(s0.dogru).toBe(1);
+});
+
+test('"Ölçümü geç": onaylayınca ana sayfa açılır, bölümler kilitlenmez, karttan sonra çözülebilir', async ({ page }) => {
+  await setupApp(page, { seviye: true, confirm: false });
+  await register(page);
+  await page.waitForTimeout(400);
+  // Yarım kalmış test varken giriş ekranında "Ölçümü geç" çıkar
+  await page.click('#sv-yon-sinav');
+  await page.click('.sv-sik[data-ozel="bilmiyorum"]');
+  await page.waitForTimeout(1900);
+  await page.click('#sv-cik');
+  await page.click('.sv-pencere [data-k="cik"]');
+  await expect(page.locator('#sv-gec')).toContainText('Ölçümü geç');
+  await page.click('#sv-gec');
+  await page.click('.sv-pencere [data-k="kal"]'); // vazgeç: ölçümde kalır
+  await expect(page.locator('#sv-basla')).toBeVisible();
+  await page.click('#sv-gec');
+  await page.click('.sv-pencere [data-k="gec"]');
+  await expect(page.locator('#screen-home')).toBeVisible();
+  // Tekrar açılmaz, bölüm açılabilir
+  await page.evaluate(() => { const w = window as any; sessionStorage.clear(); w.renderHome(w.getCurrentUser(), w.gameState, w.startChapter); });
+  await page.waitForTimeout(300);
+  await expect(page.locator('#screen-home')).toBeVisible();
+  expect(await page.evaluate(() => (window as any).seviyeBekliyorMu())).toBe(false);
+  const meta = await page.evaluate(async () => (await (window as any).supabase.auth.getSession()).data.session.user.user_metadata.seviye_atlanan);
+  expect(meta).toEqual([0]);
+  // Karttan istenirse çözülür
+  await expect(page.locator('#seviye-ana-kart')).toContainText('İstediğin zaman');
+  await page.click('#seviye-ana-kart');
+  await expect(page.locator('#sv-basla')).toBeVisible();
+  await expect(page.locator('#sv-gec')).toContainText('Ana sayfaya dön');
+  // 35. bölüm bitince yeni ölçüm yine açılır
+  await page.evaluate(() => {
+    const w = window as any, u = w.getCurrentUser();
+    u.completedChapters = Array.from({ length: 35 }, (_, i) => i + 1);
+    w.renderHome(u, w.gameState, w.startChapter);
+  });
+  await page.waitForTimeout(300);
+  await expect(page.locator('#screen-seviye')).toBeVisible();
+  await expect(page.locator('#sv-yon-sinav')).toBeVisible();
 });

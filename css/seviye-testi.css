@@ -84,6 +84,17 @@
 .sv-fark.arti { background: var(--success-lt); color: #1E7B45; }
 .sv-fark.eksi { background: #FFF4E5; color: #9A5B00; }
 .sv-erken { background: var(--primary-lt); border-radius: var(--r-md); padding: 10px; font-size: 14px; color: var(--primary-d); }
+/* Yönlendirme sayfası ve bölüm geçme (2026-12-18) */
+.sv-yon-secenek { display: flex; align-items: center; gap: 12px; text-align: left; width: 100%; border: 2px solid var(--border); background: var(--surface); border-radius: var(--r-lg); padding: 14px; cursor: pointer; font-family: var(--font); color: var(--text); box-shadow: var(--sh-sm); transition: transform .15s ease, border-color .15s ease; }
+.sv-yon-secenek:active { transform: scale(.98); }
+.sv-yon-ana { border-color: var(--primary); background: var(--primary-lt); }
+.sv-yon-ikon { font-size: 32px; line-height: 1; flex-shrink: 0; }
+.sv-yon-yazi { display: flex; flex-direction: column; gap: 4px; }
+.sv-yon-yazi b { font-size: 16px; font-weight: 800; }
+.sv-yon-yazi small { font-size: 13px; color: var(--text2); line-height: 1.4; }
+.sv-yon-liste li { font-size: 13px; }
+.sv-gecme { background: #E8F8EE; border-radius: var(--r-md); padding: 12px; font-size: 14px; line-height: 1.45; color: #1E6B3A; text-align: left; }
+.sv-gecme-bastan { background: var(--primary-lt); color: var(--primary-d); }
 .sv-yeni { background: #FFF8E1; border-radius: var(--r-md); padding: 10px; font-size: 14px; color: #7A5B00; }
 .sv-ara-baslik { text-align: left; font-size: 14px; font-weight: 800; color: var(--text); margin-top: 4px; }
 .sv-karsilastirma, .sv-etaplar { display: flex; flex-direction: column; gap: 7px; }

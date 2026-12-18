@@ -176,9 +176,11 @@ window.renderHome = function(user, state, onStartChapter) {
 
   const completed = window.dilinBitenBolumleri ? window.dilinBitenBolumleri(user) : (user ? (user.completedChapters || []) : []);
   const adminMi = window.adminMi(user); // admin hesabında bütün bölümler açık
+  // Seviye sınavında geçilen bölümler (js/seviye-testi.js): o bölüme kadar hepsi ve bir sonraki açık
+  const gecilen = (user && window.seviyeGecilenBolum) ? (window.seviyeGecilenBolum(user) || 0) : 0;
   let maxUnlocked = 1;
   window.CHAPTERS.forEach((ch, idx) => {
-    if (idx === 0 || completed.includes(window.CHAPTERS[idx - 1].id)) {
+    if (idx === 0 || completed.includes(window.CHAPTERS[idx - 1].id) || window.CHAPTERS[idx - 1].id <= gecilen) {
       maxUnlocked = ch.id;
     }
   });
@@ -204,9 +206,9 @@ window.renderHome = function(user, state, onStartChapter) {
 
   currentChapters.forEach((ch, i) => {
     const globalIdx = startIndex + i;
-    const isUnlocked = adminMi || (globalIdx === 0) || completed.includes(window.CHAPTERS[globalIdx - 1].id);
+    const isUnlocked = adminMi || (globalIdx === 0) || completed.includes(window.CHAPTERS[globalIdx - 1].id) || window.CHAPTERS[globalIdx - 1].id <= gecilen;
     const isCompleted = completed.includes(ch.id);
-    const isActive = isUnlocked && !isCompleted;
+    const isActive = isUnlocked && !isCompleted && !(ch.id <= gecilen); // geçilenler açık ama sıradaki değil
     const isLocked = !isUnlocked;
 
     const pos = window.MAP_POSITIONS[i] || { top: '50%', left: '50%' };
@@ -520,7 +522,7 @@ window.drawerPaneliAc = function(ad) {
   if (baslik) baslik.textContent = DRAWER_PANELLER[ad];
   const geri = window.$('btn-drawer-geri');
   if (geri) (ad === 'ana' ? window.hide : window.show)(geri);
-  document.querySelectorAll('#profile-drawer .form-error, #drawer-kampanya-not').forEach(el => {
+  document.querySelectorAll('#profile-drawer .form-error, #drawer-kampanya-not, #drawer-whatsapp-not').forEach(el => {
     window.hide(el); el.classList.remove('basarili');
   });
   const govde = document.querySelector('#profile-drawer .drawer-body');
@@ -584,6 +586,15 @@ window.onaylariGoster = async function() {
   const kutu = window.$('drawer-kampanya');
   if (kutu) kutu.checked = !!o.kampanya;
   window.kampanyaTarihiYaz(o.kampanya, o.kampanya ? o.kampanyaOnayTarihi : o.kampanyaRetTarihi);
+  const wa = window.$('drawer-whatsapp');
+  if (wa) wa.checked = !!o.whatsapp;
+  window.whatsappTarihiYaz(o.whatsapp, o.whatsapp ? o.whatsappOnayTarihi : o.whatsappRetTarihi);
+};
+window.whatsappTarihiYaz = function(acik, iso) {
+  const el = window.$('whatsapp-onay-tarih');
+  if (!el) return;
+  const t = onayTarihi(iso);
+  el.textContent = acik ? (t ? `İzin verildi · ${t}` : 'İzin verildi') : (t ? `Kapatıldı · ${t}` : 'İzin verilmedi');
 };
 window.kampanyaTarihiYaz = function(acik, iso) {
   const el = window.$('kampanya-onay-tarih');

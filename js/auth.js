@@ -205,9 +205,9 @@ window.authLogin = async function(email, password) {
 };
 
 // Kampanya e-postası izni (isteğe bağlı, açık rıza). Metin değişirse sürüm tarihi güncellenir.
-const KAMPANYA_METIN_SURUMU = '2026-11-29';
+const KAMPANYA_METIN_SURUMU = '2026-12-10';
 
-window.authRegister = async function(name, email, phone, password, kvkk, kampanya = false) {
+window.authRegister = async function(name, email, phone, password, kvkk, kampanya = false, whatsapp = false) {
   email = normEmail(email);
   if (!name.trim()) return { error: 'Ad Soyad zorunludur.' };
   if (!email.includes('@')) return { error: 'Geçerli bir e-posta girin.' };
@@ -231,7 +231,10 @@ window.authRegister = async function(name, email, phone, password, kvkk, kampany
         kampanya_eposta: !!kampanya,
         kampanya_onay_tarihi: kampanya ? new Date().toISOString() : null,
         kampanya_onay_kaynagi: 'kayit_formu',
-        kampanya_metin_surumu: KAMPANYA_METIN_SURUMU
+        kampanya_metin_surumu: KAMPANYA_METIN_SURUMU,
+        kampanya_whatsapp: !!whatsapp,
+        whatsapp_onay_tarihi: whatsapp ? new Date().toISOString() : null,
+        whatsapp_onay_kaynagi: 'kayit_formu'
       }
     }
   });
@@ -387,6 +390,20 @@ window.kampanyaIzniAyarla = async function(acik) {
   }
 };
 
+// Profil çekmecesindeki "WhatsApp" anahtarı (hatırlatma ve kampanya mesajları)
+window.whatsappIzniAyarla = async function(acik) {
+  const simdi = new Date().toISOString();
+  const data = acik
+    ? { kampanya_whatsapp: true, whatsapp_onay_tarihi: simdi, whatsapp_onay_kaynagi: 'profil', kampanya_metin_surumu: KAMPANYA_METIN_SURUMU }
+    : { kampanya_whatsapp: false, whatsapp_ret_tarihi: simdi };
+  try {
+    const { error } = await window.supabase.auth.updateUser({ data });
+    return error ? { error: error.message || 'hata' } : { ok: true };
+  } catch (e) {
+    return { error: e.message || 'hata' };
+  }
+};
+
 // Anahtarın durumunu oturumdaki kullanıcı bilgisinden okur
 window.kampanyaAnahtariniYenile = async function() {
   const kutu = document.getElementById('drawer-kampanya');
@@ -462,6 +479,10 @@ window.onaylariGetir = async function() {
     kayitTarihi: md.kvkk_accepted_at || (authUser && authUser.created_at) || null,
     kampanya: md.kampanya_eposta === true,
     kampanyaOnayTarihi: md.kampanya_onay_tarihi || null,
-    kampanyaRetTarihi: md.kampanya_ret_tarihi || null
+    kampanyaRetTarihi: md.kampanya_ret_tarihi || null,
+    whatsapp: md.kampanya_whatsapp === true,
+    whatsappOnayTarihi: md.whatsapp_onay_tarihi || null,
+    whatsappRetTarihi: md.whatsapp_ret_tarihi || null,
+    telefon: md.phone || ''
   };
 };

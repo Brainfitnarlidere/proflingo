@@ -33,7 +33,7 @@ test.describe('Ödeme ekranı', () => {
     await expect(ekran.locator('[data-paket="90"]')).toContainText('4.400 TL');
     await expect(ekran.locator('[data-paket="90"]')).toContainText('1.250 TL');
     await expect(ekran.locator('[data-paket="90"]')).toContainText('%72 indirim');
-    await expect(ekran).toContainText('İletişim için 531 820 1470 numaralı telefondan bize ulaşabilirsiniz.');
+    await expect(ekran).toContainText('Satın almak ve bilgi almak için 0531 820 1470 numaralı telefondan bizlere ulaşabilirsiniz.');
     await expect(ekran.locator('.odeme-ara')).toHaveAttribute('href', 'tel:+905318201470');
     await expect(ekran.locator('.odeme-sayac-sure')).toHaveText(/^1[45]:\d\d$/);
     await expect(ekran).not.toContainText(/havale|nakit|elden/i);
@@ -73,7 +73,7 @@ test.describe('Ödeme ekranı', () => {
     // 46. bölüm hâlâ kapalı; ekranda sadece 90 bölüm paketi var
     await page.evaluate(() => (window as any).startChapter(46));
     await expect(page.locator('#odeme-ekrani .odeme-paket')).toHaveCount(1);
-    await expect(page.locator('#odeme-ekrani')).toContainText('90 bölümün tamamı');
+    await expect(page.locator('#odeme-ekrani')).toContainText('91 bölümün tamamı');
     expect(app.errors).toEqual([]);
   });
 

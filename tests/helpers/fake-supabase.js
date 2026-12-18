@@ -18,6 +18,15 @@
       S.calls.push({table, op, payload, filt});
       if (S.failProfile) return { data:null, error:{ message:'network error' } };
       const uid = S.session && S.session.user.id;
+      // Diğer tablolar (sorun_raporlari, bolum_sonuclari...): sadece giriş yapan kendi satırını yazar/okur
+      if (table!=='profiles'){
+        S.tablolar = S.tablolar || {}; const T = S.tablolar[table] = S.tablolar[table] || [];
+        if (!uid) return {data:null,error:{message:'RLS'}};
+        if (op==='insert'){ (Array.isArray(payload)?payload:[payload]).forEach(r=>T.push(Object.assign({user_id:uid},r))); return {data:null,error:null}; }
+        if (op==='upsert'){ if (payload.user_id && payload.user_id!==uid) return {data:null,error:{message:'RLS'}}; const i=T.findIndex(r=>r.user_id===uid&&r.dil===payload.dil&&r.bolum===payload.bolum); const r=Object.assign({user_id:uid},payload); if(i>=0) T[i]=r; else T.push(r); return {data:null,error:null}; }
+        if (op==='select') return {data:T.filter(r=>r.user_id===uid),error:null};
+        return {data:null,error:null};
+      }
       if (op==='select'){ const p=S.profiles[filt.id]; return { data: (p && p.id===uid) ? p : null, error:null }; }
       if (op==='upsert'){ if (payload.id!==uid) return {data:null,error:{message:'RLS'}}; S.profiles[payload.id]=Object.assign({xp:0,streak:0,completed_chapters:[],rewards:[]}, S.profiles[payload.id]||{}, payload); persist(); return {data:S.profiles[payload.id],error:null}; }
       if (op==='update'){ const p=S.profiles[filt.id]; if (p && p.id===uid){ Object.assign(p,payload); persist(); } return {data:null,error:null}; }

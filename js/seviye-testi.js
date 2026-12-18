@@ -1,6 +1,6 @@
 'use strict';
 
-/* Seviye ölçümü (şimdilik yalnız İngilizce) — Berker, 2026-12-09
+/* Seviye ölçümü (İngilizce 2026-12-09; İtalyanca ve Almanca 2026-12-18) — Berker
  *
  * Kayıt olunca (başlangıç), 35., 70. ve 91. bölüm bitince aynı test tekrar çözülür; her ölçümün puanı
  * öncekilerle yan yana gösterilir (öncesi / sonrası).
@@ -13,6 +13,14 @@
  * Kayıt: ayrıntı bu tarayıcıda (localStorage), özet (puan, tarih, soru başına doğru/yanlış) Supabase
  * user_metadata.seviye_testi içinde (başka cihazda da "hangi ölçüm yapıldı" bilinsin). Kişisel veri yok.
  * Testlerde kapatmak için: localStorage 'lv_seviye_test_kapali' = '1' (tests/helpers/app.ts).
+ *
+ * 2026-12-18 (Berker): ilk ölçümden önce yönlendirme sayfası (sınava gir / girmeden en baştan başla).
+ * Aynı test İtalyanca ve Almancada da var (her dilin sonucu ayrı). İlk ölçümün sonucuna göre bildiği
+ * bölümleri geçer: 7'li bölüm gruplarında (ana sayfanın sayfaları) sorulardan en az %75'i doğruysa o grup
+ * geçilmiş sayılır, ilk geçilemeyen gruba kadar bütün bölümler açılır (bitmiş sayılmaz, yıldız almaz).
+ * Ödeme sınırı (js/odeme.js) yine geçerli: açılan bölüm paketin dışındaysa ödeme ekranı çıkar.
+ * Depolama: İngilizce eski anahtarlarla aynı (lv_seviye_sonuc_<uid>, user_metadata.seviye_testi);
+ * diğer diller lv_seviye_<dil>_sonuc_<uid>, user_metadata.seviye_testi_<dil> / seviye_atlanan_<dil>.
  */
 (function () {
   const AYAR = window.SEVIYE_AYAR = {
@@ -31,17 +39,24 @@
   function kapaliMi() {
     try { return localStorage.getItem('lv_seviye_test_kapali') === '1'; } catch (e) { return false; }
   }
-  function ingilizceMi() { return (window.hedefDil ? window.hedefDil() : 'en') === 'en'; }
+  const DILLER = { en: 'İngilizce', it: 'İtalyanca', de: 'Almanca' };
+  function dil() { const d = window.hedefDil ? window.hedefDil() : 'en'; return DILLER[d] ? d : 'en'; }
+  function dilDestekli() { return !!DILLER[window.hedefDil ? window.hedefDil() : 'en']; }
   function kullanici() { return window.getCurrentUser ? window.getCurrentUser() : null; }
-  function enVeri() {
-    if (window.dilVerisi) { try { const v = window.dilVerisi('en'); if (v && v.data) return v; } catch (e) {} }
+  function veri() {
+    const d = dil();
+    if (window.dilVerisi) { try { const v = window.dilVerisi(d); if (v && v.data) return v; } catch (e) {} }
+    if (d !== 'en' && window['CHAPTER_DATA_' + d.toUpperCase()]) return { data: window['CHAPTER_DATA_' + d.toUpperCase()], chapters: window['CHAPTERS_' + d.toUpperCase()] };
     return { data: window.__ORIGINAL_EN_DATA || window.CHAPTER_DATA, chapters: window.__ORIGINAL_EN_CHAPTERS || window.CHAPTERS };
   }
   function bolumAdi(n) {
-    const c = (enVeri().chapters || []).find(x => x.id === n);
+    const c = (veri().chapters || []).find(x => x.id === n);
     return c ? c.name : '';
   }
-  const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9' ]/g, ' ').replace(/\s+/g, ' ').trim();
+  // İngilizce soru seti değişmesin diye eski kural; İtalyanca/Almancada aksanlı harfler de sayılır
+  const norm = s => (dil() === 'en'
+    ? String(s || '').toLowerCase().replace(/[^a-z0-9' ]/g, ' ')
+    : String(s || '').toLowerCase().replace(/[^\p{L}0-9' ]/gu, ' ')).replace(/\s+/g, ' ').trim();
   const kelimeSayisi = s => String(s).trim().split(/\s+/).length;
   const uzunluk = s => { const n = kelimeSayisi(s); return n <= 2 ? 0 : n <= 5 ? 1 : 2; };
 
@@ -72,10 +87,10 @@
   }
 
   // ---------- Soru havuzu ----------
-  let havuzOnbellek = null;
+  const havuzOnbellek = {};
   function havuz() {
-    if (havuzOnbellek) return havuzOnbellek;
-    const D = enVeri().data, ogeler = [], resimMetinleri = {};
+    if (havuzOnbellek[dil()]) return havuzOnbellek[dil()];
+    const D = veri().data, ogeler = [], resimMetinleri = {};
     for (let n = 1; n <= AYAR.SON_BOLUM; n++) {
       const ch = D[n];
       if (!ch || ch.isReview || ch.paragrafMode || ch.karisikTekrar) continue;
@@ -104,7 +119,7 @@
     }
     const byId = {};
     ogeler.forEach(o => { byId[o.id] = o; });
-    return (havuzOnbellek = { ogeler, byId, resimMetinleri, paragraflar });
+    return (havuzOnbellek[dil()] = { ogeler, byId, resimMetinleri, paragraflar });
   }
 
   // Yanlış şıklar: farklı resim, farklı yazı; yakın bölümden ve aynı uzunlukta olanlar önce
@@ -148,7 +163,7 @@
 
   const setOnbellek = {};
   window.seviyeSorulari = function (uid) {
-    const anahtar = (uid || 'misafir') + ':' + AYAR.SURUM;
+    const anahtar = (uid || 'misafir') + ':' + AYAR.SURUM + (dil() === 'en' ? '' : ':' + dil());
     if (setOnbellek[anahtar]) return setOnbellek[anahtar];
     const r = tohum(anahtar), H = havuz();
     // Bölüm bölüm öğeler
@@ -198,16 +213,40 @@
 
   // ---------- Kayıt ----------
   function uidAl() { const u = kullanici(); return (u && u.id) || 'misafir'; }
+  // İngilizce: lv_seviye_<ad>_<uid> (eski anahtar); diğer diller: lv_seviye_<dil>_<ad>_<uid>
+  function depoAnahtar(ad) { return 'lv_seviye_' + (dil() === 'en' ? '' : dil() + '_') + ad + '_' + uidAl(); }
   function depoOku(ad) {
-    try { return JSON.parse(localStorage.getItem('lv_seviye_' + ad + '_' + uidAl()) || 'null'); } catch (e) { return null; }
+    try { return JSON.parse(localStorage.getItem(depoAnahtar(ad)) || 'null'); } catch (e) { return null; }
   }
   function depoYaz(ad, v) {
     try {
-      if (v === null) localStorage.removeItem('lv_seviye_' + ad + '_' + uidAl());
-      else localStorage.setItem('lv_seviye_' + ad + '_' + uidAl(), JSON.stringify(v));
+      if (v === null) localStorage.removeItem(depoAnahtar(ad));
+      else localStorage.setItem(depoAnahtar(ad), JSON.stringify(v));
     } catch (e) {}
   }
-  let sunucuOzet = {}, sunucuUid = null;
+  const metaEk = () => (dil() === 'en' ? '' : '_' + dil()); // user_metadata.seviye_testi / seviye_testi_it ...
+  let sunucuMeta = {}, sunucuUid = null;
+  function sunucuOzet() {
+    const v = sunucuUid === uidAl() ? sunucuMeta['seviye_testi' + metaEk()] : null;
+    return v && typeof v === 'object' ? v : {};
+  }
+  function sunucuAtlanan() {
+    const v = sunucuUid === uidAl() ? sunucuMeta['seviye_atlanan' + metaEk()] : null;
+    return Array.isArray(v) ? v.map(Number) : [];
+  }
+  // "Ölçümü geç" ile atlanan ölçümler (Berker 2026-12-13): artık zorunlu değil, istenirse karttan çözülür
+  function atlananlar() {
+    const yerel = depoOku('atla') || [];
+    return Array.from(new Set(yerel.concat(sunucuAtlanan()).map(Number)));
+  }
+  async function olcumuAtla(olcum) {
+    const liste = atlananlar();
+    if (!liste.includes(olcum)) liste.push(olcum);
+    depoYaz('atla', liste);
+    if (sunucuUid !== uidAl()) { sunucuMeta = {}; sunucuUid = uidAl(); }
+    sunucuMeta['seviye_atlanan' + metaEk()] = liste;
+    try { if (window.supabase && window.supabase.auth) await window.supabase.auth.updateUser({ data: { ['seviye_atlanan' + metaEk()]: liste } }); } catch (e) {}
+  }
   async function sunucudanYukle() {
     const uid = uidAl();
     if (sunucuUid === uid || !window.supabase || !window.supabase.auth) return false;
@@ -215,15 +254,15 @@
     try {
       const { data } = await window.supabase.auth.getSession();
       const meta = (data && data.session && data.session.user && data.session.user.user_metadata) || {};
-      sunucuOzet = (meta.seviye_testi && typeof meta.seviye_testi === 'object') ? meta.seviye_testi : {};
-      return Object.keys(sunucuOzet).length > 0;
+      sunucuMeta = Object.assign({}, meta);
+      return Object.keys(sunucuOzet()).length > 0;
     } catch (e) { return false; }
   }
   // { "0": { p, dogru, toplam, d, s: '1010...', c?: [...] }, "35": ... }
   window.seviyeSonuclari = function () {
     const yerel = depoOku('sonuc') || {};
     const tum = {};
-    Object.entries(sunucuUid === uidAl() ? sunucuOzet : {}).forEach(([k, v]) => { if (v && typeof v.p === 'number') tum[k] = v; });
+    Object.entries(sunucuOzet()).forEach(([k, v]) => { if (v && typeof v.p === 'number') tum[k] = v; });
     Object.entries(yerel).forEach(([k, v]) => { if (v && typeof v.p === 'number') tum[k] = v; });
     return tum;
   };
@@ -233,15 +272,16 @@
     depoYaz('sonuc', yerel);
     const ozet = {};
     Object.entries(window.seviyeSonuclari()).forEach(([k, v]) => { ozet[k] = { p: v.p, dogru: v.dogru, toplam: v.toplam, d: v.d, s: v.s }; });
-    sunucuOzet = ozet; sunucuUid = uidAl();
-    try { if (window.supabase && window.supabase.auth) await window.supabase.auth.updateUser({ data: { seviye_testi: ozet } }); } catch (e) {}
+    if (sunucuUid !== uidAl()) { sunucuMeta = {}; sunucuUid = uidAl(); }
+    sunucuMeta['seviye_testi' + metaEk()] = ozet;
+    try { if (window.supabase && window.supabase.auth) await window.supabase.auth.updateUser({ data: { ['seviye_testi' + metaEk()]: ozet } }); } catch (e) {}
     // Raporlanabilir kayıt: supabase/seviye_testi.sql (her ölçüm bir satır, Table Editor'da seviye_testi_rapor).
     // Kullanıcı sadece kendi satırını ekleyebilir (RLS); puanı veritabanı hesaplar.
     try {
       const u = kullanici();
       if (u && u.id && window.supabase && window.supabase.from) {
         const { error } = await window.supabase.from('seviye_testi_sonuclari').insert({
-          user_id: u.id, dil: 'en', olcum: Number(olcum), dogru: sonuc.dogru, toplam: sonuc.toplam,
+          user_id: u.id, dil: dil(), olcum: Number(olcum), dogru: sonuc.dogru, toplam: sonuc.toplam,
           en_uzun_seri: sonuc.enIyi || 0, bolum_ozet: etapOzeti(sonuc.s), sorular: sonuc.s, cevaplar: sonuc.c || []
         });
         if (error) console.warn('seviye_testi_sonuclari:', error.message || error);
@@ -257,14 +297,39 @@
     });
   }
 
+  // ---------- Bölüm geçme (Berker 2026-12-18) ----------
+  // 7'li gruplar (1-7, 8-14, ...): sorularının en az %75'i doğruysa grup geçilir. Sorusu olmayan grup
+  // (ör. 50-56 tekrar bölümleri) öncekine uyar. İlk geçilemeyen gruptan önceki bölümlerin hepsi açılır.
+  const GECME_ORAN = 0.75, GRUP = 7;
+  function gecilenHesapla(bitler) {
+    if (!bitler) return 0;
+    const sorular = window.seviyeSorulari(uidAl());
+    let gecilen = 0;
+    for (let bas = 1; bas <= AYAR.SON_BOLUM; bas += GRUP) {
+      const son = Math.min(bas + GRUP - 1, AYAR.SON_BOLUM);
+      const idx = sorular.map((q, i) => i).filter(i => sorular[i].ch >= bas && sorular[i].ch <= son);
+      const d = idx.filter(i => bitler[i] === '1').length;
+      if (idx.length && d / idx.length < GECME_ORAN) break;
+      gecilen = son;
+    }
+    return gecilen;
+  }
+  // Seviye ölçümüne göre geçilen son bölüm (0: hiçbiri). O bölüme kadar hepsi açık sayılır.
+  window.seviyeGecilenBolum = function (user) {
+    user = user || kullanici();
+    if (!user || kapaliMi() || !dilDestekli()) return 0;
+    const sonuclar = window.seviyeSonuclari();
+    return Math.max(0, ...Object.values(sonuclar).map(v => gecilenHesapla(v.s)));
+  };
+
   // Sıradaki ölçüm: ulaşılan en yüksek ölçüm noktası henüz yapılmadıysa o (yoksa null)
   window.seviyeSiradaki = function (user) {
     user = user || kullanici();
     if (!user) return null;
-    const biten = window.dilinBitenBolumleri ? window.dilinBitenBolumleri(user, 'en') : (user.completedChapters || []);
+    const biten = window.dilinBitenBolumleri ? window.dilinBitenBolumleri(user, dil()) : (user.completedChapters || []);
     const ulasilan = AYAR.OLCUMLER.filter(m => m === 0 || biten.includes(m));
     const en = Math.max.apply(null, ulasilan);
-    return window.seviyeSonuclari()[en] ? null : en;
+    return window.seviyeSonuclari()[en] || atlananlar().includes(en) ? null : en;
   };
 
   function seviyeAdi(p) {
@@ -299,9 +364,45 @@
   }
   function temizle() { clearTimeout(zamanlayici); kilit = false; }
 
+  // 0) Yönlendirme (Berker 2026-12-18): ilk ölçümden önce "sınava gir" ya da "girmeden en baştan başla"
+  function yonlendirme(olcum, user) {
+    temizle();
+    user = user || kullanici();
+    const biten = user && window.dilinBitenBolumleri ? window.dilinBitenBolumleri(user, dil()) : [];
+    const yeni = !biten.length;
+    const toplam = window.seviyeSorulari(uidAl()).length;
+    kok().innerHTML = `
+      <div class="sv-kart sv-yon">
+        <div class="sv-buyuk-ikon">🧭</div>
+        <h2 class="sv-baslik">${DILLER[dil()]} seviye sınavı</h2>
+        <p class="sv-alt">${yeni ? `Biraz ${DILLER[dil()]} biliyor musun? Kısa bir seviye sınavı, bildiğin bölümleri bulur ve onları geçmeni sağlar. Hiç bilmiyorsan sınava girmeden en baştan başlayabilirsin.` : 'Seviyeni ölçelim mi? Sınav, bildiğin bölümleri bulur ve onları açar. İstersen sınava girmeden kaldığın yerden devam edebilirsin.'}</p>
+        <button id="sv-yon-sinav" class="sv-yon-secenek sv-yon-ana">
+          <span class="sv-yon-ikon">🎯</span>
+          <span class="sv-yon-yazi"><b>Sınava gir, bildiğim bölümleri geçeyim</b>
+          <small>${toplam} soru, 15-20 dakika. Ara verip kaldığın yerden devam edebilirsin.</small></span>
+        </button>
+        <button id="sv-yon-bastan" class="sv-yon-secenek">
+          <span class="sv-yon-ikon">🌱</span>
+          <span class="sv-yon-yazi"><b>${yeni ? 'Sınava girmeden en baştan başla' : 'Sınava girmeden devam et'}</b>
+          <small>${yeni ? '1. bölümden adım adım ilerlersin.' : 'Kaldığın bölümden devam edersin.'} Sınavı sonra ana sayfadaki karttan istediğin zaman çözebilirsin.</small></span>
+        </button>
+        <ul class="sv-liste sv-yon-liste">
+          <li>⏩ Sınavda bir bölüm grubunun sorularının çoğunu bilirsen o bölümler senin için açılır.</li>
+          <li>🤷 Bilmediğin soruda tahmin etme, <b>Bilmiyorum</b> de. Böylece seni doğru yerden başlatırız.</li>
+        </ul>
+      </div>`;
+    $('sv-yon-sinav').onclick = () => baslat(olcum, null);
+    $('sv-yon-bastan').onclick = async () => {
+      await olcumuAtla(olcum);
+      if (yeni && window.startChapter) { A = null; temizle(); return window.startChapter(1); }
+      anaSayfa();
+    };
+    ekranAc();
+  }
+
   // 1) Giriş
-  window.seviyeGiris = function (olcum) {
-    if (olcum === undefined || olcum === null) olcum = window.seviyeSiradaki();
+  window.seviyeGiris = function (olcum, user) {
+    if (olcum === undefined || olcum === null) olcum = window.seviyeSiradaki(user);
     if (olcum === null || olcum === undefined) return window.seviyeKarne();
     temizle();
     const sonuclar = window.seviyeSonuclari();
@@ -311,8 +412,11 @@
     const toplam = window.seviyeSorulari(uidAl()).length;
     // Daha önce hiç ölçüm yapmamış (kayıtlı eski) kullanıcı: ilk ölçüm, hangi bölümde olursa olsun
     const ilk = onceki === undefined;
+    const atlandi = atlananlar().includes(olcum);
+    // Hiç sonucu yok, yarım test yok, geçmemiş: önce yönlendirme sayfası
+    if (ilk && !devamVar && !atlandi && !Object.keys(sonuclar).length) return yonlendirme(olcum, user);
     const sonrakiler = AYAR.OLCUMLER.filter(m => m > olcum);
-    const baslik = ilk ? 'Seviyeni ölçelim! 🎯' : olcum + '. bölümü bitirdin! 🎉';
+    const baslik = ilk ? DILLER[dil()] + ' seviyeni ölçelim! 🎯' : olcum + '. bölümü bitirdin! 🎉';
     const alt = ilk
       ? 'Programda neler öğreneceğini gör, şu an ne kadar bildiğini ölç.' + (sonrakiler.length ? ' ' + sonrakiler.join(', ').replace(/, (\d+)$/, ' ve $1') + '. bölümleri bitirince aynı testi tekrar çözüp ne kadar ilerlediğini göreceksin.' : '')
       : 'Aynı testi tekrar çözme zamanı. Bakalım ' + OLCUM_AD[onceki].toLowerCase() + ' ölçümünden bu yana ne kadar ilerledin!';
@@ -323,19 +427,40 @@
         <p class="sv-alt">${alt}</p>
         ${onceki !== undefined ? `<div class="sv-onceki">Önceki puanın (${OLCUM_AD[onceki]}): <b>${sonuclar[onceki].p}</b> / 100</div>` : ''}
         <ul class="sv-liste">
-          <li>🖼️ <b>${AYAR.KELIME} kelime ve ifade</b>: 91 bölümün hepsinden</li>
+          <li>🖼️ <b>${AYAR.KELIME} kelime ve ifade</b>: ${AYAR.SON_BOLUM} bölümün hepsinden</li>
+          ${ilk ? '<li>⏩ Bildiğin bölüm gruplarını <b>geçersin</b>, o bölümler senin için açılır.</li>' : ''}
           <li>📖 <b>${AYAR.PARAGRAF} paragraf</b>: dinle ya da oku, soruyu cevapla</li>
           <li>🤷 Bilmiyorsan tahmin etme, <b>Bilmiyorum</b> ya da <b>Emin değilim</b>'i seç. İkisi de yanlış sayılır ama gerçek seviyeni gösterir.</li>
           <li>💾 Ara verebilirsin, kaldığın yerden devam edersin.</li>
         </ul>
         <button id="sv-basla" class="btn btn-primary btn-full sv-nabiz">${devamVar ? `Devam et ▶️ (${devam.i}/${toplam})` : 'Başla 🚀'}</button>
         ${devamVar ? '<button id="sv-bastan" class="btn btn-secondary btn-full">Baştan başla</button>' : ''}
-        <p class="sv-not">🔒 Bölümlere devam etmek için önce bu ölçümü bitir.</p>
+        <button id="sv-gec" class="sv-link">${atlandi ? 'Ana sayfaya dön 🏠' : 'Ölçümü geç, ölçüm istemiyorum'}</button>
       </div>`;
+    $('sv-gec').onclick = () => (atlandi ? anaSayfa() : gecPenceresi(olcum));
     $('sv-basla').onclick = () => baslat(olcum, devamVar ? devam : null);
     if (devamVar) $('sv-bastan').onclick = () => { depoYaz('devam', null); baslat(olcum, null); };
     ekranAc();
   };
+
+  function gecPenceresi(olcum) {
+    const p = document.createElement('div');
+    p.className = 'sv-perde';
+    p.innerHTML = `
+      <div class="sv-pencere">
+        <h3>Ölçümü geçmek istiyor musun?</h3>
+        <p>Bu ölçüm yapılmazsa öncesi/sonrası karşılaştırmasında yer almaz. Fikrini değiştirirsen ana sayfadaki karttan istediğin zaman çözebilirsin.</p>
+        <button class="btn btn-primary btn-full" data-k="kal">Ölçüme başla 🚀</button>
+        <button class="btn btn-secondary btn-full" data-k="gec">Evet, geç</button>
+      </div>`;
+    document.body.appendChild(p);
+    p.addEventListener('click', async e => {
+      const k = e.target && e.target.dataset && e.target.dataset.k;
+      if (!k && e.target !== p) return;
+      p.remove();
+      if (k === 'gec') { await olcumuAtla(olcum); anaSayfa(); }
+    });
+  }
 
   function anaSayfa() {
     temizle();
@@ -615,7 +740,10 @@
     const olcum = A.olcum;
     depoYaz('devam', null);
     A = null;
+    const oncekiGecilen = window.seviyeGecilenBolum();
     await sonucKaydet(olcum, sonuc);
+    // Yeni bölümler açıldıysa ana sayfa, açılan son bölümün sayfasından başlasın
+    if (window.seviyeGecilenBolum() > oncekiGecilen && window.gameState) window.gameState.homePage = null;
     sonucEkrani(olcum);
   }
 
@@ -643,13 +771,28 @@
     const sv = seviyeAdi(s.p);
     const etapSkor = etapOzeti(s.s);
     const yanlis = sorular.filter((q, i) => s.s[i] !== '1').length;
+    // Bölüm geçme: bu ölçümle açılan bölümler (öncekilerle açılandan fazlaysa ya da ilk ölçümse göster)
+    const gec = gecilenHesapla(s.s);
+    const oncekiGec = Math.max(0, ...AYAR.OLCUMLER.filter(m => m !== olcum && sonuclar[m]).map(m => gecilenHesapla(sonuclar[m].s)));
+    const user = kullanici();
+    const biten = user && window.dilinBitenBolumleri ? window.dilinBitenBolumleri(user, dil()) : [];
+    let gecHTML = '';
+    if (onceki === undefined || gec > oncekiGec) {
+      const basla = Math.min(Math.max(gec, oncekiGec) + 1, AYAR.SON_BOLUM);
+      gecHTML = gec > 0
+        ? `<div class="sv-gecme">⏩ <b>${gec >= AYAR.SON_BOLUM ? 'Bütün bölümleri' : '1-' + gec + '. bölümleri'} geçtin!</b> Bu bölümleri zaten biliyorsun, senin için açıldı.${gec < AYAR.SON_BOLUM ? ` <b>${basla}. bölümden</b> devam etmen önerilir.` : ''} İstersen açılan bölümlere de dönüp tekrar edebilirsin.</div>
+           <button id="sv-gecme-basla" class="btn btn-primary btn-full sv-nabiz" data-ch="${basla}">${basla}. bölümden başla ▶️</button>`
+        : (biten.length ? '' : `<div class="sv-gecme sv-gecme-bastan">🌱 Sana en uygun yer <b>1. bölüm</b>. Temelden başlayıp adım adım ilerleyeceksin!</div>
+           <button id="sv-gecme-basla" class="btn btn-primary btn-full sv-nabiz" data-ch="1">1. bölümden başla ▶️</button>`);
+    }
     kok().innerHTML = `
       <div class="sv-kart sv-sonuc">
         <div class="sv-konfeti" aria-hidden="true">${'🎉⭐✨🎊'.repeat(4)}</div>
-        <p class="sv-ust-yazi">${OLCUM_AD[olcum]} ölçümü</p>
+        <p class="sv-ust-yazi">${DILLER[dil()]} · ${OLCUM_AD[olcum]} ölçümü</p>
         <div class="sv-puan-halka"><span id="sv-puan-sayi">0</span><small>/100</small></div>
         <div class="sv-seviye-rozet">${sv.ikon} ${sv.ad}</div>
         <p class="sv-alt">${s.dogru} / ${s.toplam} doğru${s.enIyi ? ` · En uzun seri: 🔥 ${s.enIyi}` : ''}</p>
+        ${gecHTML}
         ${fark !== null ? `<div class="sv-fark ${fark >= 0 ? 'arti' : 'eksi'}">${fark > 0 ? `🚀 ${OLCUM_AD[onceki]} ölçümünden bu yana <b>+${fark} puan</b>!` : fark === 0 ? 'Puanın aynı kaldı, devam! 💪' : `${fark} puan. Yapamadıklarına bir göz at, tekrar edelim! 💪`}</div>` : ''}
         ${typeof s.erken === 'number' ? `<div class="sv-erken">🎯 Seviyeni belirledik! ${s.erken}. sorudan sonrası henüz senin için erken, kalan ${s.toplam - s.erken} soru yanlış sayıldı. Bölümleri bitirdikçe sonraki ölçümde daha ileri gideceksin.</div>` : ''}
         ${yeniOgrenilen ? `<div class="sv-yeni">✨ Önceki ölçümde bilemeyip bu sefer bildiğin: <b>${yeniOgrenilen}</b> soru</div>` : ''}
@@ -660,7 +803,7 @@
           <div class="sv-cubuk-satir"><span class="sv-cubuk-ad">${e.ad}</span>
             <div class="sv-cubuk"><div class="sv-cubuk-dolu ${e.t && e.d / e.t >= 0.6 ? 'iyi' : ''}" style="width:${e.t ? Math.max(3, Math.round(e.d / e.t * 100)) : 0}%"></div></div>
             <b class="sv-cubuk-p">${e.d}/${e.t}</b></div>`).join('')}</div>
-        <button id="sv-yanlislar" class="btn btn-primary btn-full">Yapamadıklarımı gör (${yanlis}) 🔍</button>
+        <button id="sv-yanlislar" class="btn ${gecHTML ? 'btn-secondary' : 'btn-primary'} btn-full">Yapamadıklarımı gör (${yanlis}) 🔍</button>
         <button id="sv-dogrular" class="btn btn-secondary btn-full">Bildiklerim (${s.dogru}) ✅</button>
         <button id="sv-ana" class="sv-link">Ana sayfaya dön 🏠</button>
       </div>`;
@@ -672,6 +815,7 @@
     const adim = Math.max(1, Math.round(s.p / 30));
     const t = setInterval(() => { x = Math.min(s.p, x + adim); if (el) el.textContent = x; if (x >= s.p) clearInterval(t); }, 30);
     $('sv-yanlislar').onclick = () => inceleme(olcum, 'yanlis');
+    if ($('sv-gecme-basla')) $('sv-gecme-basla').onclick = e => { A = null; temizle(); window.startChapter(Number(e.currentTarget.dataset.ch)); };
     $('sv-dogrular').onclick = () => inceleme(olcum, 'dogru');
     $('sv-ana').onclick = anaSayfa;
   }
@@ -690,8 +834,9 @@
     };
     const liste = sorular.map((q, i) => ({ q, i })).filter(x => filtre[sekme](x.i));
     const user = kullanici();
-    const biten = user && window.dilinBitenBolumleri ? window.dilinBitenBolumleri(user, 'en') : [];
-    const acikMi = n => n === 1 || biten.includes(n - 1) || biten.includes(n) || (window.adminMi && window.adminMi(user));
+    const biten = user && window.dilinBitenBolumleri ? window.dilinBitenBolumleri(user, dil()) : [];
+    const gecilen = window.seviyeGecilenBolum(user);
+    const acikMi = n => n === 1 || n <= gecilen + 1 || biten.includes(n - 1) || biten.includes(n) || (window.adminMi && window.adminMi(user));
     // Bölüme göre grupla
     const gruplar = {};
     liste.forEach(x => { (gruplar[x.q.ch] = gruplar[x.q.ch] || []).push(x); });
@@ -750,7 +895,7 @@
     const yapilan = AYAR.OLCUMLER.filter(m => sonuclar[m]);
     const son = yapilan[yapilan.length - 1];
     const sira = window.seviyeSiradaki();
-    if (son === undefined) return window.seviyeGiris(sira === null ? 0 : sira);
+    if (son === undefined) return window.seviyeGiris(sira !== null ? sira : (atlananlar().sort((a, b) => b - a)[0] || 0));
     const sonraki = AYAR.OLCUMLER.find(m => m > son);
     kok().innerHTML = `
       <div class="sv-kart">
@@ -772,7 +917,7 @@
   function anaKartCiz(user) {
     const k = $('seviye-ana-kart');
     if (!k) return;
-    if (kapaliMi() || !ingilizceMi() || !user) { k.classList.add('hidden'); return; }
+    if (kapaliMi() || !dilDestekli() || !user) { k.classList.add('hidden'); return; }
     const sira = window.seviyeSiradaki(user);
     const sonuclar = window.seviyeSonuclari();
     const yapilan = AYAR.OLCUMLER.filter(m => sonuclar[m]);
@@ -784,7 +929,9 @@
       html = `<span class="sv-ak-ikon">🎯</span><span class="sv-ak-yazi"><b>${OLCUM_AD[sira]} seviye ölçümü</b><small>${dv ? `${devam.i}/${window.seviyeSorulari(uidAl()).length} soru çözüldü, devam et` : 'Seviyeni ölç, ilerlemeni gör'}</small></span><span class="sv-ak-ok">${dv ? '▶️' : 'Başla'}</span>`;
       k.classList.add('sv-nabiz');
     } else {
-      html = `<span class="sv-ak-ikon">📊</span><span class="sv-ak-yazi"><b>Seviye Karnem: ${son !== undefined ? sonuclar[son].p : '-'} / 100</b><small>${son !== undefined ? seviyeAdi(sonuclar[son].p).ikon + ' ' + seviyeAdi(sonuclar[son].p).ad : ''}</small></span><span class="sv-ak-ok">›</span>`;
+      html = son === undefined
+        ? `<span class="sv-ak-ikon">🎯</span><span class="sv-ak-yazi"><b>Seviye ölçümü</b><small>İstediğin zaman çözebilirsin</small></span><span class="sv-ak-ok">›</span>`
+        : `<span class="sv-ak-ikon">📊</span><span class="sv-ak-yazi"><b>Seviye Karnem: ${sonuclar[son].p} / 100</b><small>${son !== undefined ? seviyeAdi(sonuclar[son].p).ikon + ' ' + seviyeAdi(sonuclar[son].p).ad : ''}</small></span><span class="sv-ak-ok">›</span>`;
       k.classList.remove('sv-nabiz');
     }
     k.innerHTML = html;
@@ -793,19 +940,19 @@
   }
 
   function otomatikAc(user) {
-    if (kapaliMi() || !ingilizceMi() || !user) return;
+    if (kapaliMi() || !dilDestekli() || !user) return;
     const ekran = document.querySelector('.screen:not(.hidden)');
     if (!ekran || ekran.id !== 'screen-home') return;
     const sira = window.seviyeSiradaki(user);
     if (sira === null) return;
     // Zorunlu (Berker 2026-12-09): ölçüm bitmeden ana sayfada/bölümlerde kalınmaz
-    window.seviyeGiris(sira);
+    window.seviyeGiris(sira, user);
   }
 
   // Ölçüm sırası gelmişse bölüm açılmaz, ölçüme gidilir
   window.seviyeBekliyorMu = function (user) {
     user = user || kullanici();
-    return !!user && !kapaliMi() && ingilizceMi() && window.seviyeSiradaki(user) !== null;
+    return !!user && !kapaliMi() && dilDestekli() && window.seviyeSiradaki(user) !== null;
   };
   const eskiBaslat = window.startChapter;
   if (eskiBaslat) {
@@ -819,16 +966,21 @@
   }
 
   const eskiRender = window.renderHome;
+  let sonCizilenGecilen = 0;
   window.renderHome = function (user) {
+    try { sonCizilenGecilen = window.seviyeGecilenBolum(user); } catch (e) {}
     const r = eskiRender.apply(this, arguments);
     A = null; temizle();
     try {
       anaKartCiz(user);
       // Önce sunucudaki özet okunur (başka cihazda yapılmış ölçüm tekrar sorulmasın), sonra gerekirse test açılır
-      if (user && !kapaliMi() && ingilizceMi()) {
+      if (user && !kapaliMi() && dilDestekli()) {
         sunucudanYukle().then(() => {
           const ekran = document.querySelector('.screen:not(.hidden)');
           if (!ekran || ekran.id !== 'screen-home') return;
+          // Başka cihazda yapılmış ölçümle açılan bölümler ana sayfaya yansısın (bir kez yeniden çiz)
+          const g = window.seviyeGecilenBolum(user);
+          if (g !== sonCizilenGecilen && window.CHAPTERS) { if (g > sonCizilenGecilen && window.gameState) window.gameState.homePage = null; sonCizilenGecilen = g; return window.renderHome(user, window.gameState, window.startChapter); }
           anaKartCiz(user);
           otomatikAc(user);
         });

@@ -1,6 +1,7 @@
 'use strict';
 // Tanıtım sayfası (index.html #landing): oturum açık değilken giriş ekranından önce gösterilir.
 // Burada müzik ÇALMAZ (js/speech.js window.muzikSerbest); giriş ekranına geçince müzik başlar.
+// Oturum açık olsa da her açılışta gösterilir; düğmeler oturumluyu doğrudan uygulamaya geçirir.
 // Tanıtımı atlamak: adres sonuna #giris, ya da localStorage 'lv_landing_atla' = '1' (testler).
 
 // Kullanıcı yorumları: YALNIZCA gerçek kullanıcıların, yazılı izinle alınmış kendi sözleri.
@@ -84,17 +85,30 @@ const LP_ORNEK_YORUMLAR = [
     if (window.dilVerisiniYukle) window.dilVerisiniYukle(lang);
   }
 
-  function basla() {                 // yeni kullanıcı: dil seç → (tanıtım slaytları) → kayıt formu
+  // Oturumu açık kullanıcı tanıtımdaysa: herhangi bir düğme doğrudan uygulamaya götürür
+  function oturumluGec() {
+    const u = window._landingKullanici;
+    if (!u || !(window.getCurrentUser && window.getCurrentUser())) { window._landingKullanici = null; return false; }
+    window._landingKullanici = null;
+    kapat();
+    window.anaEkranaGec(u);
+    return true;
+  }
+
+  function basla() {
+    if (oturumluGec()) return;                 // yeni kullanıcı: dil seç → (tanıtım slaytları) → kayıt formu
     window._sonAuthFormu = 'register';
     kapat();
     window.openLanguageSelect();
   }
   function dilleBasla(lang) {
+    if (window._landingKullanici && window.getCurrentUser && window.getCurrentUser()) { dilHazirla(lang); if (oturumluGec()) return; }
     window._sonAuthFormu = 'register';
     kapat();
     window.selectLanguage(lang);
   }
   function girisYap() {
+    if (oturumluGec()) return;
     window._sonAuthFormu = 'login';
     if (!localStorage.getItem(window.STORAGE.LANG)) dilHazirla('en');
     kapat();

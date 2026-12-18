@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Sorun raporları · Prof Lingo</title>
+  <link rel="stylesheet" href="css/rrweb-player.css">
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; background: #f8fafc; color: #0f172a; }
+    header { padding: 14px 20px; background: #4f46e5; color: #fff; display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+    header h1 { margin: 0; font-size: 1.15rem; }
+    main { display: grid; grid-template-columns: 360px 1fr; gap: 16px; padding: 16px; }
+    @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+    .liste { background: #fff; border-radius: 12px; border: 1px solid #e2e8f0; max-height: 82vh; overflow: auto; }
+    .satir { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; cursor: pointer; font-size: .88rem; }
+    .satir:hover, .satir.secili { background: #eef2ff; }
+    .satir b { font-size: .92rem; }
+    .satir .ac { color: #475569; margin-top: 3px; }
+    .satir.incelendi { opacity: .55; }
+    .etiket { display: inline-block; font-size: .72rem; padding: 1px 7px; border-radius: 999px; background: #e2e8f0; margin-left: 4px; }
+    .etiket.oto { background: #fde68a; }
+    .detay { background: #fff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 14px; min-height: 300px; }
+    .durum { font-size: .85rem; background: #f8fafc; border-radius: 8px; padding: 10px; white-space: pre-wrap; max-height: 260px; overflow: auto; }
+    table { border-collapse: collapse; width: 100%; font-size: .82rem; }
+    td { border-bottom: 1px solid #f1f5f9; padding: 3px 6px; vertical-align: top; }
+    button { border: 0; border-radius: 8px; padding: 7px 12px; font-weight: 700; cursor: pointer; background: #e0e7ff; color: #3730a3; }
+    .uyari { color: #b91c1c; padding: 12px; }
+    textarea { width: 100%; min-height: 80px; box-sizing: border-box; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>⚠️ Sorun raporları</h1>
+    <div><button id="yenile" type="button">Yenile</button></div>
+  </header>
+  <main>
+    <div>
+      <div id="liste" class="liste"><div class="satir">Yükleniyor…</div></div>
+      <details style="margin-top:12px">
+        <summary>Elle aç (Table Editor'dan kopyalanan satır)</summary>
+        <p style="font-size:.85rem">Supabase → Table Editor → sorun_raporlari → satırı JSON olarak kopyalayıp buraya yapıştır.</p>
+        <textarea id="elle"></textarea>
+        <button id="elle-ac" type="button">Aç</button>
+      </details>
+    </div>
+    <div id="detay" class="detay">Soldan bir rapor seç.</div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/vendor/rrweb-player.min.js"></script>
+  <script>
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const kacis = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const tarih = t => new Date(t).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' });
+
+  async function kayitCoz(bicim, veri) {
+    if (!veri) return [];
+    if (bicim === 'gzip-b64') {
+      const ikili = atob(veri);
+      const buf = new Uint8Array(ikili.length);
+      for (let i = 0; i < ikili.length; i++) buf[i] = ikili.charCodeAt(i);
+      const akis = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
+      return JSON.parse(await new Response(akis).text());
+    }
+    return typeof veri === 'string' ? JSON.parse(veri) : veri;
+  }
+
+  async function listele() {
+    const kutu = $('liste');
+    const { data: oturum } = await window.supabase.auth.getSession();
+    if (!oturum || !oturum.session) {
+      kutu.innerHTML = '<div class="uyari">Önce proflingo.com\'da admin hesabıyla giriş yap, sonra bu sayfayı yenile.</div>';
+      return;
+    }
+    const { data, error } = await window.supabase.rpc('sorun_raporlari_liste', { p_limit: 200 });
+    if (error) { kutu.innerHTML = '<div class="uyari">Okunamadı: ' + kacis(error.message) + '<br>supabase/sorun_raporlari.sql çalıştırıldı mı?</div>'; return; }
+    if (!data || !data.length) { kutu.innerHTML = '<div class="satir">Henüz rapor yok.</div>'; return; }
+    kutu.innerHTML = '';
+    data.forEach(r => {
+      const d = document.createElement('div');
+      d.className = 'satir' + (r.incelendi ? ' incelendi' : '');
+      d.innerHTML = `<b>#${r.id}</b> ${kacis(tarih(r.olusturuldu))}
+        <span class="etiket">${kacis((r.dil || '').toUpperCase())} ${r.bolum ? r.bolum + '. bölüm' : ''}</span>
+        ${r.soru_turu ? '<span class="etiket">' + kacis(r.soru_turu) + '</span>' : ''}
+        ${r.otomatik ? '<span class="etiket oto">otomatik</span>' : ''}
+        <div class="ac">${kacis(r.aciklama || '(açıklama yok)')}</div>`;
+      d.onclick = () => { document.querySelectorAll('.satir.secili').forEach(x => x.classList.remove('secili')); d.classList.add('secili'); ac(r.id); };
+      kutu.appendChild(d);
+    });
+  }
+
+  async function ac(id) {
+    $('detay').textContent = 'Açılıyor…';
+    const { data, error } = await window.supabase.rpc('sorun_raporu_getir', { p_id: id });
+    if (error || !data || !data.length) { $('detay').innerHTML = '<div class="uyari">Rapor açılamadı.</div>'; return; }
+    goster(data[0]);
+  }
+
+  async function goster(r) {
+    const det = $('detay');
+    const durum = typeof r.durum === 'string' ? JSON.parse(r.durum) : (r.durum || {});
+    const olaylar = typeof r.olaylar === 'string' ? JSON.parse(r.olaylar) : (r.olaylar || []);
+    const aktifHtml = durum.aktifBolumHtml; delete durum.aktifBolumHtml;
+    det.innerHTML = `<h2 style="margin-top:0">Rapor #${kacis(r.id || '')}</h2>
+      <p><b>${kacis(r.aciklama || '(açıklama yok)')}</b></p>
+      <div id="oynatici"></div>
+      <h3>Son olaylar (en yeni altta)</h3>
+      <table>${olaylar.map(o => `<tr><td>-${(o.once_ms / 1000).toFixed(1)} sn</td><td>${kacis(o.tur)}</td><td>${kacis(o.detay)}</td></tr>`).join('')}</table>
+      <h3>Oyun durumu</h3><div class="durum">${kacis(JSON.stringify(durum, null, 2))}</div>
+      ${r.id ? '<p><button id="incelendi" type="button">İncelendi olarak işaretle</button></p>' : ''}`;
+    if ($('incelendi')) $('incelendi').onclick = async () => { await window.supabase.rpc('sorun_raporu_incelendi', { p_id: r.id, p_deger: true }); listele(); };
+    try {
+      const olay = await kayitCoz(r.kayit_bicim, r.kayit);
+      if (olay.length < 2) { $('oynatici').innerHTML = '<p class="uyari">Bu raporda ekran kaydı yok (kayıt başlamadan gönderilmiş ya da internet yokken saklanmış).</p>'; return; }
+      new window.rrwebPlayer({ target: $('oynatici'), props: { events: olay, width: 420, height: 720, autoPlay: true, showController: true, UNSAFE_replayCanvas: false } });
+    } catch (e) {
+      $('oynatici').innerHTML = '<p class="uyari">Kayıt oynatılamadı: ' + kacis(e.message) + '</p>';
+    }
+  }
+
+  $('yenile').onclick = listele;
+  $('elle-ac').onclick = () => { try { goster(JSON.parse($('elle').value)); } catch (e) { $('detay').innerHTML = '<div class="uyari">JSON okunamadı.</div>'; } };
+  listele();
+  </script>
+</body>
+</html>

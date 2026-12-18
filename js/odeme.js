@@ -6,7 +6,7 @@
 (function () {
   const O = window.ODEME = {
     ucretsizBolum: 3,
-    telefon: '531 820 1470',
+    telefon: '0531 820 1470',
     telLink: 'tel:+905318201470',
     normal45: 2200,
     indirimli45: 950,
@@ -167,12 +167,12 @@
         </div>`}
         <div class="odeme-paket" data-paket="90">
           <div class="odeme-rozet">%${Math.round((O.normal90 - O.fiyat90) / O.normal90 * 100)} indirim</div>
-          <div class="odeme-paket-ad">90 bölümün tamamı</div>
+          <div class="odeme-paket-ad">${((window.dilVerisi && window.dilVerisi('en').chapters) || window.CHAPTERS || []).length || 91} bölümün tamamı</div>
           <div class="odeme-paket-sure">1 yıllık erişim · bütün bölümler bir arada</div>
           <div class="odeme-fiyat"><s class="odeme-eski">${tl(O.normal90)}</s> <strong class="odeme-yeni">${tl(O.fiyat90)}</strong></div>
         </div>
         <div class="odeme-iletisim">
-          İletişim için <b>${O.telefon}</b> numaralı telefondan bize ulaşabilirsiniz.
+          Satın almak ve bilgi almak için <b>${O.telefon}</b> numaralı telefondan bizlere ulaşabilirsiniz.
           <a class="btn btn-primary odeme-ara" href="${O.telLink}">📞 Bizi arayın</a>
         </div>
         <form class="odeme-kod" autocomplete="off">
