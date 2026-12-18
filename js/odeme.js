@@ -229,6 +229,7 @@
         const yeni = window.profileToUser(data.profil, { email: eski && eski.email, user_metadata: {} });
         window.saveCurrentUser(yeni);
         window.odemeEkraniKapat();
+        if (window.metaOlay) window.metaOlay('Purchase', { currency: 'TRY', value: data.paket === 90 ? O.fiyat90 : O.indirimli45, content_name: 'paket_' + data.paket });
         if (window.showToast) window.showToast('toast-heart', data.paket === 90 ? '🎉 Bütün bölümler açıldı!' : '🎉 İlk 45 bölüm açıldı!');
         if (window.renderHome) window.renderHome(yeni, window.gameState, window.startChapter);
       } catch (err) {

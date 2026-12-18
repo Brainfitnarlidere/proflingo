@@ -216,8 +216,12 @@
     const s = document.createElement('style');
     s.id = 'sorun-bildir-stil';
     s.textContent = `
-    #btn-sorun-bildir{display:block;position:static;margin:22px auto 12px;border:1px solid rgba(0,0,0,.12);background:rgba(255,255,255,.92);color:#64748b;font-size:.78rem;font-weight:700;padding:6px 11px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.08);cursor:pointer;font-family:inherit}
-    #btn-sorun-bildir:hover{color:#4f46e5;border-color:#c7d2fe}
+    #btn-sorun-bildir{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:10040;display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:2px solid #fff;border-radius:999px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;box-shadow:0 6px 18px rgba(79,70,229,.35);cursor:pointer;font-family:inherit;opacity:.88;transition:opacity .2s,transform .2s,box-shadow .2s;-webkit-tap-highlight-color:transparent}
+    #btn-sorun-bildir svg{width:22px;height:22px;display:block}
+    #btn-sorun-bildir .sorun-etiket{position:absolute;right:calc(100% + 8px);top:50%;transform:translate(6px,-50%);white-space:nowrap;background:#1e1b4b;color:#fff;font-size:.8rem;font-weight:700;padding:6px 10px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}
+    #btn-sorun-bildir .sorun-etiket::after{content:'';position:absolute;left:100%;top:50%;transform:translateY(-50%);border:5px solid transparent;border-left-color:#1e1b4b}
+    #btn-sorun-bildir:hover,#btn-sorun-bildir:focus-visible,#btn-sorun-bildir.etiketli{opacity:1;transform:scale(1.06);box-shadow:0 8px 22px rgba(79,70,229,.45)}
+    #btn-sorun-bildir:hover .sorun-etiket,#btn-sorun-bildir:focus-visible .sorun-etiket,#btn-sorun-bildir.etiketli .sorun-etiket{opacity:1;transform:translate(0,-50%)}
     .sorun-perde{position:fixed;inset:0;z-index:10050;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px}
     .sorun-kutu{background:#fff;border-radius:18px;max-width:380px;width:100%;padding:18px 18px 14px;box-shadow:0 20px 50px rgba(0,0,0,.25);font-family:inherit}
     .sorun-kutu h3{margin:0 0 6px;font-size:1.1rem}
@@ -236,9 +240,7 @@
     const girisli = window.getCurrentUser && window.getCurrentUser();
     const goster = !!girisli && OYUN_EKRANLARI.includes(aktifEkran()) && !document.querySelector('.sorun-perde');
     b.style.display = goster ? '' : 'none';
-    // Düğme ekranın en altında, içeriğin akışında durur: hiçbir parçanın/şıkkın üstünü örtmez
-    const aktif = document.querySelector('.screen:not(.hidden)');
-    if (goster && aktif && aktif.lastElementChild !== b) aktif.appendChild(b);
+    // Düğme sağ alt köşede yuvarlak bir amblem (Berker 2026-12-18); üzerine gelince/basınca "Sorun bildir" yazar
     const ekran = aktifEkran();
     // Kayıt sadece alıştırma ekranlarında çalışır (telefonda boşuna iş yapmasın)
     if (girisli && OYUN_EKRANLARI.slice(0, 4).includes(ekran)) kayitBaslat();
@@ -309,9 +311,18 @@
       const b = document.createElement('button');
       b.id = 'btn-sorun-bildir';
       b.type = 'button';
-      b.textContent = '⚠️ Sorun bildir';
+      b.setAttribute('aria-label', 'Sorun bildir');
+      b.title = 'Sorun bildir';
+      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3.5 21l1.6-4.6A8.5 8.5 0 1 1 21 12z"/><path d="M12 7.5v5"/><path d="M12 16.3v.2"/></svg><span class="sorun-etiket">Sorun bildir</span>';
       b.style.display = 'none';
-      b.addEventListener('click', pencereAc);
+      // Dokunmatikte: basınca yazı görünür, kısa süre sonra pencere açılır
+      let etiketZamani = null;
+      b.addEventListener('click', () => {
+        b.classList.add('etiketli');
+        clearTimeout(etiketZamani);
+        etiketZamani = setTimeout(() => b.classList.remove('etiketli'), 1200);
+        pencereAc();
+      });
       document.body.appendChild(b);
     }
     sar('showScreen', function (ad) { window.sorunKaydi('ekran', ad); setTimeout(dugmeGuncelle, 0); });
