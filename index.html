@@ -430,13 +430,14 @@
             <label for="reg-kvkk"><a href="kullanim-kosullari.html" target="_blank" rel="noopener" class="link-btn">Kullanım Koşulları</a>'nı okudum ve kabul ediyorum. KVKK Aydınlatma Metni'ni okudum ve anladım.</label>
           </div>
           <div class="field checkbox-field">
-            <input type="checkbox" id="reg-kampanya">
-            <label for="reg-kampanya">Kampanya, yenilik ve ders hatırlatmalarından e-postayla haberdar olmak istiyorum. (<a href="acik-riza.html" target="_blank" rel="noopener" class="link-btn">Açık Rıza ve Onay Metni</a>)</label>
+            <input type="checkbox" id="reg-baglanti">
+            <label for="reg-baglanti">💜 Prof Lingo ile bağlantıda kalmak istiyorum. Yeni dersler, ders hatırlatmaları ve bana özel fırsatlar e-posta ve WhatsApp ile gelsin; Prof Lingo'yu daha çok kişiye ulaştırabilmeniz için tanıtım çerezlerine de izin veriyorum. İsteğe bağlıdır, dilediğim zaman Profil → Onaylarım'dan değiştirebilirim. (<a href="acik-riza.html" target="_blank" rel="noopener" class="link-btn">Bağlantıda Kalalım Metni</a>)</label>
           </div>
-          <!-- WhatsApp izni: ilk aşamada kapalı (sadece e-posta). Açmak için "hidden" sınıfını kaldır. -->
-          <div class="field checkbox-field hidden" id="reg-whatsapp-alan">
-            <input type="checkbox" id="reg-whatsapp">
-            <label for="reg-whatsapp">Ders hatırlatmaları ve kampanyalar WhatsApp'tan gelsin (telefon numarası yazdıysanız). (<a href="acik-riza.html" target="_blank" rel="noopener" class="link-btn">Açık Rıza ve Onay Metni</a>)</label>
+          <!-- Ayrıntı izinleri: tek kutu (#reg-baglanti) üçünü birlikte işaretler (js/meta-pixel.js) -->
+          <div class="hidden" id="reg-izin-ayrinti" aria-hidden="true">
+            <input type="checkbox" id="reg-kampanya" tabindex="-1">
+            <input type="checkbox" id="reg-whatsapp" tabindex="-1">
+            <input type="checkbox" id="reg-reklam" tabindex="-1">
           </div>
           <p id="reg-error" class="form-error hidden"></p>
           <button id="btn-register" class="btn btn-primary btn-full">Hemen Hesap Oluştur</button>
@@ -1023,17 +1024,21 @@
          <p class="form-note">Kayıt olurken okuyup kabul ettiğiniz metinler. Zorunlu onaylar hesabınız açık olduğu sürece geçerlidir ve buradan kaldırılamaz.</p>
          <ul id="onay-listesi" class="onay-listesi"></ul>
          <label class="drawer-kampanya" for="drawer-kampanya">
-           <span class="onay-metin"><span>Kampanya e-postaları</span><small id="kampanya-onay-tarih" class="onay-tarih"></small><a href="acik-riza.html" target="_blank" rel="noopener" class="onay-link">Açık Rıza ve Onay Metni</a></span>
+           <span class="onay-metin"><span>E-posta ile hatırlatma ve fırsatlar</span><small id="kampanya-onay-tarih" class="onay-tarih"></small><a href="acik-riza.html" target="_blank" rel="noopener" class="onay-link">Bağlantıda Kalalım Metni</a></span>
            <input type="checkbox" id="drawer-kampanya" role="switch">
          </label>
          <p id="drawer-kampanya-not" class="drawer-kampanya-not hidden"></p>
-         <!-- WhatsApp anahtarı: ilk aşamada kapalı. Açmak için "hidden" sınıfını kaldır. -->
-         <label class="drawer-kampanya hidden" id="drawer-whatsapp-alan" for="drawer-whatsapp">
-           <span class="onay-metin"><span>WhatsApp hatırlatma ve kampanyaları</span><small id="whatsapp-onay-tarih" class="onay-tarih"></small><a href="acik-riza.html" target="_blank" rel="noopener" class="onay-link">Açık Rıza ve Onay Metni</a></span>
+         <label class="drawer-kampanya" id="drawer-whatsapp-alan" for="drawer-whatsapp">
+           <span class="onay-metin"><span>WhatsApp ile hatırlatma ve fırsatlar</span><small id="whatsapp-onay-tarih" class="onay-tarih"></small><a href="acik-riza.html" target="_blank" rel="noopener" class="onay-link">Bağlantıda Kalalım Metni</a></span>
            <input type="checkbox" id="drawer-whatsapp" role="switch">
          </label>
          <p id="drawer-whatsapp-not" class="drawer-kampanya-not hidden"></p>
-         <p class="form-note">Kampanya ve hatırlatma e-postası iznini istediğiniz zaman açıp kapatabilirsiniz. Hesabınızı silmek isterseniz <a href="mailto:proflingo.com@gmail.com">proflingo.com@gmail.com</a> adresine yazın.</p>
+         <label class="drawer-kampanya" id="drawer-reklam-alan" for="drawer-reklam">
+           <span class="onay-metin"><span>Tanıtım çerezleri</span><small id="reklam-onay-durum" class="onay-tarih"></small><a href="cerez.html" target="_blank" rel="noopener" class="onay-link">Çerez Politikası</a></span>
+           <input type="checkbox" id="drawer-reklam" role="switch">
+         </label>
+         <p id="drawer-reklam-not" class="drawer-kampanya-not hidden"></p>
+         <p class="form-note">Bağlantıda Kalalım izinlerinin her birini istediğiniz zaman ayrı ayrı açıp kapatabilirsiniz. Hesabınızı silmek isterseniz <a href="mailto:proflingo.com@gmail.com">proflingo.com@gmail.com</a> adresine yazın.</p>
        </div>
     </div><!-- /drawers (drawer-body; altbilgi bilerek profil çekmecesinin içinde kalır) -->
 
@@ -1056,7 +1061,7 @@
   <script src="js/speech.js?v=38da0d22"></script>
   <script src="js/oturum.js?v=4b043f3e"></script>
   <script src="js/auth.js?v=51363d26"></script>
-  <script src="js/ui.js?v=e73295ce"></script>
+  <script src="js/ui.js?v=983ad531"></script>
   <script src="js/game/core.js?v=adb88124"></script>
   <script src="js/game/questions.js?v=49a80df7"></script>
   <script src="js/game/quiz.js?v=6dcd4764"></script>
@@ -1076,7 +1081,7 @@
   <script src="js/main.js?v=e4bddf9f"></script>
   <script src="js/geri-tusu.js?v=103707c4"></script>
   <script src="js/sorun-bildir.js?v=cc74829f"></script>
-  <script src="js/meta-pixel.js?v=8c960e78"></script>
+  <script src="js/meta-pixel.js?v=9cf6883e"></script>
 
   <script>
     // Global error handler

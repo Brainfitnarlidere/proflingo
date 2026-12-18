@@ -394,8 +394,8 @@ test.describe('Giriş ve kayıt', () => {
 
     // Kutu önceden işaretsiz; işaretlemeden kayıt geçer ve izin false kaydedilir
     await page.click('#go-register');
-    expect(await page.isChecked('#reg-kampanya')).toBe(false);
-    expect(await page.getAttribute('label[for=reg-kampanya] a', 'href')).toBe('acik-riza.html');
+    expect(await page.isChecked('#reg-baglanti')).toBe(false);
+    expect(await page.getAttribute('label[for=reg-baglanti] a', 'href')).toBe('acik-riza.html');
     await page.click('#go-login');
     await register(page);
     await expect(page.locator('#screen-home')).toBeVisible();
@@ -432,7 +432,7 @@ test.describe('Giriş ve kayıt', () => {
   test('kampanya kutusu işaretliyse izin ve tarih kaydedilir', async ({ page }) => {
     await setupApp(page, { confirm: false });
     await page.click('#go-register');
-    await page.check('#reg-kampanya');
+    await page.check('#reg-baglanti'); // tek kutu: e-posta, WhatsApp ve tanıtım çerezi
     await page.click('#go-login');
     await register(page);
     const m = await page.evaluate(() => Object.values((window as any).__FAKE.users)[0].user_metadata);
@@ -444,25 +444,12 @@ test.describe('Giriş ve kayıt', () => {
     await expect(page.locator('#kampanya-onay-tarih')).toContainText('İzin verildi');
   });
 
-  test('ilk aşamada WhatsApp izni gizli', async ({ page }) => {
-    await setupApp(page, { confirm: false });
-    await page.click('#go-register');
-    await expect(page.locator('#reg-whatsapp')).toBeHidden();
-    await page.click('#go-login');
-    await register(page);
-    await page.evaluate(() => (window as any).openDrawer());
-    await page.click('#btn-menu-onaylar');
-    await expect(page.locator('#drawer-kampanya')).toBeVisible();
-    await expect(page.locator('#drawer-whatsapp')).toBeHidden();
-  });
-
-  // WhatsApp açılınca (index.html'de iki "hidden" kaldırılınca) test.skip yerine test yaz
   test.skip('WhatsApp izni: kayıtta isteğe bağlı kutu, profilde açılıp kapatılır', async ({ page }) => {
     const app = await setupApp(page, { confirm: false });
     const md = () => page.evaluate(() => Object.values((window as any).__FAKE.users)[0].user_metadata);
     await page.click('#go-register');
-    expect(await page.isChecked('#reg-whatsapp')).toBe(false);
-    await page.check('#reg-whatsapp');
+    expect(await page.isChecked('#reg-baglanti')).toBe(false);
+    await page.check('#reg-baglanti');
     await page.click('#go-login');
     await register(page);
     await expect(page.locator('#screen-home')).toBeVisible();

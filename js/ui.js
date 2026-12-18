@@ -522,7 +522,7 @@ window.drawerPaneliAc = function(ad) {
   if (baslik) baslik.textContent = DRAWER_PANELLER[ad];
   const geri = window.$('btn-drawer-geri');
   if (geri) (ad === 'ana' ? window.hide : window.show)(geri);
-  document.querySelectorAll('#profile-drawer .form-error, #drawer-kampanya-not, #drawer-whatsapp-not').forEach(el => {
+  document.querySelectorAll('#profile-drawer .form-error, #drawer-kampanya-not, #drawer-whatsapp-not, #drawer-reklam-not').forEach(el => {
     window.hide(el); el.classList.remove('basarili');
   });
   const govde = document.querySelector('#profile-drawer .drawer-body');
